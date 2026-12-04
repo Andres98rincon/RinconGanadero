@@ -1137,3 +1137,18 @@ if (!prefersReducedMotion) {
 		window.requestAnimationFrame(step);
 	});
 }
+
+/* Área de potreros: los m² y las hectáreas se mantienen sincronizados (1 ha = 10.000 m²).
+ * Solo se envía el campo de hectáreas, que es el que guarda el sistema. */
+document.querySelectorAll('[data-area-square-meters]').forEach((squareMetersInput) => {
+	const hectaresInput = squareMetersInput.closest('form')?.querySelector('[data-area-hectares]');
+	if (!hectaresInput) return;
+	squareMetersInput.addEventListener('input', () => {
+		const squareMeters = Number(squareMetersInput.value);
+		hectaresInput.value = squareMetersInput.value === '' || !Number.isFinite(squareMeters) ? '' : (squareMeters / 10000).toFixed(2);
+	});
+	hectaresInput.addEventListener('input', () => {
+		const hectares = Number(hectaresInput.value);
+		squareMetersInput.value = hectaresInput.value === '' || !Number.isFinite(hectares) ? '' : String(Math.round(hectares * 10000));
+	});
+});

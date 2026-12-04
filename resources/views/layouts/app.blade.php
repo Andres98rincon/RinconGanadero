@@ -40,7 +40,20 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 </head>
-<body class="@yield('body_class')">
+@php
+    $routeSegments = explode('.', (string) request()->route()?->getName());
+    $currentModule = $routeSegments[0] === 'admin' ? 'admin' : ($routeSegments[0] === 'animals' && ($routeSegments[1] ?? '') === 'production' ? 'milk-production' : $routeSegments[0]);
+    $modulePhotos = [
+        'animals' => 'images/girolando-5-8.jpg',
+        'milk-production' => 'images/girolando-half-blood.jpg',
+        'reproduction' => 'images/girolando-half-blood.jpg',
+        'weights' => 'images/girolando-5-8.jpg',
+        'farms' => 'images/Domino.jpeg',
+        'paddocks' => 'images/Domino.jpeg',
+        'animal-movements' => 'images/girolando-5-8.jpg',
+    ];
+@endphp
+<body class="@yield('body_class')" data-module="{{ $currentModule }}" @isset($modulePhotos[$currentModule]) data-module-photo style="--module-photo: url('{{ asset($modulePhotos[$currentModule]) }}')" @endisset>
     <div class="app-loading" data-app-loading role="status" aria-live="polite">
         <div class="app-loading-card">
             <img src="{{ asset('images/rincon-ganadero.png') }}" alt="" class="app-loading-logo">

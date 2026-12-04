@@ -65,7 +65,7 @@
     @endcan
 
     @if (session('import_report'))
-        @php($importReport = session('import_report'))
+        @php $importReport = session('import_report'); @endphp
         <section class="import-report" aria-label="Resultado de la importación">
             <strong>Resultado: {{ $importReport['imported'] }} importados, {{ $importReport['failed'] }} filas rechazadas.</strong>
             @if ($importReport['errors'])
@@ -122,38 +122,63 @@
         @endif
     </form>
 
-    <section class="table-wrap" aria-label="Animales registrados">
+    <section class="animal-collection" aria-label="Animales registrados">
         @if ($animals->isEmpty())
-            <x-empty-state icon="🐄" :variant="$filters ? 'search' : 'module'" :title="$filters ? 'No encontramos animales' : '¡Tu inventario está vacío!'" :description="$filters ? 'No hay animales que coincidan con los filtros actuales.' : 'Aún no tienes animales registrados. Comienza agregando tu primer animal.'" :action-url="$filters ? null : route('animals.create')" :action-label="$filters ? null : 'Registrar primer animal'" />
+            <div class="table-wrap">
+                <x-empty-state icon="🐄" :variant="$filters ? 'search' : 'module'" :title="$filters ? 'No encontramos animales' : '¡Tu inventario está vacío!'" :description="$filters ? 'No hay animales que coincidan con los filtros actuales.' : 'Aún no tienes animales registrados. Comienza agregando tu primer animal.'" :action-url="$filters ? null : route('animals.create')" :action-label="$filters ? null : 'Registrar primer animal'" />
+            </div>
         @else
-            <table class="data-table">
-                <thead>
-                    <tr><th>Foto / identificación</th><th>Especie / raza</th><th>Finca / potrero</th><th>Sexo</th><th>Nacimiento</th><th>Peso actual</th><th>Estado</th></tr>
-                </thead>
-                <tbody>
-                    @foreach ($animals as $animal)
-                        <tr>
-                            <td>
-                                <div class="animal-identity">
-                                    @if ($animal->hasMedia('photo'))
-                                        <img class="animal-avatar" src="{{ $animal->getFirstMedia('photo')?->getAvailableUrl(['optimized']) }}" alt="Foto de {{ $animal->ear_tag }}" loading="lazy">
-                                    @else
-                                        <span class="animal-avatar animal-avatar-empty" aria-hidden="true">🐄</span>
-                                    @endif
-                                    <div><a class="animal-link" href="{{ route('animals.show', $animal) }}">{{ $animal->ear_tag }}</a><span class="animal-sub">{{ $animal->name ?: 'Sin nombre' }}</span></div>
-                                </div>
-                            </td>
-                            <td>{{ $speciesOptions[$animal->species] ?? 'Otro' }}<span class="animal-sub">{{ $animal->breed?->name ?? 'Raza sin especificar' }}</span></td>
-                            <td>{{ $animal->farm?->name ?? 'Sin finca' }}<span class="animal-sub">{{ $animal->location ?: 'Sin potrero asignado' }}</span></td>
-                            <td>{{ ['female' => 'Hembra', 'male' => 'Macho', 'unknown' => 'Sin definir'][$animal->sex] ?? 'Sin definir' }}</td>
-                            <td>{{ $animal->birth_date?->format('d/m/Y') ?? '—' }}</td>
-                            <td>{{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 1, ',', '.') . ' kg' : '—' }}</td>
-                            <td><span class="tag {{ $animal->status === 'active' ? 'tag-active' : 'tag-muted' }}">{{ $statusOptions[$animal->status] ?? $animal->status }}</span></td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            <div class="pagination">
+            <div class="animal-grid">
+                @foreach ($animals as $animal)
+                    @php
+                        $sexLabel = ['female' => 'Hembra', 'male' => 'Macho', 'unknown' => 'Sin definir'][$animal->sex] ?? 'Sin definir';
+                        $age = $animal->birth_date?->diff(today());
+                        $ageLabel = match (true) {
+                            $age === null => null,
+                            $age->y > 0 => $age->y.' '.($age->y === 1 ? 'año' : 'años').($age->m > 0 ? ' y '.$age->m.' '.($age->m === 1 ? 'mes' : 'meses') : ''),
+                            default => max(0, $age->m).' '.($age->m === 1 ? 'mes' : 'meses'),
+                        };
+                    @endphp
+                    <a class="animal-card" href="{{ route('animals.show', $animal) }}" style="--card-index: {{ $loop->index }}">
+                        <div class="animal-card-media">
+                            @if ($animal->hasMedia('photo'))
+                                <img src="{{ $animal->getFirstMedia('photo')?->getAvailableUrl(['optimized']) }}" alt="Foto de {{ $animal->ear_tag }}" loading="lazy">
+                            @else
+                                <span class="animal-card-placeholder" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M7 8 4 5 2 7l2 5v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4l2-5-2-2-3 3z"/><path d="M9 12h.01M15 12h.01M9 16h6"/></svg>
+                                    <small>Sin foto</small>
+                                </span>
+                            @endif
+                            <span class="tag animal-card-status {{ $animal->status === 'active' ? 'tag-active' : 'tag-muted' }}">{{ $statusOptions[$animal->status] ?? $animal->status }}</span>
+                            <span class="animal-card-sex animal-card-sex-{{ $animal->sex }}" title="{{ $sexLabel }}"><span aria-hidden="true">{{ ['female' => '♀', 'male' => '♂'][$animal->sex] ?? '?' }}</span><span class="visually-hidden">{{ $sexLabel }}</span></span>
+                            <div class="animal-card-identity">
+                                <strong>{{ $animal->ear_tag }}</strong>
+                                <span>{{ $animal->name ?: 'Sin nombre' }}</span>
+                            </div>
+                        </div>
+                        <dl class="animal-card-specs">
+                            <div>
+                                <dt>Especie / raza</dt>
+                                <dd>{{ $speciesOptions[$animal->species] ?? 'Otro' }}<small>{{ $animal->breed?->name ?? 'Raza sin especificar' }}</small></dd>
+                            </div>
+                            <div>
+                                <dt>Finca / potrero</dt>
+                                <dd>{{ $animal->farm?->name ?? 'Sin finca' }}<small>{{ $animal->location ?: 'Sin potrero asignado' }}</small></dd>
+                            </div>
+                            <div>
+                                <dt>Edad</dt>
+                                <dd>{{ $ageLabel ?? '—' }}<small>{{ $animal->birth_date ? 'Nació el '.$animal->birth_date->format('d/m/Y') : 'Sin fecha de nacimiento' }}</small></dd>
+                            </div>
+                            <div>
+                                <dt>Peso actual</dt>
+                                <dd class="animal-card-weight">{{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 1, ',', '.') : '—' }}@if ($animal->current_weight_kg) <small>kg</small>@endif</dd>
+                            </div>
+                        </dl>
+                        <span class="animal-card-cta">Ver ficha completa <span aria-hidden="true">→</span></span>
+                    </a>
+                @endforeach
+            </div>
+            <div class="pagination animal-pagination">
                 <span>Mostrando {{ $animals->firstItem() }}–{{ $animals->lastItem() }} de {{ $animals->total() }}</span>
                 {{ $animals->onEachSide(1)->links() }}
             </div>

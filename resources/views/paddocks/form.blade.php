@@ -40,9 +40,15 @@
                     <input class="control" id="name" name="name" value="{{ old('name', $paddock->name ?? '') }}" maxlength="120" required>
                     @error('name')<span class="field-error">{{ $message }}</span>@enderror
                 </div>
+                @php($areaHectares = old('area_hectares', $paddock->area_hectares ?? ''))
+                <div class="field">
+                    <label for="area_square_meters">Área (metros cuadrados)</label>
+                    <input class="control" id="area_square_meters" type="number" step="1" min="0" inputmode="numeric" value="{{ is_numeric($areaHectares) ? round((float) $areaHectares * 10000) : '' }}" data-area-square-meters aria-describedby="area-conversion-hint">
+                    <span class="field-hint" id="area-conversion-hint">Escribe los m² y se convierten a hectáreas (1 ha = 10.000 m²).</span>
+                </div>
                 <div class="field">
                     <label for="area_hectares">Área (hectáreas)</label>
-                    <input class="control" id="area_hectares" name="area_hectares" type="number" step="0.01" min="0" value="{{ old('area_hectares', $paddock->area_hectares ?? '') }}">
+                    <input class="control" id="area_hectares" name="area_hectares" type="number" step="0.01" min="0" value="{{ $areaHectares }}" data-area-hectares>
                     @error('area_hectares')<span class="field-error">{{ $message }}</span>@enderror
                 </div>
                 <div class="field">
