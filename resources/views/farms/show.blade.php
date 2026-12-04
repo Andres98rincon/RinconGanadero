@@ -10,6 +10,7 @@
             <p class="page-subtitle">{{ $farm->code }} · {{ $farm->municipality ?: 'Ubicación no especificada' }}{{ $farm->province ? ', ' . $farm->province : '' }}</p>
         </div>
         <div class="detail-actions">
+            @can('viewMap', $farm)<a class="button" href="{{ route('farms.map', $farm) }}">🗺️ Mapa inteligente</a>@endcan
             <a class="button button-secondary" href="{{ route('paddocks.index', ['farm_id' => $farm->id]) }}">Ver potreros</a>
             <a class="button button-secondary" href="{{ route('paddocks.create', ['farm_id' => $farm->id]) }}">Agregar potrero</a>
             <a class="button button-secondary" href="{{ route('farms.edit', $farm) }}">Editar finca</a>
@@ -40,15 +41,127 @@
                 @endif
             </dl>
         </section>
-        <section class="detail-panel farm-location-panel">
-            <div class="detail-title"><div><h2>Ubicación de la finca</h2><p>Mapa de referencia con OpenStreetMap.</p></div></div>
-            @if ($farm->latitude !== null && $farm->longitude !== null)
-                <div class="farm-map" data-farm-map data-map-mode="display" data-lat="{{ $farm->latitude }}" data-lng="{{ $farm->longitude }}" data-farm-name="{{ $farm->name }}" data-farm-code="{{ $farm->code }}" aria-label="Mapa de {{ $farm->name }}"></div>
+        @php
+            $canEditMap = auth()->user()->can('manageMap', $farm);
+            $mapFeatures = collect();
+            if ($farm->hasCoordinates()) {
+                $mapFeatures->push(['type' => 'farm', 'name' => $farm->name, 'detail' => 'Sede de la finca', 'lat' => (float) $farm->latitude, 'lng' => (float) $farm->longitude]);
+            }
+            foreach ($farm->paddocks->filter(fn ($paddock) => $paddock->latitude !== null && $paddock->longitude !== null) as $mappedPaddock) {
+                $mapFeatures->push(['type' => 'paddock', 'name' => $mappedPaddock->name, 'detail' => 'Potrero '.$mappedPaddock->code.' · '.$mappedPaddock->animals_count.' '.($mappedPaddock->animals_count === 1 ? 'animal' : 'animales'), 'lat' => (float) $mappedPaddock->latitude, 'lng' => (float) $mappedPaddock->longitude]);
+            }
+            foreach ($farm->landmarks as $landmark) {
+                $mapFeatures->push(['type' => $landmark->type, 'name' => $landmark->name, 'detail' => \App\Models\FarmLandmark::TYPES[$landmark->type].($landmark->paddock ? ' · '.$landmark->paddock->name : ''), 'lat' => (float) $landmark->latitude, 'lng' => (float) $landmark->longitude]);
+            }
+            $unmappedPaddocks = $farm->paddocks->filter(fn ($paddock) => $paddock->latitude === null || $paddock->longitude === null);
+        @endphp
+        <section class="detail-panel farm-location-panel" id="mapa-finca">
+            <div class="detail-title">
+                <div><h2>Mapa de la finca</h2><p>Sede, potreros, bebederos y corrales sobre OpenStreetMap.</p></div>
+                @can('farms.view')<a class="button button-secondary button-small" href="{{ route('weather.index', ['farm_id' => $farm->id]) }}">🌦️ Ver clima</a>@endcan
+            </div>
+            @if ($farm->hasCoordinates())
+                <div class="farm-map farm-map-large" data-farm-map data-map-mode="display" data-lat="{{ $farm->latitude }}" data-lng="{{ $farm->longitude }}" data-zoom="15" data-farm-name="{{ $farm->name }}" data-farm-code="{{ $farm->code }}" data-map-features="{{ $mapFeatures->values()->toJson() }}" @if ($canEditMap) data-lat-input="[data-landmark-latitude]" data-lng-input="[data-landmark-longitude]" @endif aria-label="Mapa de {{ $farm->name }}"></div>
+                <ul class="map-legend" aria-label="Convenciones del mapa">
+                    <li><span class="map-pin map-pin-farm" aria-hidden="true"><span>🏠</span></span> Sede</li>
+                    <li><span class="map-pin map-pin-paddock" aria-hidden="true"><span>🌱</span></span> Potrero</li>
+                    <li><span class="map-pin map-pin-water_point" aria-hidden="true"><span>💧</span></span> Bebedero</li>
+                    <li><span class="map-pin map-pin-corral" aria-hidden="true"><span>🐄</span></span> Corral</li>
+                    <li><span class="map-pin map-pin-salt_lick" aria-hidden="true"><span>🧂</span></span> Saladero</li>
+                    <li><span class="map-pin map-pin-gate" aria-hidden="true"><span>🚪</span></span> Acceso</li>
+                </ul>
             @else
-                <div class="empty-state">Esta finca todavía no tiene coordenadas. <a class="animal-link" href="{{ route('farms.edit', $farm) }}">Agregar ubicación</a></div>
+                <div class="empty-state">Esta finca todavía no tiene coordenadas. @if ($canEditMap)<a class="animal-link" href="{{ route('farms.edit', $farm) }}#ubicacion">Agregar ubicación</a>@endif</div>
             @endif
         </section>
     </div>
+
+    @if ($farm->hasCoordinates())
+        <section class="detail-panel farm-landmarks-panel" aria-labelledby="farm-landmarks-title">
+            <div class="farm-animals-heading">
+                <div>
+                    <h2 id="farm-landmarks-title">Bebederos, corrales y puntos de la finca</h2>
+                    <p>{{ $farm->landmarks->count() }} {{ $farm->landmarks->count() === 1 ? 'punto marcado' : 'puntos marcados' }} · {{ $farm->paddocks->count() - $unmappedPaddocks->count() }} de {{ $farm->paddocks->count() }} potreros ubicados en el mapa.</p>
+                </div>
+            </div>
+            <div class="farm-landmarks-layout">
+                @if ($canEditMap)
+                    <form class="farm-landmark-form" method="POST" action="{{ route('farms.landmarks.store', $farm) }}">
+                        @csrf
+                        <div class="form-step">
+                            <span class="form-step-number" aria-hidden="true">📍</span>
+                            <div><h3>Marcar un punto</h3><p>Haz clic en el mapa donde está el bebedero, corral o acceso.</p></div>
+                        </div>
+                        <div class="field">
+                            <label for="landmark-type">Tipo *</label>
+                            <select class="control" id="landmark-type" name="type" required>
+                                @foreach (\App\Models\FarmLandmark::TYPES as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('type') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('type')<span class="field-error">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="landmark-name">Nombre *</label>
+                            <input class="control" id="landmark-name" name="name" maxlength="120" value="{{ old('name') }}" placeholder="Ej. Bebedero del potrero 3" required>
+                            @error('name')<span class="field-error">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="landmark-paddock">Potrero <span class="optional-label">Opcional</span></label>
+                            <select class="control" id="landmark-paddock" name="paddock_id">
+                                <option value="">Sin potrero</option>
+                                @foreach ($farm->paddocks as $paddockOption)
+                                    <option value="{{ $paddockOption->id }}" @selected((string) old('paddock_id') === (string) $paddockOption->id)>{{ $paddockOption->code }} · {{ $paddockOption->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('paddock_id')<span class="field-error">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="farm-landmark-coordinates">
+                            <div class="field">
+                                <label for="landmark-latitude">Latitud *</label>
+                                <input class="control" id="landmark-latitude" name="latitude" type="number" step="0.0000001" min="-90" max="90" value="{{ old('latitude') }}" data-landmark-latitude required>
+                            </div>
+                            <div class="field">
+                                <label for="landmark-longitude">Longitud *</label>
+                                <input class="control" id="landmark-longitude" name="longitude" type="number" step="0.0000001" min="-180" max="180" value="{{ old('longitude') }}" data-landmark-longitude required>
+                            </div>
+                        </div>
+                        @error('latitude')<span class="field-error">{{ $message }}</span>@enderror
+                        <div class="field">
+                            <label for="landmark-notes">Notas</label>
+                            <textarea class="control" id="landmark-notes" name="notes" rows="2" maxlength="1000" placeholder="Capacidad, estado, fuente de agua…">{{ old('notes') }}</textarea>
+                        </div>
+                        <button class="button button-primary" type="submit">Guardar punto</button>
+                    </form>
+                @endif
+
+                <div class="farm-landmark-list">
+                    @forelse ($farm->landmarks as $landmark)
+                        <article class="farm-landmark">
+                            <span class="map-pin map-pin-{{ $landmark->type }}" aria-hidden="true"><span>{{ ['water_point' => '💧', 'corral' => '🐄', 'salt_lick' => '🧂', 'gate' => '🚪'][$landmark->type] ?? '📍' }}</span></span>
+                            <div>
+                                <strong>{{ $landmark->name }}</strong>
+                                <span>{{ \App\Models\FarmLandmark::TYPES[$landmark->type] }}{{ $landmark->paddock ? ' · '.$landmark->paddock->name : '' }}</span>
+                                @if ($landmark->notes)<small>{{ $landmark->notes }}</small>@endif
+                            </div>
+                            @if ($canEditMap)
+                                <form method="POST" action="{{ route('farms.landmarks.destroy', [$farm, $landmark]) }}" data-confirm="¿Eliminar {{ $landmark->name }} del mapa?">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="button button-danger button-small" type="submit">Eliminar</button>
+                                </form>
+                            @endif
+                        </article>
+                    @empty
+                        <div class="empty-state"><strong>Sin puntos marcados.</strong>Marca bebederos, corrales y accesos para ubicarlos rápido en el terreno.</div>
+                    @endforelse
+                    @if ($unmappedPaddocks->isNotEmpty())
+                        <p class="field-hint">Potreros sin ubicar: {{ $unmappedPaddocks->pluck('name')->join(', ', ' y ') }}. Ubícalos desde el formulario de cada potrero.</p>
+                    @endif
+                </div>
+            </div>
+        </section>
+    @endif
 
     @can('finance.view')
     <section class="detail-panel farm-expenses-panel">

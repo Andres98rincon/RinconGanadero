@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\FarmRequest;
 use App\AccessControl;
+use App\Http\Requests\FarmRequest;
 use App\Models\Animal;
+use App\Models\Department;
 use App\Models\Farm;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -71,6 +73,10 @@ class FarmController extends Controller
     public function show(Farm $farm): View
     {
         $farm->loadCount('animals');
+        $farm->load([
+            'landmarks' => fn ($query) => $query->with('paddock:id,name')->orderBy('type')->orderBy('name'),
+            'paddocks' => fn ($query) => $query->where('status', 'active')->withCount('animals')->orderBy('name'),
+        ]);
         $animals = $farm->animals()->with(['breed', 'paddock'])->latest('id')->paginate(15);
         $expenseYear = (int) now()->year;
         $annualExpenses = 0;
@@ -129,11 +135,11 @@ class FarmController extends Controller
     /**
      * Departamentos de Colombia con sus municipios para los selects dependientes.
      *
-     * @return \Illuminate\Support\Collection<int, \App\Models\Department>
+     * @return Collection<int, Department>
      */
-    private function departments(): \Illuminate\Support\Collection
+    private function departments(): Collection
     {
-        return \App\Models\Department::query()
+        return Department::query()
             ->with('municipalities:id,department_id,name')
             ->orderBy('name')
             ->get(['id', 'name']);

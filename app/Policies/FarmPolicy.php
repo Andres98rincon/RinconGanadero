@@ -31,4 +31,14 @@ class FarmPolicy
     {
         return $user->can('farms.delete') && $user->canAccessFarm($farm->id);
     }
+
+    public function viewMap(User $user, Farm $farm): bool
+    {
+        return $user->can('farm-maps.view') && $user->canAccessFarm($farm->id);
+    }
+
+    public function manageMap(User $user, Farm $farm): bool
+    {
+        return $user->can('farm-maps.manage') && $user->canAccessFarm($farm->id);
+    }
 }

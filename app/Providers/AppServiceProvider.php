@@ -13,9 +13,12 @@ use App\Policies\PermissionPolicy;
 use App\Policies\RolePolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Permission\Models\Permission;
@@ -37,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::defaultView('vendor.pagination.rincon');
+
+        RateLimiter::for('geospatial', fn (Request $request): Limit => Limit::perMinute(60)->by('geo|'.($request->user()?->id ?: $request->ip())));
 
         View::composer('layouts.app', function (\Illuminate\View\View $view): void {
             $user = auth()->user();

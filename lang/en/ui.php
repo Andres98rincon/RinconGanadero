@@ -9,7 +9,7 @@ return [
     'light' => 'Light',
     'dark' => 'Dark',
     'menu' => [
-        'dashboard' => 'Dashboard', 'animals' => 'Animal inventory', 'calendar' => 'Livestock calendar',
+        'dashboard' => 'Dashboard', 'animals' => 'Animal inventory', 'calendar' => 'Livestock calendar', 'weather' => 'Weather and rain', 'farm_maps' => 'Farm maps',
         'farms' => 'Farms', 'paddocks' => 'Paddocks', 'movements' => 'Purchases, sales and transfers',
         'reproduction' => 'Reproduction', 'milk' => 'Milk production', 'weights' => 'Weights and growth',
         'finance' => 'Finance and costs', 'reports' => 'Reports', 'users' => 'Users', 'roles' => 'Roles',

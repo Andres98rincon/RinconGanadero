@@ -8,9 +8,10 @@
     $weekdayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
     $eventColors = ['vaccination' => 'calendar-vaccination', 'deworming' => 'calendar-deworming', 'treatment' => 'calendar-treatment', 'health_check' => 'calendar-check', 'weighing' => 'calendar-weighing', 'calving' => 'calendar-calving', 'reminder' => 'calendar-reminder'];
 @endphp
-<section class="page-heading calendar-heading">
-    <div><span class="eyebrow">Planificación de la finca</span><h1>Calendario ganadero</h1><p>Vacunaciones, tratamientos, partos y controles próximos en un solo lugar.</p></div>
-</section>
+<div class="page-head calendar-heading">
+    <div><div class="eyebrow">Planificación de la finca</div><h1>Calendario ganadero</h1><p class="page-subtitle">Vacunaciones, tratamientos, partos y controles próximos en un solo lugar.</p></div>
+    <div class="page-actions"><a class="button button-secondary" href="{{ route('calendar.index', ['view' => 'day', 'date' => today()->toDateString()]) }}">Ver agenda de hoy</a></div>
+</div>
 
 <section class="calendar-layout">
     <div class="calendar-main panel">

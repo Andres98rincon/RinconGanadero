@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Database\Factories\FarmFactory;
 use App\Models\Concerns\ScopesToAccessibleFarms;
+use Database\Factories\FarmFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -22,6 +22,15 @@ class Farm extends Model
         'inactive' => 'Inactiva',
     ];
 
+    /**
+     * Origen del lindero. Ninguno de ellos es un lindero jurídico certificado.
+     */
+    public const BOUNDARY_SOURCES = [
+        'cadastral' => 'Catastro público IGAC',
+        'drawn' => 'Dibujado en el mapa',
+        'imported' => 'Importado desde GeoJSON',
+    ];
+
     protected $fillable = [
         'code',
         'name',
@@ -31,6 +40,15 @@ class Farm extends Model
         'latitude',
         'longitude',
         'area_hectares',
+        'cadastral_code',
+        'cadastral_previous_code',
+        'property_registration_number',
+        'cadastral_area_m2',
+        'boundary_geojson',
+        'boundary_source',
+        'boundary_area_m2',
+        'boundary_perimeter_m',
+        'boundary_updated_at',
         'manager_name',
         'phone',
         'email',
@@ -44,6 +62,11 @@ class Farm extends Model
             'area_hectares' => 'decimal:2',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
+            'cadastral_area_m2' => 'decimal:2',
+            'boundary_geojson' => 'array',
+            'boundary_area_m2' => 'decimal:2',
+            'boundary_perimeter_m' => 'decimal:2',
+            'boundary_updated_at' => 'datetime',
         ];
     }
 
@@ -56,6 +79,7 @@ class Farm extends Model
     {
         return LogOptions::defaults()
             ->logFillable()
+            ->logExcept(['boundary_geojson'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs()
             ->useLogName('farms');
@@ -69,6 +93,31 @@ class Farm extends Model
     public function paddocks(): HasMany
     {
         return $this->hasMany(Paddock::class);
+    }
+
+    public function landmarks(): HasMany
+    {
+        return $this->hasMany(FarmLandmark::class);
+    }
+
+    public function weatherReadings(): HasMany
+    {
+        return $this->hasMany(WeatherReading::class);
+    }
+
+    public function hasCoordinates(): bool
+    {
+        return $this->latitude !== null && $this->longitude !== null;
+    }
+
+    public function hasBoundary(): bool
+    {
+        return is_array($this->boundary_geojson) && $this->boundary_geojson !== [];
+    }
+
+    public function geospatialQueryLogs(): HasMany
+    {
+        return $this->hasMany(GeospatialQueryLog::class);
     }
 
     public function animalMovementsFrom(): HasMany

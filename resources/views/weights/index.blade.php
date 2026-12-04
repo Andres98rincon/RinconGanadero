@@ -57,47 +57,73 @@
             <p>La variación se compara con el pesaje anterior; si no existe, usa el peso al nacer registrado.</p>
         </div>
     </div>
-    <section class="table-wrap" aria-label="Historial de peso y crecimiento">
+    <section class="weigh-collection" aria-label="Historial de peso y crecimiento">
         @if ($records->isEmpty())
-            <div class="empty-state">
-                <strong>Sin pesajes para los filtros seleccionados.</strong>
-                Registra un pesaje o amplía el período para consultar el crecimiento.
+            <div class="table-wrap">
+                <div class="empty-state">
+                    <strong>Sin pesajes para los filtros seleccionados.</strong>
+                    Registra un pesaje o amplía el período para consultar el crecimiento.
+                </div>
             </div>
         @else
-            <table class="data-table">
-                <thead>
-                    <tr><th>Fecha</th><th>Animal</th><th>Finca</th><th>Especie</th><th>Peso previo</th><th>Peso medido</th><th>Variación</th><th>Ganancia diaria</th><th>Observaciones</th></tr>
-                </thead>
-                <tbody>
-                    @foreach ($records as $record)
-                        <tr>
-                            <td>{{ $record->event_date->format('d/m/Y') }}</td>
-                            <td><a class="animal-link" href="{{ route('animals.show', $record->animal) }}">{{ $record->animal->ear_tag }}</a><span class="animal-sub">{{ $record->animal->name ?: 'Sin nombre' }}</span></td>
-                            <td>{{ $record->animal->farm?->name ?? 'Sin finca asignada' }}</td>
-                            <td>{{ $speciesOptions[$record->animal->species] ?? 'Otro' }}</td>
-                            <td>
-                                @if ($record->previous_weight_kg !== null)
-                                    {{ number_format((float) $record->previous_weight_kg, 2, ',', '.') }} kg
-                                    <span class="animal-sub">{{ $record->previous_event_date ? \Illuminate\Support\Carbon::parse($record->previous_event_date)->format('d/m/Y') : 'Peso al nacer' }}</span>
-                                @else
-                                    —
-                                @endif
-                            </td>
-                            <td><strong>{{ number_format((float) $record->weight_kg, 2, ',', '.') }} kg</strong></td>
-                            <td>
-                                @if ($record->weight_change_kg !== null)
-                                    <span class="tag {{ $record->weight_change_kg >= 0 ? 'tag-active' : 'tag-warning' }}">{{ $record->weight_change_kg > 0 ? '+' : '' }}{{ number_format((float) $record->weight_change_kg, 2, ',', '.') }} kg</span>
-                                @else
-                                    —
-                                @endif
-                            </td>
-                            <td>{{ $record->average_daily_gain !== null ? number_format((float) $record->average_daily_gain, 3, ',', '.') . ' kg/día' : '—' }}</td>
-                            <td>{{ \Illuminate\Support\Str::limit($record->description, 55) ?: '—' }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            <div class="pagination">
+            <div class="weigh-grid">
+                @foreach ($records as $record)
+                    @php
+                        $trend = $record->weight_change_kg === null ? 'flat' : ((float) $record->weight_change_kg > 0 ? 'up' : ((float) $record->weight_change_kg < 0 ? 'down' : 'flat'));
+                    @endphp
+                    <article class="weigh-card weigh-trend-{{ $trend }}" style="--card-index: {{ $loop->index }}">
+                        <header class="weigh-card-head">
+                            <span class="weigh-card-date" title="Fecha del pesaje">
+                                <strong>{{ $record->event_date->format('d') }}</strong>
+                                <small>{{ $record->event_date->format('m/Y') }}</small>
+                            </span>
+                            <div class="weigh-card-animal">
+                                <a class="animal-link" href="{{ route('animals.show', $record->animal) }}">{{ $record->animal->ear_tag }}</a>
+                                <span>{{ $record->animal->name ?: 'Sin nombre' }} · {{ $speciesOptions[$record->animal->species] ?? 'Otro' }}</span>
+                                <span class="weigh-card-farm">{{ $record->animal->farm?->name ?? 'Sin finca asignada' }}</span>
+                            </div>
+                        </header>
+
+                        <div class="weigh-card-main">
+                            <div class="weigh-card-weight">
+                                <span class="weigh-card-label">Peso medido</span>
+                                <strong>{{ number_format((float) $record->weight_kg, 2, ',', '.') }} <small>kg</small></strong>
+                            </div>
+                            @if ($record->weight_change_kg !== null)
+                                <span class="weigh-card-change">
+                                    <span aria-hidden="true">{{ $trend === 'up' ? '▲' : ($trend === 'down' ? '▼' : '■') }}</span>
+                                    {{ $record->weight_change_kg > 0 ? '+' : '' }}{{ number_format((float) $record->weight_change_kg, 2, ',', '.') }} kg
+                                </span>
+                            @else
+                                <span class="weigh-card-change">Primer registro</span>
+                            @endif
+                        </div>
+
+                        <dl class="weigh-card-meta">
+                            <div>
+                                <dt>Peso previo</dt>
+                                <dd>
+                                    @if ($record->previous_weight_kg !== null)
+                                        {{ number_format((float) $record->previous_weight_kg, 2, ',', '.') }} kg
+                                        <small>{{ $record->previous_event_date ? \Illuminate\Support\Carbon::parse($record->previous_event_date)->format('d/m/Y') : 'Peso al nacer' }}</small>
+                                    @else
+                                        —
+                                    @endif
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Ganancia diaria</dt>
+                                <dd>{{ $record->average_daily_gain !== null ? number_format((float) $record->average_daily_gain, 3, ',', '.') . ' kg/día' : '—' }}</dd>
+                            </div>
+                        </dl>
+
+                        @if ($record->description)
+                            <p class="weigh-card-note">{{ \Illuminate\Support\Str::limit($record->description, 90) }}</p>
+                        @endif
+                    </article>
+                @endforeach
+            </div>
+            <div class="pagination animal-pagination">
                 <span>Mostrando {{ $records->firstItem() }}–{{ $records->lastItem() }} de {{ $records->total() }}</span>
                 {{ $records->onEachSide(1)->links() }}
             </div>

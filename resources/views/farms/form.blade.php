@@ -83,10 +83,19 @@
                         <input class="control" id="longitude" name="longitude" type="number" step="0.0000001" min="-180" max="180" value="{{ old('longitude', $farm->longitude ?? '') }}" data-farm-longitude>
                         @error('longitude')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
+                    <div class="field field-full geo-search" id="ubicacion" data-geo-search data-geo-url="{{ route('geocoding.search') }}" data-geo-map="#farm-location-map">
+                        <label for="geo-search-query">Buscar la dirección en el mapa</label>
+                        <div class="geo-search-row">
+                            <input class="control" id="geo-search-query" type="search" maxlength="200" autocomplete="off" placeholder="Ej. vereda El Carmen, Montería, Córdoba" data-geo-query>
+                            <button class="button button-secondary" type="button" data-geo-submit>Buscar</button>
+                        </div>
+                        <small class="field-hint" data-geo-status role="status">Si lo dejas vacío, buscamos con la dirección, el municipio y el departamento de la finca.</small>
+                        <ul class="geo-search-results" data-geo-results hidden></ul>
+                    </div>
                     <div class="field field-full">
                         <label>Selecciona la ubicación en el mapa</label>
-                        <div class="farm-map farm-map-picker" data-farm-map data-map-mode="picker" data-default-lat="4.5709" data-default-lng="-74.2973" aria-label="Mapa para seleccionar la ubicación de la finca"></div>
-                        <small class="field-hint">Haz clic en el mapa o escribe las coordenadas. Usamos OpenStreetMap.</small>
+                        <div class="farm-map farm-map-picker" id="farm-location-map" data-farm-map data-map-mode="picker" data-default-lat="4.5709" data-default-lng="-74.2973" aria-label="Mapa para seleccionar la ubicación de la finca"></div>
+                        <small class="field-hint">Haz clic en el mapa, arrastra el marcador o escribe las coordenadas. Mapas de OpenStreetMap; búsqueda con Nominatim.</small>
                     </div>
                     <div class="field">
                         <label for="area_hectares">Extensión (hectáreas)</label>

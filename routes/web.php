@@ -8,25 +8,31 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SpeciesController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AnimalController;
-use App\Http\Controllers\AssistantController;
-use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\AnimalEventController;
 use App\Http\Controllers\AnimalMovementController;
 use App\Http\Controllers\AnimalValuationController;
+use App\Http\Controllers\AssistantController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FarmController;
+use App\Http\Controllers\FarmLandmarkController;
+use App\Http\Controllers\FarmMapController;
+use App\Http\Controllers\FarmMapPaddockController;
 use App\Http\Controllers\FinancialDashboardController;
 use App\Http\Controllers\FinancialTransactionController;
+use App\Http\Controllers\GeocodingController;
+use App\Http\Controllers\GeospatialLookupController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MilkProductionController;
 use App\Http\Controllers\MilkProductionRecordController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\OfflineSyncController;
 use App\Http\Controllers\PaddockController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\ReproductiveEventController;
+use App\Http\Controllers\WeatherController;
 use App\Http\Controllers\WeightController;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Models\Animal;
@@ -80,6 +86,53 @@ Route::middleware(['auth', EnsureAccountIsActive::class])->group(function (): vo
     Route::post('assistant/ask', [AssistantController::class, 'ask'])->middleware('throttle:30,1')->name('assistant.ask');
     Route::get('offline/status', [OfflineSyncController::class, 'status'])->name('offline.status');
     Route::post('offline/sync', [OfflineSyncController::class, 'sync'])->middleware('throttle:30,1')->name('offline.sync');
+
+    Route::get('weather', [WeatherController::class, 'index'])
+        ->middleware('can:farms.view')
+        ->name('weather.index');
+    Route::post('weather/readings', [WeatherController::class, 'storeReading'])
+        ->middleware('can:farms.view')
+        ->name('weather.readings.store');
+    Route::get('geocoding/search', [GeocodingController::class, 'search'])
+        ->middleware(['can:farms.view', 'throttle:20,1'])
+        ->name('geocoding.search');
+    Route::post('farms/{farm}/landmarks', [FarmLandmarkController::class, 'store'])
+        ->middleware('can:manageMap,farm')
+        ->name('farms.landmarks.store');
+    Route::put('farms/{farm}/landmarks/{landmark}', [FarmLandmarkController::class, 'update'])
+        ->middleware('can:manageMap,farm')
+        ->scopeBindings()
+        ->name('farms.landmarks.update');
+    Route::delete('farms/{farm}/landmarks/{landmark}', [FarmLandmarkController::class, 'destroy'])
+        ->middleware('can:manageMap,farm')
+        ->scopeBindings()
+        ->name('farms.landmarks.destroy');
+
+    Route::get('farm-maps', [FarmMapController::class, 'index'])
+        ->middleware('can:farm-maps.view')
+        ->name('farm-maps.index');
+    Route::prefix('farms/{farm}/map')->name('farms.map')->middleware('can:viewMap,farm')->group(function (): void {
+        Route::get('/', [FarmMapController::class, 'show']);
+        Route::get('report', [FarmMapController::class, 'report'])->name('.report');
+        Route::get('export', [FarmMapController::class, 'export'])->name('.export');
+
+        Route::middleware('throttle:geospatial')->group(function (): void {
+            Route::get('cadastre', [GeospatialLookupController::class, 'cadastre'])->name('.cadastre');
+            Route::get('cadastre/bounds', [GeospatialLookupController::class, 'cadastreInBounds'])->name('.cadastre.bounds');
+            Route::post('terrain/profile', [GeospatialLookupController::class, 'terrainProfile'])->name('.terrain.profile');
+            Route::get('terrain/grid', [GeospatialLookupController::class, 'terrainGrid'])->name('.terrain.grid');
+            Route::get('soil', [GeospatialLookupController::class, 'soil'])->name('.soil');
+            Route::get('hydrography', [GeospatialLookupController::class, 'openStreetMap'])->name('.hydrography');
+        });
+
+        Route::middleware('can:manageMap,farm')->group(function (): void {
+            Route::put('boundary', [FarmMapController::class, 'updateBoundary'])->name('.boundary.update');
+            Route::delete('boundary', [FarmMapController::class, 'destroyBoundary'])->name('.boundary.destroy');
+            Route::post('paddocks', [FarmMapPaddockController::class, 'store'])->name('.paddocks.store');
+            Route::put('paddocks/{paddock}', [FarmMapPaddockController::class, 'update'])->scopeBindings()->name('.paddocks.update');
+            Route::delete('paddocks/{paddock}/boundary', [FarmMapPaddockController::class, 'destroyBoundary'])->scopeBindings()->name('.paddocks.boundary.destroy');
+        });
+    });
 
     Route::resource('farms', FarmController::class)
         ->middlewareFor(['index'], 'can:viewAny,'.Farm::class)

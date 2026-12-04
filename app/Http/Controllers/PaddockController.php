@@ -63,7 +63,7 @@ class PaddockController extends Controller
 
         return view('paddocks.form', [
             'paddock' => null,
-            'farms' => Farm::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'code']),
+            'farms' => Farm::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'code', 'latitude', 'longitude']),
             'selectedFarmId' => $filters['farm_id'] ?? null,
             'statuses' => Paddock::STATUSES,
         ]);
@@ -81,7 +81,7 @@ class PaddockController extends Controller
     {
         return view('paddocks.form', [
             'paddock' => $paddock,
-            'farms' => Farm::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'code']),
+            'farms' => Farm::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'code', 'latitude', 'longitude']),
             'selectedFarmId' => $paddock->farm_id,
             'statuses' => Paddock::STATUSES,
         ]);

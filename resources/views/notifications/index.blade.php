@@ -14,6 +14,7 @@
         'medication_expiry' => ['icon' => '⏳', 'tone' => 'red', 'label' => 'Medicamento'],
         'supply_expiry' => ['icon' => '📦', 'tone' => 'amber', 'label' => 'Insumo'],
         'reminder' => ['icon' => '📅', 'tone' => 'blue', 'label' => 'Calendario'],
+        'weather' => ['icon' => '🌧️', 'tone' => 'teal', 'label' => 'Clima'],
     ];
     $leadOptions = [0 => 'El mismo día', 1 => '1 día antes', 3 => '3 días antes', 7 => '1 semana antes', 14 => '2 semanas antes'];
     $today = \Carbon\CarbonImmutable::today();

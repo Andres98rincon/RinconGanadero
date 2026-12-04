@@ -56,6 +56,24 @@
                     <input class="control" id="capacity" name="capacity" type="number" min="1" value="{{ old('capacity', $paddock->capacity ?? '') }}">
                     @error('capacity')<span class="field-error">{{ $message }}</span>@enderror
                 </div>
+                @php($mapFarm = $farms->firstWhere('id', (int) old('farm_id', $paddock->farm_id ?? $selectedFarmId ?? 0)) ?? $farms->first(fn ($farm) => $farm->hasCoordinates()))
+                <div class="field">
+                    <label for="latitude">Latitud</label>
+                    <input class="control" id="latitude" name="latitude" type="number" step="0.0000001" min="-90" max="90" value="{{ old('latitude', $paddock->latitude ?? '') }}" data-paddock-latitude>
+                    @error('latitude')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="longitude">Longitud</label>
+                    <input class="control" id="longitude" name="longitude" type="number" step="0.0000001" min="-180" max="180" value="{{ old('longitude', $paddock->longitude ?? '') }}" data-paddock-longitude>
+                    @error('longitude')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field field-full">
+                    <label>Ubicación del potrero en el mapa</label>
+                    <div class="farm-map farm-map-picker" data-farm-map data-map-mode="picker" data-pin-type="paddock" data-lat-input="[data-paddock-latitude]" data-lng-input="[data-paddock-longitude]"
+                        @if ($mapFarm?->hasCoordinates()) data-lat="{{ $mapFarm->latitude }}" data-lng="{{ $mapFarm->longitude }}" data-zoom="15" data-map-features="{{ json_encode([['type' => 'farm', 'name' => $mapFarm->name, 'detail' => 'Sede de la finca', 'lat' => (float) $mapFarm->latitude, 'lng' => (float) $mapFarm->longitude]]) }}" @else data-default-lat="4.5709" data-default-lng="-74.2973" @endif
+                        aria-label="Mapa para ubicar el potrero"></div>
+                    <span class="field-hint">Haz clic en el centro del potrero o arrastra el marcador. Es opcional y sirve para verlo en el mapa de la finca.</span>
+                </div>
                 <div class="field">
                     <label for="status">Estado *</label>
                     <select class="control" id="status" name="status" required>

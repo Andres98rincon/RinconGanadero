@@ -9,7 +9,7 @@ return [
     'light' => 'Claro',
     'dark' => 'Oscuro',
     'menu' => [
-        'dashboard' => 'Panel general', 'animals' => 'Inventario animal', 'calendar' => 'Calendario ganadero',
+        'dashboard' => 'Panel general', 'animals' => 'Inventario animal', 'calendar' => 'Calendario ganadero', 'weather' => 'Clima y lluvias', 'farm_maps' => 'Mapa de fincas',
         'farms' => 'Fincas', 'paddocks' => 'Potreros', 'movements' => 'Compras, ventas y traslados',
         'reproduction' => 'Reproducción', 'milk' => 'Producción de leche', 'weights' => 'Pesajes y crecimiento',
         'finance' => 'Finanzas y costos', 'reports' => 'Reportes', 'users' => 'Usuarios', 'roles' => 'Roles',

@@ -40,6 +40,8 @@ class StorePaddockRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'area_hectares' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:4294967295'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'status' => ['required', Rule::in(array_keys(Paddock::STATUSES))],
             'notes' => ['nullable', 'string', 'max:10000'],
         ];
@@ -59,6 +61,8 @@ class StorePaddockRequest extends FormRequest
             'area_hectares.min' => 'El área no puede ser negativa.',
             'capacity.min' => 'La capacidad debe ser mayor que cero.',
             'status.in' => 'Selecciona un estado válido.',
+            'latitude.required_with' => 'Indica también la latitud del potrero.',
+            'longitude.required_with' => 'Indica también la longitud del potrero.',
         ];
     }
 }

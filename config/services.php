@@ -47,6 +47,37 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL').'/auth/google/callback'),
     ],
 
+    'open_meteo' => [
+        'forecast_url' => env('OPEN_METEO_FORECAST_URL', 'https://api.open-meteo.com/v1/forecast'),
+        'cache_minutes' => (int) env('OPEN_METEO_CACHE_MINUTES', 30),
+    ],
+
+    'nominatim' => [
+        'search_url' => env('NOMINATIM_SEARCH_URL', 'https://nominatim.openstreetmap.org/search'),
+        'user_agent' => env('NOMINATIM_USER_AGENT', 'RinconGanadero/1.0 (gestion ganadera)'),
+    ],
+
+    /*
+     * Servicios geoespaciales gratuitos usados por el mapa inteligente de fincas.
+     * Ninguno requiere clave; todos se consultan desde el servidor con caché.
+     */
+    'geospatial' => [
+        'user_agent' => env('GEOSPATIAL_USER_AGENT', 'RinconGanadero/1.0 (gestion ganadera)'),
+        'timeout' => (int) env('GEOSPATIAL_TIMEOUT', 12),
+        'cache_days' => (int) env('GEOSPATIAL_CACHE_DAYS', 30),
+        'igac' => [
+            'services_url' => env('IGAC_ARCGIS_SERVICES_URL', 'https://services2.arcgis.com/RVvWzU3lgJISqdke/arcgis/rest/services'),
+            'service' => env('IGAC_CADASTRE_SERVICE'),
+            'service_prefix' => env('IGAC_CADASTRE_SERVICE_PREFIX', 'Base_Catastral_Publica_del_Gestor_IGAC'),
+            'fallback_service' => env('IGAC_CADASTRE_FALLBACK_SERVICE', 'Base_Catastral_Publica_del_Gestor_IGAC_10_2026'),
+            'rural_parcel_layer' => (int) env('IGAC_RURAL_PARCEL_LAYER', 14),
+            'urban_parcel_layer' => (int) env('IGAC_URBAN_PARCEL_LAYER', 7),
+        ],
+        'elevation_url' => env('OPEN_METEO_ELEVATION_URL', 'https://api.open-meteo.com/v1/elevation'),
+        'soilgrids_url' => env('SOILGRIDS_URL', 'https://rest.isric.org/soilgrids/v2.0/properties/query'),
+        'overpass_url' => env('OVERPASS_URL', 'https://overpass-api.de/api/interpreter'),
+    ],
+
     'super_admin' => [
         'name' => env('SUPER_ADMIN_NAME', 'Andrés'),
         'email' => env('SUPER_ADMIN_EMAIL', 'andresatm21@gmail.com'),

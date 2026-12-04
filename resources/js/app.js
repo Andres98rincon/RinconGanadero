@@ -78,49 +78,176 @@ systemTheme.addEventListener?.('change', () => {
 	if ((localStorage.getItem('rincon-ganadero-theme') || 'system') === 'system') applyTheme('system');
 });
 
+const MAP_PIN_ICONS = { farm: '🏠', paddock: '🌱', water_point: '💧', corral: '🐄', salt_lick: '🧂', gate: '🚪', other: '📍', new: '➕' };
+
+const createMapPin = (type) => window.L.divIcon({
+	className: `map-pin map-pin-${type}`,
+	html: `<span aria-hidden="true">${MAP_PIN_ICONS[type] || MAP_PIN_ICONS.other}</span>`,
+	iconSize: [36, 36],
+	iconAnchor: [18, 34],
+	popupAnchor: [0, -30],
+});
+
+const mapPopup = (title, detail) => {
+	const popup = document.createElement('div');
+	const name = document.createElement('strong');
+	name.textContent = title || 'Punto';
+	popup.append(name);
+	if (detail) popup.append(document.createElement('br'), document.createTextNode(detail));
+	return popup;
+};
+
+const parseMapFeatures = (element) => {
+	try {
+		const features = JSON.parse(element.dataset.mapFeatures || '[]');
+		return Array.isArray(features) ? features.filter((feature) => Number.isFinite(Number(feature.lat)) && Number.isFinite(Number(feature.lng))) : [];
+	} catch {
+		return [];
+	}
+};
+
 const initializeFarmMaps = () => {
 	if (!window.L) return;
 	document.querySelectorAll('[data-farm-map]').forEach((element) => {
 		if (element.dataset.mapReady === 'true') return;
 		element.dataset.mapReady = 'true';
 		const picker = element.dataset.mapMode === 'picker';
-		const latitudeInput = document.querySelector('[data-farm-latitude]');
-		const longitudeInput = document.querySelector('[data-farm-longitude]');
-		const latitude = Number(picker ? latitudeInput?.value : element.dataset.lat) || Number(element.dataset.defaultLat);
-		const longitude = Number(picker ? longitudeInput?.value : element.dataset.lng) || Number(element.dataset.defaultLng);
-		const map = window.L.map(element).setView([latitude, longitude], picker && !latitudeInput?.value ? 5 : 13);
-		window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
+		const latitudeInput = document.querySelector(element.dataset.latInput || (picker ? '[data-farm-latitude]' : '[data-map-none]'));
+		const longitudeInput = document.querySelector(element.dataset.lngInput || (picker ? '[data-farm-longitude]' : '[data-map-none]'));
+		const canPick = Boolean(latitudeInput && longitudeInput);
+		const features = parseMapFeatures(element);
+		const startLatitude = Number(picker && latitudeInput?.value ? latitudeInput.value : element.dataset.lat) || Number(element.dataset.defaultLat) || 4.5709;
+		const startLongitude = Number(picker && longitudeInput?.value ? longitudeInput.value : element.dataset.lng) || Number(element.dataset.defaultLng) || -74.2973;
+		const hasStart = Boolean((picker && latitudeInput?.value) || element.dataset.lat);
+		const map = window.L.map(element, { scrollWheelZoom: false }).setView([startLatitude, startLongitude], hasStart ? Number(element.dataset.zoom || 14) : 5);
+		const streets = window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; colaboradores de OpenStreetMap', maxZoom: 19 });
+		const terrain = window.L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { attribution: 'Mapa: &copy; OpenTopoMap (CC-BY-SA) · Datos: &copy; OpenStreetMap', maxZoom: 17 });
+		streets.addTo(map);
+		window.L.control.layers({ Mapa: streets, Relieve: terrain }, {}, { position: 'topright' }).addTo(map);
+		map.on('focus', () => map.scrollWheelZoom.enable());
+		map.on('blur', () => map.scrollWheelZoom.disable());
+
+		const bounds = [];
+		features.forEach((feature) => {
+			const point = [Number(feature.lat), Number(feature.lng)];
+			bounds.push(point);
+			window.L.marker(point, { icon: createMapPin(feature.type), title: feature.name || '' })
+				.addTo(map)
+				.bindPopup(mapPopup(feature.name, feature.detail));
+		});
+
 		let marker = null;
-		const setLocation = (lat, lng) => {
-			marker?.setLatLng([lat, lng]);
-			if (!marker) marker = window.L.marker([lat, lng]).addTo(map);
-			if (picker) {
-				latitudeInput.value = lat.toFixed(7);
-				longitudeInput.value = lng.toFixed(7);
-				latitudeInput.dispatchEvent(new Event('input', { bubbles: true }));
-				longitudeInput.dispatchEvent(new Event('input', { bubbles: true }));
+		const setLocation = (lat, lng, { pan = false } = {}) => {
+			if (!marker) {
+				marker = window.L.marker([lat, lng], { icon: createMapPin(picker ? element.dataset.pinType || 'farm' : 'new'), draggable: canPick }).addTo(map);
+				marker.on('dragend', () => {
+					const position = marker.getLatLng();
+					setLocation(position.lat, position.lng);
+				});
 			}
+			marker.setLatLng([lat, lng]);
+			if (pan) map.setView([lat, lng], Math.max(map.getZoom(), 14));
+			if (!canPick) return;
+			latitudeInput.value = lat.toFixed(7);
+			longitudeInput.value = lng.toFixed(7);
+			[latitudeInput, longitudeInput].forEach((input) => input.dispatchEvent(new Event('input', { bubbles: true })));
 		};
-		if (!picker || latitudeInput?.value || longitudeInput?.value) setLocation(latitude, longitude);
-		if (picker) {
+
+		if (picker && latitudeInput?.value && longitudeInput?.value) setLocation(startLatitude, startLongitude);
+		if (!picker && !features.length && element.dataset.lat) {
+			window.L.marker([startLatitude, startLongitude], { icon: createMapPin('farm') }).addTo(map)
+				.bindPopup(mapPopup(element.dataset.farmName || 'Finca', element.dataset.farmCode || '')).openPopup();
+		}
+		if (features.length > 1 && !(picker && latitudeInput?.value)) map.fitBounds(bounds, { padding: [36, 36], maxZoom: 16 });
+
+		if (canPick) {
 			map.on('click', (event) => setLocation(event.latlng.lat, event.latlng.lng));
-			[latitudeInput, longitudeInput].forEach((input) => input?.addEventListener('change', () => {
+			[latitudeInput, longitudeInput].forEach((input) => input.addEventListener('change', () => {
 				const lat = Number(latitudeInput.value);
 				const lng = Number(longitudeInput.value);
-				if (Number.isFinite(lat) && Number.isFinite(lng)) { setLocation(lat, lng); map.setView([lat, lng], 13); }
+				if (latitudeInput.value !== '' && longitudeInput.value !== '' && Number.isFinite(lat) && Number.isFinite(lng)) setLocation(lat, lng, { pan: true });
 			}));
-		} else if (marker) {
-			const popup = document.createElement('div');
-			const popupName = document.createElement('strong');
-			popupName.textContent = element.dataset.farmName || 'Finca';
-			popup.append(popupName, document.createElement('br'), document.createTextNode(element.dataset.farmCode || ''));
-			marker.bindPopup(popup).openPopup();
+			element.addEventListener('map:locate', (event) => setLocation(event.detail.lat, event.detail.lng, { pan: true }));
 		}
 		setTimeout(() => map.invalidateSize(), 100);
 	});
 };
 
 initializeFarmMaps();
+
+const smartMapRoot = document.querySelector('[data-smart-map]');
+if (smartMapRoot) {
+	import('./farm-map').then(({ initializeSmartMap }) => initializeSmartMap(smartMapRoot));
+}
+
+document.querySelectorAll('[data-geo-search]').forEach((container) => {
+	const input = container.querySelector('[data-geo-query]');
+	const button = container.querySelector('[data-geo-submit]');
+	const results = container.querySelector('[data-geo-results]');
+	const status = container.querySelector('[data-geo-status]');
+	const map = document.querySelector(container.dataset.geoMap || '[data-farm-map]');
+	if (!input || !button || !results) return;
+
+	const composedAddress = () => ['#address', '#municipality', '#province']
+		.map((selector) => document.querySelector(selector)?.value?.trim())
+		.filter(Boolean)
+		.concat('Colombia')
+		.join(', ');
+
+	const showStatus = (message) => {
+		if (status) status.textContent = message;
+	};
+
+	const search = async () => {
+		const query = input.value.trim() || composedAddress();
+		if (query.replace(/,?\s*Colombia$/, '').length < 3) {
+			showStatus('Escribe una dirección, vereda o municipio para buscar.');
+			input.focus();
+			return;
+		}
+		button.disabled = true;
+		showStatus('Buscando…');
+		results.replaceChildren();
+		results.hidden = true;
+		try {
+			const response = await fetch(`${container.dataset.geoUrl}?${new URLSearchParams({ q: query })}`, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+			const payload = await response.json().catch(() => ({}));
+			if (!response.ok) throw new Error(payload.message || 'No fue posible buscar la dirección.');
+			const places = payload.results || [];
+			if (!places.length) {
+				showStatus('No encontramos ese lugar. Prueba con el municipio y el departamento, o marca el punto en el mapa.');
+				return;
+			}
+			showStatus(`${places.length} ${places.length === 1 ? 'resultado' : 'resultados'}: elige el correcto.`);
+			places.forEach((place) => {
+				const item = document.createElement('li');
+				const option = document.createElement('button');
+				option.type = 'button';
+				option.className = 'geo-search-result';
+				option.textContent = place.label;
+				option.addEventListener('click', () => {
+					map?.dispatchEvent(new CustomEvent('map:locate', { detail: { lat: Number(place.latitude), lng: Number(place.longitude) } }));
+					results.hidden = true;
+					showStatus('Ubicación aplicada. Ajusta el marcador en el mapa si hace falta.');
+				});
+				item.append(option);
+				results.append(item);
+			});
+			results.hidden = false;
+		} catch (error) {
+			showStatus(error.message || 'No fue posible buscar la dirección.');
+		} finally {
+			button.disabled = false;
+		}
+	};
+
+	button.addEventListener('click', search);
+	input.addEventListener('keydown', (event) => {
+		if (event.key !== 'Enter') return;
+		event.preventDefault();
+		search();
+	});
+});
 
 window.addEventListener('beforeinstallprompt', (event) => {
 	event.preventDefault();

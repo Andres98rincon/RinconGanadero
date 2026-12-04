@@ -39,6 +39,7 @@
     </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    @stack('head')
 </head>
 @php
     $routeSegments = explode('.', (string) request()->route()?->getName());
@@ -51,6 +52,8 @@
         'farms' => 'images/Domino.jpeg',
         'paddocks' => 'images/Domino.jpeg',
         'animal-movements' => 'images/girolando-5-8.jpg',
+        'calendar' => 'images/Domino.jpeg',
+        'weather' => 'images/Domino.jpeg',
     ];
 @endphp
 <body class="@yield('body_class')" data-module="{{ $currentModule }}" @isset($modulePhotos[$currentModule]) data-module-photo style="--module-photo: url('{{ asset($modulePhotos[$currentModule]) }}')" @endisset>
@@ -120,8 +123,18 @@
                 </a>
                 @endcan
                 @can('farms.view')
-                <a class="nav-link {{ request()->routeIs('farms.*') ? 'active' : '' }}" href="{{ route('farms.index') }}">
+                <a class="nav-link {{ request()->routeIs('weather.*') ? 'active' : '' }}" href="{{ route('weather.index') }}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 10a3.5 3.5 0 0 1 0 7z"/><path d="m9 20-1 2m5-2-1 2m5-2-1 2"/></svg> {{ __('ui.menu.weather') }}
+                </a>
+                @endcan
+                @can('farms.view')
+                <a class="nav-link {{ request()->routeIs('farms.*') && ! request()->routeIs('farms.map*') ? 'active' : '' }}" href="{{ route('farms.index') }}">
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M10 13v3m4-3v3M2 21h20"/></svg> {{ __('ui.menu.farms') }}
+                </a>
+                @endcan
+                @can('farm-maps.view')
+                <a class="nav-link {{ request()->routeIs('farms.map*', 'farm-maps.*') ? 'active' : '' }}" href="{{ route('farm-maps.index') }}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/></svg> {{ __('ui.menu.farm_maps') }}
                 </a>
                 @endcan
                 @can('paddocks.view')

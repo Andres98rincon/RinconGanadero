@@ -4,16 +4,18 @@ namespace App\Models\Scopes;
 
 use App\AccessControl;
 use App\Models\Animal;
-use App\Models\AnimalMovement;
 use App\Models\AnimalEvent;
+use App\Models\AnimalMovement;
 use App\Models\AnimalValuation;
 use App\Models\CalendarReminder;
 use App\Models\Farm;
+use App\Models\FarmLandmark;
 use App\Models\FinancialTransaction;
 use App\Models\MilkProductionRecord;
 use App\Models\Paddock;
 use App\Models\ReproductiveEvent;
 use App\Models\User;
+use App\Models\WeatherReading;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
@@ -43,7 +45,7 @@ class FarmAccessScope implements Scope
             return;
         }
 
-        if ($model instanceof CalendarReminder) {
+        if ($model instanceof CalendarReminder || $model instanceof FarmLandmark || $model instanceof WeatherReading) {
             $builder->whereIn($model->qualifyColumn('farm_id'), clone $farmIds);
 
             return;
