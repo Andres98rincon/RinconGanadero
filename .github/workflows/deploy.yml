@@ -82,10 +82,16 @@ jobs:
       # donde Laravel lee manifest.json. Si solo se copiara a uno, las páginas apuntarían a
       # archivos CSS/JS viejos que ya no existen y la app se vería sin estilos.
       # Sin --delete: los archivos anteriores se conservan para pestañas abiertas o en caché.
+      # El código se actualiza antes de subir el build: si se subiera primero, el manifest
+      # copiado quedaría como cambio local y git pull se negaría a continuar. La copia del
+      # manifest que pudiera quedar en git se descarta, porque el build siempre llega de aquí.
+      - name: Actualizar el código en el servidor
+        run: ssh hostinger "cd '${{ secrets.DEPLOY_PATH }}' && (git checkout -- public/build 2>/dev/null || true) && git pull --ff-only origin main"
+
       - name: Subir public/build
         run: |
           rsync -az public/build/ "hostinger:${{ secrets.PUBLIC_PATH }}/build/"
           rsync -az public/build/ "hostinger:${{ secrets.DEPLOY_PATH }}/public/build/"
 
       - name: Ejecutar deploy.sh en el servidor
-        run: ssh hostinger "cd '${{ secrets.DEPLOY_PATH }}' && git pull --ff-only origin main && bash deploy.sh"
+        run: ssh hostinger "cd '${{ secrets.DEPLOY_PATH }}' && bash deploy.sh"
