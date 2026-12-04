@@ -1100,7 +1100,7 @@ if (!prefersReducedMotion && 'IntersectionObserver' in window) {
 		});
 	}, { rootMargin: '0px 0px -40px 0px', threshold: 0.05 });
 
-	document.querySelectorAll('.main-content :is(.stat, .dashboard-kpi, .form-panel, .detail-panel, .history-panel, .side-panel, .table-wrap, .filter-bar, .dashboard-panel, .empty-state)').forEach((element, index) => {
+	document.querySelectorAll('.main-content :is(.stat, .dashboard-kpi, .form-panel, .detail-panel, .history-panel, .side-panel, .table-wrap, .filter-bar, .dashboard-panel, .empty-state, .db-card, .db-action)').forEach((element, index) => {
 		element.classList.add('ui-reveal');
 		element.style.setProperty('--reveal-delay', `${Math.min(index % 6, 5) * 60}ms`);
 		revealObserver.observe(element);
@@ -1117,3 +1117,23 @@ document.querySelectorAll('.data-table').forEach((table) => {
 	});
 	table.classList.add('is-stackable');
 });
+
+/* Cifras del panel que cuentan desde cero al cargar. Al final se restaura el texto del
+ * servidor, para que el formato sea siempre el mismo que en el resto de la aplicación. */
+if (!prefersReducedMotion) {
+	document.querySelectorAll('[data-count]').forEach((element) => {
+		const target = Number(element.dataset.count);
+		if (!Number.isFinite(target) || target === 0) return;
+		const finalText = element.textContent;
+		const decimals = Number(element.dataset.decimals ?? 0);
+		const formatter = new Intl.NumberFormat('es-CO', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+		const duration = 950;
+		const start = performance.now();
+		const step = (now) => {
+			const progress = Math.min(1, (now - start) / duration);
+			element.textContent = progress < 1 ? formatter.format(target * (1 - (1 - progress) ** 3)) : finalText;
+			if (progress < 1) window.requestAnimationFrame(step);
+		};
+		window.requestAnimationFrame(step);
+	});
+}

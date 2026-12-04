@@ -59,7 +59,7 @@ class DashboardControllerTest extends TestCase
         $response = $this->get(route('dashboard', ['farm_id' => $farm->id]));
 
         $response->assertOk()
-            ->assertSee('Tu finca, en un solo vistazo.')
+            ->assertSee('Este es el estado de tu operación ganadera hoy.')
             ->assertSee('Finca El Roble')
             ->assertSee('DASH-101')
             ->assertSee('18,0')

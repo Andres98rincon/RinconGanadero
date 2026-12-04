@@ -2,8 +2,7 @@
 
 return [
     'title' => 'Dashboard',
-    'headline' => 'Your farm, at a glance.',
-    'subtitle' => 'A clear view to care for your herd and make timely decisions.',
+    'overview' => 'Here is how your livestock operation is doing today.',
     'farm_view' => 'Farm view',
     'all_farms' => 'All farms',
     'apply' => 'Apply',

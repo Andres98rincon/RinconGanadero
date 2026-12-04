@@ -115,6 +115,15 @@
         .ga-body .ga-panel .auth-divider::before, .ga-body .ga-panel .auth-divider::after { height: 1px; flex: 1; background: var(--ga-line); content: ''; }
         .ga-body .ga-panel .auth-status, .ga-body .ga-panel .auth-error { display: flex; gap: 9px; margin: 0 0 16px; padding: 12px 14px; border: 1px solid #d4e7d5; border-radius: 12px; background: #f0f8ef; color: #2f6a41; font-size: 12.5px; line-height: 1.5; animation: ga-fade-up .5s ease both; }
         .ga-body .ga-panel .auth-error { border-color: #f1d1c7; background: #fff4f0; color: #9c3f2a; animation: ga-fade-up .5s ease both, ga-shake .45s ease .15s; }
+        .ga-body .ga-panel .auth-lockout { align-items: flex-start; gap: 12px; padding: 14px; }
+        .ga-body .ga-panel .auth-lockout strong { display: block; margin-bottom: 2px; font-size: 13.5px; }
+        .ga-body .ga-panel .auth-lockout-icon { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #f6dcd3; color: #b24a32; }
+        .ga-body .ga-panel .auth-lockout-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .ga-body .ga-panel .auth-lockout-timer { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px; border-radius: 999px; background: #fbe3da; font-size: 12px; font-weight: 700; }
+        .ga-body .ga-panel .auth-lockout-timer b { font-variant-numeric: tabular-nums; font-size: 13px; }
+        .ga-body .ga-panel .auth-lockout.is-unlocked { border-color: #d4e7d5; background: #f0f8ef; color: #2f6a41; }
+        .ga-body .ga-panel .auth-lockout.is-unlocked .auth-lockout-icon { background: #dcefdc; color: #2f6a41; }
+        .ga-body .ga-panel .auth-submit:disabled { cursor: not-allowed; filter: grayscale(.5) opacity(.6); transform: none; }
 
         /* Entrada escalonada del formulario */
         .ga-panel-inner > *, .ga-body .ga-panel .auth-form > * { animation: ga-fade-up .7s cubic-bezier(.16, 1, .3, 1) both; }

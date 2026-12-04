@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('dashboard.title'))
+@section('body_class', 'page-dashboard')
 
 @section('content')
 @php
@@ -18,61 +19,76 @@
 @endphp
 
 <div class="db">
-    <header class="db-head">
-        <div class="db-head-text">
-            <span class="db-date">{{ ucfirst(now()->locale('es')->translatedFormat('l, d \d\e F \d\e Y')) }}</span>
-            <p class="db-greeting">{{ $greeting }}, {{ $firstName }} 👋</p>
-            <h1>{{ __('dashboard.headline') }}</h1>
-            <p class="db-subtitle">{{ __('dashboard.subtitle') }}</p>
-        </div>
-        <form class="db-farm-filter" method="GET" action="{{ route('dashboard') }}">
-            <label for="dashboard-farm">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg>
-                <span>{{ __('dashboard.farm_view') }}</span>
-            </label>
-            <select class="control" id="dashboard-farm" name="farm_id" onchange="this.form.submit()" data-no-select2>
-                <option value="">{{ __('dashboard.all_farms') }}</option>
-                @foreach ($farms as $farm)
-                    <option value="{{ $farm->id }}" @selected((string) $farmId === (string) $farm->id)>{{ $farm->name }}</option>
-                @endforeach
-            </select>
-            <noscript><button class="button button-secondary" type="submit">{{ __('dashboard.apply') }}</button></noscript>
-        </form>
-    </header>
+    <section class="db-band" aria-labelledby="db-band-title">
+        <span class="db-band-glow db-band-glow-a" aria-hidden="true"></span>
+        <span class="db-band-glow db-band-glow-b" aria-hidden="true"></span>
+        <svg class="db-band-contours" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 230c90-40 170-30 250 0s170 40 350-30"/><path d="M0 260c110-40 190-25 270 5s170 35 330-25"/><path d="M0 200c80-45 160-40 240-10s180 45 360-35"/><path d="M0 170c70-45 150-45 230-18s190 50 370-38"/></svg>
 
-    <section class="db-hero" aria-label="Bienvenida">
-        <div class="db-hero-content">
-            <span class="db-hero-kicker"><span class="db-live-dot"></span> {{ $selectedFarm?->name ?? 'Todas tus fincas' }}</span>
-            <h2>Un hato sano.<br><em>Una finca que crece.</em></h2>
-            <p>Tu operación ganadera organizada en un solo lugar: animales, leche, reproducción y finanzas al día.</p>
-            <div class="db-hero-metrics">
-                <div><strong>{{ number_format($stats['active_animals']) }}</strong><span>Animales activos</span></div>
-                <div><strong>{{ number_format($stats['milk_today'], 1, ',', '.') }} <small>L</small></strong><span>Leche hoy</span></div>
-                <div><strong>{{ number_format($stats['pregnant']) }}</strong><span>Preñadas</span></div>
+        <div class="db-band-inner">
+            <div class="db-band-main">
+                <div class="db-band-meta">
+                    <span class="db-hero-kicker"><span class="db-live-dot"></span> {{ $selectedFarm?->name ?? __('dashboard.all_farms') }}</span>
+                    <span class="db-date">{{ ucfirst(now('America/Bogota')->locale('es')->translatedFormat('l, d \d\e F')) }}</span>
+                </div>
+                <h1 id="db-band-title">{{ $greeting }}, <em>{{ $firstName }}</em></h1>
+                <p class="db-band-lead">{{ __('dashboard.overview') }}</p>
+
+                <dl class="db-hero-metrics">
+                    <div>
+                        <dt><span class="db-hero-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8 4 5 2 7l2 5v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4l2-5-2-2-3 3z"/></svg></span>Animales activos</dt>
+                        <dd><span data-count="{{ $stats['active_animals'] }}">{{ number_format($stats['active_animals'], 0, ',', '.') }}</span></dd>
+                    </div>
+                    <div>
+                        <dt><span class="db-hero-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.5-7-12.5Z"/></svg></span>Leche hoy</dt>
+                        <dd><span data-count="{{ $stats['milk_today'] }}" data-decimals="1">{{ number_format($stats['milk_today'], 1, ',', '.') }}</span> <small>L</small></dd>
+                    </div>
+                    <div>
+                        <dt><span class="db-hero-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></span>Preñadas</dt>
+                        <dd><span data-count="{{ $stats['pregnant'] }}">{{ number_format($stats['pregnant'], 0, ',', '.') }}</span></dd>
+                    </div>
+                </dl>
+
+                <div class="db-hero-actions">
+                    <a class="db-btn db-btn-light" href="{{ route('animals.create', ['farm_id' => $farmId]) }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Registrar animal
+                    </a>
+                    <a class="db-btn db-btn-ghost" href="{{ route('reports.index') }}">Ver reportes <span aria-hidden="true">→</span></a>
+                </div>
             </div>
-            <div class="db-hero-actions">
-                <a class="db-btn db-btn-light" href="{{ route('animals.create', ['farm_id' => $farmId]) }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Registrar animal
-                </a>
-                <a class="db-btn db-btn-ghost" href="{{ route('reports.index') }}">Ver reportes <span aria-hidden="true">→</span></a>
+
+            <div class="db-band-side">
+                <form class="db-farm-filter" method="GET" action="{{ route('dashboard') }}">
+                    <label for="dashboard-farm">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg>
+                        <span>{{ __('dashboard.farm_view') }}</span>
+                    </label>
+                    <select class="control" id="dashboard-farm" name="farm_id" onchange="this.form.submit()" data-no-select2>
+                        <option value="">{{ __('dashboard.all_farms') }}</option>
+                        @foreach ($farms as $farm)
+                            <option value="{{ $farm->id }}" @selected((string) $farmId === (string) $farm->id)>{{ $farm->name }}</option>
+                        @endforeach
+                    </select>
+                    <noscript><button class="button button-secondary" type="submit">{{ __('dashboard.apply') }}</button></noscript>
+                </form>
+                <figure class="db-hero-photo">
+                    <img src="{{ asset('images/Domino.jpeg') }}" alt="Dominó, ternero del hato, echado sobre el pasto con su jáquima roja" loading="eager">
+                    <figcaption class="db-hero-badge">
+                        <span class="db-hero-badge-icon" aria-hidden="true">★</span>
+                        <span><strong>Dominó</strong><small>Orgullo del hato</small></span>
+                    </figcaption>
+                </figure>
             </div>
         </div>
-        <figure class="db-hero-photo">
-            <img src="{{ asset('images/Domino.jpeg') }}" alt="Dominó, ternero del hato, echado sobre el pasto con su jáquima roja" loading="eager">
-            <figcaption class="db-hero-badge">
-                <span class="db-hero-badge-icon" aria-hidden="true">★</span>
-                <span><strong>Dominó</strong><small>Orgullo del hato</small></span>
-            </figcaption>
-        </figure>
     </section>
 
+    <div class="db-body">
     <section class="db-kpis" aria-label="Indicadores clave">
         <a class="db-kpi db-tone-green" href="{{ route('animals.index', ['farm_id' => $farmId]) }}">
             <div class="db-kpi-top">
                 <span class="db-kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8 4 5 2 7l2 5v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4l2-5-2-2-3 3z"/><path d="M9 12h.01M15 12h.01M9 16h6"/></svg></span>
                 <span class="db-pill">+{{ number_format($stats['births']) }} nacimientos este mes</span>
             </div>
-            <strong class="db-kpi-value">{{ number_format($stats['active_animals']) }}</strong>
+            <strong class="db-kpi-value"><span data-count="{{ $stats['active_animals'] }}">{{ number_format($stats['active_animals'], 0, ',', '.') }}</span></strong>
             <span class="db-kpi-label">Animales en la finca</span>
             <span class="db-kpi-foot">{{ number_format($stats['cattle']) }} bovinos · {{ number_format($stats['females']) }} hembras</span>
             <span class="db-kpi-foot">{{ number_format($stats['average_weight'], 1, ',', '.') }} kg de peso promedio</span>
@@ -86,7 +102,7 @@
                     <span class="db-pill">Registro diario</span>
                 @endif
             </div>
-            <strong class="db-kpi-value">{{ number_format($stats['milk_today'], 1, ',', '.') }} <small>L</small></strong>
+            <strong class="db-kpi-value"><span data-count="{{ $stats['milk_today'] }}" data-decimals="1">{{ number_format($stats['milk_today'], 1, ',', '.') }}</span> <small>L</small></strong>
             <span class="db-kpi-label">Leche producida hoy</span>
             <span class="db-kpi-foot">{{ number_format($stats['milk_month'], 0, ',', '.') }} L este mes</span>
         </a>
@@ -95,7 +111,7 @@
                 <span class="db-kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></span>
                 <span class="db-pill">Vencidos o próximos</span>
             </div>
-            <strong class="db-kpi-value">{{ number_format($stats['calvings_due']) }}</strong>
+            <strong class="db-kpi-value"><span data-count="{{ $stats['calvings_due'] }}">{{ number_format($stats['calvings_due'], 0, ',', '.') }}</span></strong>
             <span class="db-kpi-label">Partos por atender</span>
             <span class="db-kpi-foot">{{ number_format($stats['pregnant']) }} vacas registradas como preñadas</span>
         </a>
@@ -104,7 +120,7 @@
                 <span class="db-kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
                 <span class="db-pill {{ $stats['month_balance'] >= 0 ? 'is-up' : 'is-down' }}">{{ $stats['month_balance'] >= 0 ? 'Positivo' : 'Negativo' }}</span>
             </div>
-            <strong class="db-kpi-value">${{ number_format($stats['month_balance'], 0, ',', '.') }}</strong>
+            <strong class="db-kpi-value">$<span data-count="{{ $stats['month_balance'] }}">{{ number_format($stats['month_balance'], 0, ',', '.') }}</span></strong>
             <span class="db-kpi-label">Balance del mes</span>
             <span class="db-kpi-foot">${{ number_format($stats['month_income'], 0, ',', '.') }} ingresos · ${{ number_format($stats['month_expenses'], 0, ',', '.') }} gastos</span>
         </a>
@@ -297,5 +313,6 @@
     </section>
 
     <p class="db-footnote">Los indicadores se calculan con los registros actuales del sistema y la finca seleccionada.</p>
+    </div>
 </div>
 @endsection

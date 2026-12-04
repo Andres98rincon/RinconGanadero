@@ -2,8 +2,7 @@
 
 return [
     'title' => 'Panel general',
-    'headline' => 'Tu finca, en un solo vistazo.',
-    'subtitle' => 'Una vista clara para cuidar mejor el hato y tomar decisiones a tiempo.',
+    'overview' => 'Este es el estado de tu operación ganadera hoy.',
     'farm_view' => 'Vista de finca',
     'all_farms' => 'Todas las fincas',
     'apply' => 'Aplicar',

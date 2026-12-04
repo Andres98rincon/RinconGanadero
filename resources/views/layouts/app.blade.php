@@ -23,6 +23,10 @@
             const dark = preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
             document.documentElement.dataset.theme = dark ? 'dark' : 'light';
             document.documentElement.dataset.themePreference = preference;
+            try {
+                if (sessionStorage.getItem('rincon-ganadero-booted')) document.documentElement.dataset.appBooted = '';
+                sessionStorage.setItem('rincon-ganadero-booted', '1');
+            } catch (error) {}
         })();
     </script>
     <title>@yield('title', 'Inventario ganadero') | {{ config('app.name') }}</title>
@@ -31,11 +35,12 @@
         [data-app-loading] .app-loading-card { display: grid; justify-items: center; gap: 10px; text-align: center; font-family: system-ui, sans-serif; }
         [data-app-loading] .app-loading-spinner { width: 28px; height: 28px; border: 3px solid rgb(255 255 255 / 28%); border-top-color: #f2b178; border-radius: 50%; animation: app-loading-spin .8s linear infinite; }
         @keyframes app-loading-spin { to { transform: rotate(360deg); } }
+        html[data-app-booted] [data-app-loading] { display: none; }
     </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 </head>
-<body>
+<body class="@yield('body_class')">
     <div class="app-loading" data-app-loading role="status" aria-live="polite">
         <div class="app-loading-card">
             <img src="{{ asset('images/rincon-ganadero.png') }}" alt="" class="app-loading-logo">
@@ -93,7 +98,8 @@
                 <div class="nav-group">
                 <div class="nav-label">Fincas y movimientos</div>
                 @can('animals.view')
-                <a class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}" href="{{ route('notifications.index') }}">🔔 {{ __('ui.menu.notifications') }}@if ($unreadNotificationsCount > 0)<span class="nav-badge" aria-label="{{ $unreadNotificationsCount }} sin leer">{{ $unreadNotificationsCount > 99 ? '99+' : $unreadNotificationsCount }}</span>@endif</a>
+                <a class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}" href="{{ route('notifications.index') }}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> {{ __('ui.menu.notifications') }}@if ($unreadNotificationsCount > 0)<span class="nav-badge" aria-label="{{ $unreadNotificationsCount }} sin leer">{{ $unreadNotificationsCount > 99 ? '99+' : $unreadNotificationsCount }}</span>@endif</a>
                 @endcan
                 @can('animals.view')
                 <a class="nav-link {{ request()->routeIs('calendar.*') ? 'active' : '' }}" href="{{ route('calendar.index') }}">
@@ -192,15 +198,9 @@
         <div class="mobile-menu-backdrop" data-mobile-menu-close hidden></div>
 
         @php
-            $isPrimaryMobileRoute = request()->routeIs('dashboard', 'animals.*', 'milk-production.*');
+            $isPrimaryMobileRoute = request()->routeIs('dashboard', 'animals.*', 'milk-production.*', 'calendar.*');
         @endphp
         <nav class="mobile-tabbar" aria-label="Navegación rápida">
-            @can('dashboard.view')
-            <a class="mobile-tab {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-                <span>Inicio</span>
-            </a>
-            @endcan
             @can('animals.view')
             <a class="mobile-tab {{ request()->routeIs('animals.*') && ! request()->routeIs('animals.production.*') ? 'active' : '' }}" href="{{ route('animals.index') }}" @if (request()->routeIs('animals.*') && ! request()->routeIs('animals.production.*')) aria-current="page" @endif>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8 4 5 2 7l2 5v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4l2-5-2-2-3 3z"/><path d="M9 12h.01M15 12h.01M9 16h6"/></svg>
@@ -211,6 +211,20 @@
             <a class="mobile-tab {{ request()->routeIs('milk-production.*', 'animals.production.*') ? 'active' : '' }}" href="{{ route('milk-production.index') }}" @if (request()->routeIs('milk-production.*', 'animals.production.*')) aria-current="page" @endif>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.5-7-12.5Z"/><path d="M9 16a3 3 0 0 0 3 3"/></svg>
                 <span>Leche</span>
+            </a>
+            @endcan
+            @can('dashboard.view')
+            <a class="mobile-tab mobile-tab-main {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
+                <span class="mobile-tab-orb" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                </span>
+                <span>Inicio</span>
+            </a>
+            @endcan
+            @can('animals.view')
+            <a class="mobile-tab {{ request()->routeIs('calendar.*') ? 'active' : '' }}" href="{{ route('calendar.index') }}" @if (request()->routeIs('calendar.*')) aria-current="page" @endif>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"/></svg>
+                <span>Calendario</span>
             </a>
             @endcan
             <button type="button" class="mobile-tab {{ $isPrimaryMobileRoute ? '' : 'active' }}" data-mobile-menu-toggle aria-controls="app-sidebar" aria-expanded="false">
