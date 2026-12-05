@@ -25,10 +25,20 @@ if [ -z "$PHP_BIN" ]; then
     echo "✖ No se encontró PHP 8.3 o superior en el servidor." >&2
     exit 1
 fi
+# En Hostinger (CloudLinux) un enlace simbólico al binario de PHP vuelve a la versión de la terminal (8.2),
+# por eso se usa un pequeño script que ejecuta la ruta completa del PHP elegido.
 mkdir -p "$HOME/.local/deploy-bin"
-ln -sf "$PHP_BIN" "$HOME/.local/deploy-bin/php"
+rm -f "$HOME/.local/deploy-bin/php"
+printf '#!/bin/sh
+exec "%s" "$@"
+' "$PHP_BIN" > "$HOME/.local/deploy-bin/php"
+chmod +x "$HOME/.local/deploy-bin/php"
 export PATH="$HOME/.local/deploy-bin:$PATH"
 echo "▶ Usando $(php -r 'echo PHP_VERSION;') ($PHP_BIN)"
+if ! php -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);'; then
+    echo "✖ El PHP del despliegue no es 8.3 o superior; se detiene sin tocar la app." >&2
+    exit 1
+fi
 
 COMPOSER_BIN="$(command -v composer || true)"
 run_composer() {
@@ -47,9 +57,7 @@ echo "▶ Descargando la última versión de main"
 git pull --ff-only origin main
 
 echo "▶ Instalando dependencias de PHP"
-# En Hostinger el ejecutable de composer puede arrancar con el PHP 8.2 de la terminal aunque la app
-# corra en 8.3. Se ignora solo la verificación de versión de PHP: la web y artisan usan $PHP_BIN (8.3+).
-run_composer install --no-dev --optimize-autoloader --no-interaction --no-progress --ignore-platform-req=php --ignore-platform-req=php-64bit
+run_composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
 echo "▶ Ejecutando migraciones"
 php artisan migrate --force
