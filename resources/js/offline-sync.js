@@ -539,7 +539,7 @@ export const downloadMapTiles = async (farmId, onProgress = () => {}) => {
 };
 
 /** Páginas y librerías que el modo campo necesita sin conexión. */
-const OFFLINE_PAGES = ['/animals/create', '/weights/create', '/reproduction/create', '/animal-movements/create', '/finance/transactions/create', '/milk-production/create'];
+const OFFLINE_PAGES = ['/offline', '/animals/create', '/weights/create', '/reproduction/create', '/animal-movements/create', '/finance/transactions/create', '/milk-production/create'];
 
 const cacheOfflinePages = async () => {
 	if (!('caches' in window)) return;
@@ -1072,6 +1072,7 @@ const start = async () => {
 	if (!config.statusUrl || !config.userId) return;
 
 	await migrateLegacyQueue().catch(() => {});
+	setMeta('device-id', deviceId()).catch(() => {});
 	state.farms = await getMeta(`farms-${config.userId}`, []).catch(() => []);
 	await refreshOperations().catch(() => []);
 	render();

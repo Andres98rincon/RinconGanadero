@@ -11,6 +11,7 @@
     <meta name="offline-user-id" content="{{ auth()->id() }}">
     <meta name="offline-snapshot-url" content="{{ route('offline.snapshot') }}">
     <meta name="offline-operations-url" content="{{ url('offline/operations') }}">
+    @can('animals.view')<meta name="offline-app-url" content="{{ route('offline.app') }}">@endcan
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
@@ -180,6 +181,9 @@
                 </a>
                 @endcan
                 @can('animals.view')
+                <a class="nav-link {{ request()->routeIs('offline.app') ? 'active' : '' }}" href="{{ route('offline.app') }}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20h.01"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.5"/><path d="m2 2 20 20"/></svg> {{ __('ui.menu.field_mode') }}
+                </a>
                 <a class="nav-link {{ request()->routeIs('medications.*') ? 'active' : '' }}" href="{{ route('medications.dose') }}">
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3a1 1 0 0 1-1.4 0l-2.6-2.6a1 1 0 0 1 0-1.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg> {{ __('ui.menu.medications') }}
                 </a>

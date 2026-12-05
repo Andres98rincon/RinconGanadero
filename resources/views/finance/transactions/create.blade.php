@@ -14,7 +14,7 @@
     <section class="form-panel">
         <p class="page-subtitle">Para asociar el movimiento a un animal, elígelo en la lista (puedes escribir para filtrar). También puedes registrar costos generales de una finca.</p>
 
-        <form method="POST" action="{{ route('finance.transactions.store') }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ route('finance.transactions.store') }}" enctype="multipart/form-data" data-offline-form="transaction">
             @csrf
             <div class="field-grid">
                 <div class="field">

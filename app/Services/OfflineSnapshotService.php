@@ -119,6 +119,8 @@ class OfflineSnapshotService
             'statuses' => Animal::STATUSES,
             'event_types' => AnimalEventController::fieldLogTypes(),
             'reproductive_types' => ReproductiveEvent::TYPES,
+            'landmark_types' => FarmLandmark::TYPES,
+            'landmark_geometries' => FarmLandmark::TYPE_GEOMETRIES,
         ];
     }
 

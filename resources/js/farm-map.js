@@ -1,11 +1,11 @@
 import Swal from 'sweetalert2';
+import { geometryArea, geometryPerimeter, haversine, lineLength } from './geo';
 
 /**
  * Mapa inteligente de fincas: capas libres, catastro IGAC, linderos, potreros,
  * infraestructura, relieve, suelos y mediciones. Leaflet y Leaflet-Geoman llegan por CDN.
  */
 
-const EARTH_RADIUS = 6378137;
 const SWAL_COLOR = '#183d32';
 
 const LANDMARK_ICONS = {
@@ -35,37 +35,6 @@ const formatArea = (squareMeters) => squareMeters >= 10000
 	: `${numberFormat(squareMeters)} m² <small>(${numberFormat(squareMeters / 10000, 4)} ha)</small>`;
 
 const formatLength = (meters) => meters >= 1000 ? `${numberFormat(meters / 1000, 2)} km` : `${numberFormat(meters, 1)} m`;
-
-/* ---------- Geometría en el navegador (misma fórmula que el servidor) ---------- */
-
-const toRadians = (degrees) => degrees * Math.PI / 180;
-
-function haversine([lng1, lat1], [lng2, lat2]) {
-	const dLat = toRadians(lat2 - lat1);
-	const dLng = toRadians(lng2 - lng1);
-	const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;
-
-	return 2 * EARTH_RADIUS * Math.asin(Math.min(1, Math.sqrt(a)));
-}
-
-function ringArea(ring) {
-	let area = 0;
-	for (let index = 0; index < ring.length - 1; index += 1) {
-		area += toRadians(ring[index + 1][0] - ring[index][0]) * (2 + Math.sin(toRadians(ring[index][1])) + Math.sin(toRadians(ring[index + 1][1])));
-	}
-
-	return Math.abs(area * EARTH_RADIUS * EARTH_RADIUS / 2);
-}
-
-const polygonsOf = (geometry) => geometry?.type === 'Polygon' ? [geometry.coordinates] : (geometry?.type === 'MultiPolygon' ? geometry.coordinates : []);
-
-const lineLength = (positions) => positions.slice(1).reduce((total, position, index) => total + haversine(positions[index], position), 0);
-
-function geometryArea(geometry) {
-	return polygonsOf(geometry).reduce((total, polygon) => total + polygon.reduce((sum, ring, index) => sum + (index === 0 ? ringArea(ring) : -ringArea(ring)), 0), 0);
-}
-
-const geometryPerimeter = (geometry) => polygonsOf(geometry).reduce((total, polygon) => total + lineLength(polygon[0]), 0);
 
 function layerGeometry(layer) {
 	const geojson = layer.toGeoJSON(7);

@@ -11,7 +11,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('reproduction.store') }}" data-reproductive-form>
+    <form method="POST" action="{{ route('reproduction.store') }}" data-reproductive-form data-offline-form="reproduction">
         @csrf
         <div class="form-layout">
             <div class="form-panel">

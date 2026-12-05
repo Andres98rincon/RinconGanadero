@@ -14,7 +14,7 @@
     <section class="form-panel">
         <p class="page-subtitle" data-movement-for="sale farm_transfer paddock_transfer">Elige el animal en la lista: puedes escribir parte del nombre o del arete para filtrarla.</p>
 
-        <form method="POST" action="{{ route('animal-movements.store') }}" data-movement-form data-paddock-options-template="{{ route('farms.paddock-options', ['farm' => 'FARM_ID']) }}">
+        <form method="POST" action="{{ route('animal-movements.store') }}" data-offline-form="movement" data-movement-form data-paddock-options-template="{{ route('farms.paddock-options', ['farm' => 'FARM_ID']) }}">
             @csrf
             <div class="field-grid">
                 <div class="field">

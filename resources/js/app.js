@@ -241,6 +241,12 @@ if (smartMapRoot) {
 	import('./farm-map').then(({ initializeSmartMap }) => initializeSmartMap(smartMapRoot));
 }
 
+const fieldAppRoot = document.querySelector('[data-field-app]');
+
+if (fieldAppRoot) {
+	import('./offline/field-app').then(({ initializeFieldApp }) => initializeFieldApp(fieldAppRoot));
+}
+
 document.querySelectorAll('[data-geo-search]').forEach((container) => {
 	const input = container.querySelector('[data-geo-query]');
 	const button = container.querySelector('[data-geo-submit]');

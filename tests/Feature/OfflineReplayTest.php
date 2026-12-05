@@ -188,6 +188,31 @@ class OfflineReplayTest extends TestCase
         $this->assertNotEmpty($full->json('catalogs.event_types'));
     }
 
+    public function test_the_field_mode_page_and_offline_ready_forms_are_available(): void
+    {
+        $animal = Animal::factory()->for(Farm::factory())->create();
+
+        $this->get(route('offline.app'))->assertOk()->assertSee('data-field-app', false)->assertSee('Modo campo');
+        $this->get(route('animals.edit', $animal))->assertOk()->assertSee('data-offline-form="animal-update"', false)->assertSee('data-offline-edit', false);
+        $this->get(route('animals.create'))->assertOk()->assertSee('data-offline-form="animal-create"', false);
+        $this->get(route('animal-movements.create'))->assertOk()->assertSee('data-offline-form="movement"', false);
+    }
+
+    public function test_a_paddock_drawn_offline_is_saved_on_the_map_of_its_farm(): void
+    {
+        $farm = Farm::factory()->create(['latitude' => 4.1, 'longitude' => -73.6]);
+        $paddock = Paddock::factory()->for($farm)->create();
+        $geometry = json_encode(['type' => 'Polygon', 'coordinates' => [[[-73.601, 4.101], [-73.600, 4.101], [-73.600, 4.102], [-73.601, 4.101]]]]);
+
+        $this->replay('PUT', route('farms.map.paddocks.update', [$farm, $paddock]), ['geometry' => $geometry, 'allow_outside' => '1'], (string) Str::uuid(), $farm->id)
+            ->assertOk()
+            ->assertJsonPath('status', 'synced');
+        $this->replay('PUT', route('farms.map.paddocks.update', [$farm, $paddock]), ['geometry' => $geometry], (string) Str::uuid(), Farm::factory()->create()->id)
+            ->assertForbidden();
+
+        $this->assertNotNull($paddock->fresh()->boundary_geojson);
+    }
+
     public function test_the_snapshot_of_an_inaccessible_farm_is_refused(): void
     {
         $this->seed(RolePermissionSeeder::class);

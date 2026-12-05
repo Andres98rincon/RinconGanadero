@@ -13,7 +13,7 @@
         </div>
     </div>
 
-    <form method="POST" enctype="multipart/form-data" action="{{ $isEditing ? route('animals.update', $animal) : route('animals.store') }}">
+    <form method="POST" enctype="multipart/form-data" action="{{ $isEditing ? route('animals.update', $animal) : route('animals.store') }}" data-offline-form="{{ $isEditing ? 'animal-update' : 'animal-create' }}" @if ($isEditing) data-offline-edit data-offline-animal-id="{{ $animal->id }}" data-offline-farm-id="{{ $animal->farm_id }}" data-offline-animal-label="{{ $animal->ear_tag }}" @endif>
         @csrf
         @if ($isEditing)
             @method('PUT')

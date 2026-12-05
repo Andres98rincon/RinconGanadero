@@ -11,7 +11,7 @@ return [
     'menu' => [
         'dashboard' => 'Dashboard', 'animals' => 'Animal inventory', 'calendar' => 'Livestock calendar', 'weather' => 'Weather and rain', 'farm_maps' => 'Farm maps',
         'farms' => 'Farms', 'paddocks' => 'Paddocks', 'movements' => 'Purchases, sales and transfers',
-        'reproduction' => 'Reproduction', 'milk' => 'Milk production', 'weights' => 'Weights and growth', 'medications' => 'Dose calculator', 'cattle_prices' => 'Cattle prices',
+        'reproduction' => 'Reproduction', 'milk' => 'Milk production', 'weights' => 'Weights and growth', 'medications' => 'Dose calculator', 'field_mode' => 'Field mode (offline)', 'cattle_prices' => 'Cattle prices',
         'finance' => 'Finance and costs', 'reports' => 'Reports', 'users' => 'Users', 'roles' => 'Roles',
         'permissions' => 'Permissions', 'activity' => 'Activity log', 'backups' => 'Backups',
         'notifications' => 'Notifications', 'install' => 'Install application',
