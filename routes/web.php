@@ -89,6 +89,9 @@ Route::middleware(['auth', EnsureAccountIsActive::class])->group(function (): vo
     Route::post('assistant/ask', [AssistantController::class, 'ask'])->middleware('throttle:30,1')->name('assistant.ask');
     Route::get('offline/status', [OfflineSyncController::class, 'status'])->name('offline.status');
     Route::post('offline/sync', [OfflineSyncController::class, 'sync'])->middleware('throttle:30,1')->name('offline.sync');
+    Route::get('offline/snapshot', [OfflineSyncController::class, 'snapshot'])->middleware(['can:animals.view', 'throttle:30,1'])->name('offline.snapshot');
+    Route::get('offline/operations', [OfflineSyncController::class, 'operations'])->name('offline.operations');
+    Route::post('offline/operations/{operation}/resolve', [OfflineSyncController::class, 'resolve'])->whereUuid('operation')->name('offline.operations.resolve');
 
     Route::get('weather', [WeatherController::class, 'index'])
         ->middleware('can:farms.view')

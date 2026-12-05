@@ -40,6 +40,21 @@ class SmartFarmMapTest extends TestCase
             ->assertSee('no es un levantamiento topográfico ni un lindero jurídico certificado');
     }
 
+    public function test_high_resolution_imagery_is_the_default_layer_only_when_its_key_is_configured(): void
+    {
+        $farm = Farm::factory()->create(['latitude' => 4.0, 'longitude' => -73.0]);
+
+        config(['services.esri.api_key' => null]);
+        $this->get(route('farms.map', $farm))->assertOk()->assertDontSee('Satélite alta resolución');
+
+        config(['services.esri.api_key' => 'clave-prueba']);
+        $this->get(route('farms.map', $farm))
+            ->assertOk()
+            ->assertSeeInOrder(['value="satellite-hd"', 'value="satellite"'], false)
+            ->assertSee('World_Imagery', false)
+            ->assertSee('token=clave-prueba', false);
+    }
+
     public function test_operator_views_assigned_farm_maps_read_only_and_cannot_open_other_farms(): void
     {
         $this->seed(RolePermissionSeeder::class);

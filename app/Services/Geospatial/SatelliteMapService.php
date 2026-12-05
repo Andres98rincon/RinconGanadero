@@ -20,6 +20,7 @@ class SatelliteMapService
     public function baseLayers(): array
     {
         return [
+            ...$this->highResolutionLayers(),
             [
                 'key' => 'satellite',
                 'label' => 'Satélite Sentinel-2 2016',
@@ -68,6 +69,35 @@ class SatelliteMapService
     }
 
     /**
+     * Imagen satelital de alta resolución (0,3–1 m) de Esri World Imagery. Requiere una clave gratuita de
+     * ArcGIS Location Platform (ESRI_API_KEY), cuyo plan sin costo incluye 2 millones de teselas al mes y
+     * exige atribución. Sin clave no se ofrece y el mapa usa Sentinel-2. Restringe la clave por dominio
+     * en el panel de ArcGIS, porque viaja al navegador. No se descarga para uso sin conexión.
+     *
+     * @return list<BaseLayer>
+     */
+    private function highResolutionLayers(): array
+    {
+        $key = config('services.esri.api_key');
+
+        if (blank($key)) {
+            return [];
+        }
+
+        return [[
+            'key' => 'satellite-hd',
+            'label' => 'Satélite alta resolución',
+            'url' => 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='.urlencode($key),
+            'attribution' => 'Imágenes &copy; <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics y la comunidad de usuarios SIG',
+            'max_zoom' => 20,
+            'max_native_zoom' => 19,
+            'license' => 'Esri (plan gratuito ArcGIS Location Platform)',
+            'commercial_use' => true,
+            'description' => 'Imagen nítida para ver potreros, cercas y bebederos.',
+        ]];
+    }
+
+    /**
      * Fuentes de datos para el pie del mapa y del reporte.
      *
      * @return list<array{name: string, use: string, license: string}>
@@ -79,6 +109,7 @@ class SatelliteMapService
             ['name' => TerrainService::MODEL, 'use' => 'Elevación, pendientes y perfiles', 'license' => 'Copernicus DEM, uso libre con atribución'],
             ['name' => SoilAnalysisService::SOURCE, 'use' => 'Estimaciones de textura, pH y carbono', 'license' => 'CC BY 4.0'],
             ['name' => OpenStreetMapService::SOURCE, 'use' => 'Hidrografía y vías', 'license' => 'ODbL'],
+            ...(blank(config('services.esri.api_key')) ? [] : [['name' => 'Esri World Imagery', 'use' => 'Imagen satelital de alta resolución', 'license' => 'Plan gratuito ArcGIS Location Platform, con atribución']]),
             ['name' => 'EOX Sentinel-2 cloudless', 'use' => 'Imagen satelital de fondo', 'license' => '2016: CC BY 4.0 · 2025: CC BY-NC-SA 4.0'],
         ];
     }

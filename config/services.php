@@ -89,6 +89,13 @@ return [
         ],
     ],
 
+    /*
+     * Imagen satelital de alta resolución para el mapa de fincas (plan gratuito de ArcGIS Location Platform).
+     */
+    'esri' => [
+        'api_key' => env('ESRI_API_KEY'),
+    ],
+
     'super_admin' => [
         'name' => env('SUPER_ADMIN_NAME', 'Andrés'),
         'email' => env('SUPER_ADMIN_EMAIL', 'andresatm21@gmail.com'),

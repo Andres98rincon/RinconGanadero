@@ -9,6 +9,8 @@
     <meta name="offline-sync-url" content="{{ route('offline.sync') }}">
     <meta name="offline-status-url" content="{{ route('offline.status') }}">
     <meta name="offline-user-id" content="{{ auth()->id() }}">
+    <meta name="offline-snapshot-url" content="{{ route('offline.snapshot') }}">
+    <meta name="offline-operations-url" content="{{ url('offline/operations') }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
@@ -297,6 +299,8 @@
                                 <strong>Modo sin conexión</strong>
                                 <p data-offline-panel-state>Verificando la conexión con el servidor.</p>
                             </div>
+                            <dl class="offline-stats" data-offline-stats></dl>
+                            <div class="offline-farms" data-offline-farms></div>
                             <ul class="offline-queue" data-offline-list></ul>
                             <div class="offline-panel-foot">
                                 <button type="button" class="button button-small" data-offline-sync-now disabled>Sincronizar ahora</button>

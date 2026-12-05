@@ -1128,6 +1128,25 @@ html[data-theme="dark"] .button-danger { border-color: #c76555; background: line
 .offline-panel-foot { display: flex; justify-content: flex-end; padding: 10px 12px; border-top: 1px solid var(--line, #dfe7dd); }
 .offline-panel-foot .button:disabled { opacity: .55; cursor: not-allowed; }
 .offline-status.is-session { border-color: #e6c2bd; background: #fdf1ef; color: #93443b; }
+.offline-panel { overflow-y: auto; }
+.offline-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 10px 12px 0; }
+.offline-stats div { padding: 7px 9px; border: 1px solid #dbe8dc; border-radius: 8px; background: #f7faf6; }
+.offline-stats div.is-low { border-color: #ead1a0; background: #fff8e8; }
+.offline-stats dt { color: var(--muted, #66746b); font-size: 10px; }
+.offline-stats dd { margin: 2px 0 0; font-size: 12px; font-weight: 600; }
+.offline-farms { display: grid; gap: 6px; padding: 10px 12px 0; }
+.offline-farm { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid #dbe8dc; border-radius: 10px; font-size: 12px; }
+.offline-farm small { display: block; color: var(--muted, #66746b); font-size: 11px; }
+.offline-farm-actions { display: flex; gap: 4px; }
+.offline-farm-progress { margin: 0; color: #2f5d7c; font-size: 12px; }
+.offline-conflict { width: 100%; border-collapse: collapse; font-size: 11px; }
+.offline-conflict th, .offline-conflict td { padding: 3px 4px; border-bottom: 1px solid #ecdcd9; text-align: left; overflow-wrap: anywhere; }
+.connection-indicator[data-state="pending"] { border-color: #ead1a0; background: #fff8e8; color: #815e24; }
+.connection-indicator[data-state="pending"] .connection-dot { background: #d08a1d; }
+.connection-indicator[data-state="error"] { border-color: #e6c2bd; background: #fdf1ef; color: #93443b; }
+.connection-indicator[data-state="error"] .connection-dot { background: #c25b4e; box-shadow: 0 0 0 3px rgb(194 91 78 / 18%); }
+html[data-theme="dark"] .offline-stats div, html[data-theme="dark"] .offline-farm { border-color: #30463c; background: #1b2b23; }
+
 @media (max-width: 760px) {
     .connection-indicator { padding: 0 8px; }
     .connection-indicator .connection-label { max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
@@ -2649,6 +2668,7 @@ body.smart-map-page .main-content > .notice { position: absolute; z-index: 1200;
 .sm-base-thumb { width: 48px; height: 38px; flex: 0 0 48px; border-radius: 9px; background-size: cover; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%); }
 .sm-base-thumb-satellite { background: radial-gradient(circle at 30% 30%, #6d8b4f, #3f5b33 55%, #2b3f2a); }
 .sm-base-thumb-satellite-recent { background: radial-gradient(circle at 70% 40%, #8da35d, #4c6a3a 55%, #2f4630); }
+.sm-base-thumb-satellite-hd { background: radial-gradient(circle at 40% 35%, #9bb873, #557a3e 50%, #24401f); }
 .sm-base-thumb-streets { background: linear-gradient(135deg, #f2efe9 40%, #fff 41% 46%, #f2efe9 47%), linear-gradient(45deg, #cfe3c3, #cfe3c3); }
 .sm-base-thumb-topography { background: repeating-radial-gradient(circle at 40% 60%, #e9e3cf 0 5px, #c9b98f 6px 7px); }
 .sm-overlay-list { display: grid; gap: 2px; }
