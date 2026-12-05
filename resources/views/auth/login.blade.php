@@ -4,6 +4,7 @@
 
 @section('content')
     <div class="auth-heading">
+        <span class="auth-icon" aria-hidden="true">👋</span>
         <span class="eyebrow">Bienvenido de nuevo</span>
         <h2>Inicia sesión</h2>
         <p>Ingresa tus datos para administrar tu hato.</p>

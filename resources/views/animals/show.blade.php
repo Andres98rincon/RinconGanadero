@@ -9,12 +9,15 @@
             <h1>{{ $animal->name ?: $animal->ear_tag }}</h1>
             <p class="page-subtitle">Identificación {{ $animal->ear_tag }} · {{ \App\Models\Species::label($animal->species) }} · {{ $animal->breed?->name ?? 'Raza sin especificar' }}</p>
         </div>
+        @php($isActiveAnimal = $animal->status === 'active')
         <div class="detail-actions">
-            @if ($animal->status === 'active')
+            @if ($isActiveAnimal)
                 <a class="button button-secondary" href="{{ route('animal-movements.create', ['animal_id' => $animal->id, 'movement_type' => 'sale']) }}">Registrar venta o traslado</a>
             @endif
             <a class="button button-secondary" href="{{ route('weights.index', ['animal_id' => $animal->id]) }}">Ver crecimiento</a>
-            <a class="button button-secondary" href="{{ route('weights.create', ['animal_id' => $animal->id]) }}">Registrar pesaje</a>
+            @if ($isActiveAnimal)
+                <a class="button button-secondary" href="{{ route('weights.create', ['animal_id' => $animal->id]) }}">Registrar pesaje</a>
+            @endif
             <a class="button button-secondary" href="{{ route('animals.edit', $animal) }}">Editar ficha</a>
             <form method="POST" action="{{ route('animals.destroy', $animal) }}" data-confirm="Retirar este animal del inventario? Su historial quedara archivado.">
                 @csrf
@@ -24,22 +27,52 @@
         </div>
     </div>
 
+    @unless ($isActiveAnimal)
+        <div class="archived-animal-notice" role="status">
+            <span class="archived-animal-icon" aria-hidden="true">📦</span>
+            <div>
+                <strong>Animal {{ mb_strtolower(\App\Models\Animal::STATUSES[$animal->status] ?? $animal->status) }}</strong>
+                <p>Esta ficha se conserva solo como historial. Ya no admite pesajes, bitácora, producción ni eventos reproductivos.</p>
+            </div>
+        </div>
+    @endunless
+
     <div class="detail-grid">
         <section class="detail-panel">
-            @if ($animal->hasMedia('photo'))
-                <img class="animal-detail-photo" src="{{ $animal->getFirstMedia('photo')?->getAvailableUrl(['optimized']) }}" alt="Foto de {{ $animal->ear_tag }}">
+            @php($mainPhoto = $animal->getFirstMedia('photo'))
+            @php($developmentPhotos = $animal->developmentPhotos())
+            @if ($mainPhoto)
+                <a class="animal-detail-photo-frame" href="{{ $mainPhoto->getAvailableUrl(['optimized']) }}" data-lightbox="animal-{{ $animal->id }}" data-caption="{{ $animal->name ?: $animal->ear_tag }} · foto principal" aria-label="Ampliar la foto de {{ $animal->ear_tag }}">
+                    <img class="animal-detail-photo-backdrop" src="{{ $mainPhoto->getAvailableUrl(['thumb', 'optimized']) }}" alt="" aria-hidden="true">
+                    <img class="animal-detail-photo" src="{{ $mainPhoto->getAvailableUrl(['optimized']) }}" alt="Foto de {{ $animal->ear_tag }}" decoding="async" fetchpriority="high">
+                    <span class="animal-detail-photo-zoom" aria-hidden="true">⤢</span>
+                </a>
+            @endif
+            @if ($developmentPhotos->isNotEmpty())
+                <section class="development-timeline" aria-label="Línea de tiempo de desarrollo">
+                    <h3>Desarrollo en fotos</h3>
+                    <ol>
+                        @foreach ($developmentPhotos as $developmentPhoto)
+                            <li>
+                                <a href="{{ $developmentPhoto->getAvailableUrl(['optimized']) }}" data-lightbox="animal-{{ $animal->id }}" data-caption="{{ $animal->name ?: $animal->ear_tag }} · {{ \Illuminate\Support\Carbon::parse($developmentPhoto->getCustomProperty('taken_on', $developmentPhoto->created_at))->translatedFormat('d M Y') }}">
+                                    <img src="{{ $developmentPhoto->getAvailableUrl(['thumb', 'optimized']) }}" alt="Foto de desarrollo de {{ $animal->ear_tag }}" loading="lazy" decoding="async">
+                                </a>
+                                <span>{{ \Illuminate\Support\Carbon::parse($developmentPhoto->getCustomProperty('taken_on', $developmentPhoto->created_at))->translatedFormat('d M Y') }}</span>
+                            </li>
+                        @endforeach
+                    </ol>
+                </section>
             @endif
             <div class="detail-title">
                 <div><h2>Ficha del animal</h2><p>Resumen de identificacion, origen y seguimiento.</p></div>
-                <span class="tag {{ $animal->status === 'active' ? 'tag-active' : 'tag-muted' }}">{{ \App\Models\Animal::STATUSES[$animal->status] ?? $animal->status }}</span>
+                <span class="tag tag-status-{{ $animal->status }} {{ $isActiveAnimal ? 'tag-active' : 'tag-muted' }}">{{ \App\Models\Animal::STATUSES[$animal->status] ?? $animal->status }}</span>
             </div>
             <dl class="detail-list">
                 <div class="detail-item"><dt>Sexo</dt><dd>{{ ['female' => 'Hembra', 'male' => 'Macho', 'unknown' => 'Sin definir'][$animal->sex] ?? 'Sin definir' }}</dd></div>
                 <div class="detail-item"><dt>Nacimiento / edad</dt><dd>{{ $animal->birth_date?->format('d/m/Y') ?? 'Sin fecha' }}{{ $animal->formatted_age ? ' · ' . $animal->formatted_age : '' }}</dd></div>
                 <div class="detail-item"><dt>Microchip</dt><dd>{{ $animal->microchip ?: 'No registrado' }}</dd></div>
-                <div class="detail-item"><dt>Registro genealógico</dt><dd>{{ $animal->registration_number ?: 'No registrado' }}</dd></div>
-                <div class="detail-item"><dt>Peso al nacer</dt><dd>{{ $animal->birth_weight_kg ? $animal->birth_weight_kg . ' kg' : 'Sin dato' }}</dd></div>
-                <div class="detail-item"><dt>Peso actual</dt><dd>{{ $animal->current_weight_kg ? $animal->current_weight_kg . ' kg' : 'Sin dato' }}{{ $animal->last_weighed_at ? ' · ' . $animal->last_weighed_at->format('d/m/Y') : '' }}</dd></div>
+                <div class="detail-item"><dt>Peso al nacer</dt><dd>{{ $animal->birth_weight_kg ? $animal->birth_weight_kg . ' kg' : 'Sin dato' }}<x-arrobas :kg="$animal->birth_weight_kg" /></dd></div>
+                <div class="detail-item"><dt>Peso actual</dt><dd>{{ $animal->current_weight_kg ? $animal->current_weight_kg . ' kg' : 'Sin dato' }}<x-arrobas :kg="$animal->current_weight_kg" />{{ $animal->last_weighed_at ? ' · ' . $animal->last_weighed_at->format('d/m/Y') : '' }}</dd></div>
                 <div class="detail-item"><dt>Madre</dt><dd>{{ $animal->dam?->ear_tag ?? 'No registrada' }}</dd></div>
                 <div class="detail-item"><dt>Padre</dt><dd>{{ $animal->sire?->ear_tag ?? 'No registrado' }}</dd></div>
                 <div class="detail-item"><dt>Ingreso</dt><dd>{{ ['born' => 'Nacido en finca', 'purchased' => 'Comprado', 'donated' => 'Donado', 'transferred' => 'Trasladado', 'unknown' => 'Desconocido'][$animal->acquisition_type] ?? 'Desconocido' }}{{ $animal->acquisition_date ? ' · ' . $animal->acquisition_date->format('d/m/Y') : '' }}</dd></div>
@@ -71,6 +104,7 @@
 
         <section class="history-panel">
             <h2>Bitácora de campo</h2>
+            @if ($isActiveAnimal)
             <form class="event-form" method="POST" action="{{ route('animals.events.store', $animal) }}" data-offline-form="animal-event" data-offline-animal-id="{{ $animal->id }}" data-offline-animal-label="{{ $animal->ear_tag }}{{ $animal->name ? ' · '.$animal->name : '' }}">
                 @csrf
                 <div class="field">
@@ -112,6 +146,7 @@
                 </div>
                 <button class="button button-primary" type="submit">Agregar a la bitacora</button>
             </form>
+            @endif
 
             @forelse ($events as $event)
                 <article class="event-item">
@@ -119,13 +154,15 @@
                     <h3 class="event-title">{{ $event->title }}</h3>
                     @if ($event->description)<p class="event-description">{{ $event->description }}</p>@endif
                     @if ($event->weight_kg || $event->cost)
-                        <div class="event-meta">{{ $event->weight_kg ? $event->weight_kg . ' kg' : '' }}{{ $event->weight_kg && $event->cost ? ' · ' : '' }}{{ $event->cost ? '$' . number_format((float) $event->cost, 2) : '' }}</div>
+                        <div class="event-meta">{{ $event->weight_kg ? $event->weight_kg . ' kg' : '' }}<x-arrobas :kg="$event->weight_kg" />{{ $event->weight_kg && $event->cost ? ' · ' : '' }}{{ $event->cost ? '$' . number_format((float) $event->cost, 2) : '' }}</div>
                     @endif
-                    <form method="POST" action="{{ route('animals.events.destroy', [$animal, $event]) }}" data-confirm="Eliminar este evento del historial?">
-                        @csrf
-                        @method('DELETE')
-                        <button class="event-delete" type="submit">Eliminar evento</button>
-                    </form>
+                    @if ($isActiveAnimal)
+                        <form method="POST" action="{{ route('animals.events.destroy', [$animal, $event]) }}" data-confirm="Eliminar este evento del historial?">
+                            @csrf
+                            @method('DELETE')
+                            <button class="event-delete" type="submit">Eliminar evento</button>
+                        </form>
+                    @endif
                 </article>
             @empty
                 <p class="event-description">Aun no hay eventos registrados para este animal.</p>
@@ -144,9 +181,15 @@
                 <div class="detail-actions">
                     <a class="button button-secondary" href="{{ route('animals.production.index', $animal) }}">Ver producción</a>
                     <a class="button button-secondary" href="{{ route('reproduction.index', ['q' => $animal->ear_tag]) }}">Ver historial</a>
-                    <a class="button button-primary" href="{{ route('reproduction.create', ['animal_id' => $animal->id]) }}">Registrar evento</a>
+                    @if ($isActiveAnimal)
+                        <a class="button button-primary" href="{{ route('reproduction.create', ['animal_id' => $animal->id]) }}">Registrar evento</a>
+                    @endif
                 </div>
             </div>
+            <x-heat-forecast :forecast="$heatForecast" class="heat-forecast-card" />
+            @if ($heatForecast && $heatForecast['status'] === 'in_window' && $isActiveAnimal)
+                <div class="heat-actions"><a class="button button-primary" href="{{ route('reproduction.create', ['animal_id' => $animal->id, 'event_type' => 'heat']) }}">🔥 Registrar celo visto</a></div>
+            @endif
             @forelse ($reproductiveEvents as $reproductiveEvent)
                 <a class="event-item reproduction-history-item" href="{{ route('reproduction.show', $reproductiveEvent) }}">
                     <div class="event-date">{{ $reproductiveEvent->event_date->format('d/m/Y') }} · {{ \App\Models\ReproductiveEvent::TYPES[$reproductiveEvent->event_type] }}</div>

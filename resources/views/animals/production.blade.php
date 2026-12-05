@@ -13,10 +13,10 @@
     </div>
 
     <section class="stats-grid" aria-label="Resumen de producción">
-        <div class="stat"><span class="stat-label">Producción este mes</span><strong class="stat-value">{{ number_format((float) $monthTotal, 2, ',', '.') }}<span class="stat-note">L</span></strong></div>
-        <div class="stat"><span class="stat-label">Producción acumulada</span><strong class="stat-value">{{ number_format((float) $allTimeTotal, 2, ',', '.') }}<span class="stat-note">L</span></strong></div>
-        <div class="stat"><span class="stat-label">Días registrados</span><strong class="stat-value">{{ number_format($records->total()) }}</strong></div>
-        <div class="stat"><span class="stat-label">Estado reproductivo</span><strong class="stat-value production-status">{{ ['open' => 'Abierta', 'served' => 'Servida', 'pregnant' => 'Preñada', 'lactating' => 'Lactando', 'dry' => 'Seca', 'not_applicable' => 'No aplica'][$animal->reproductive_status] ?? 'Sin dato' }}</strong></div>
+        <div class="stat" data-icon="🥛"><span class="stat-label">Producción este mes</span><strong class="stat-value">{{ number_format((float) $monthTotal, 2, ',', '.') }}<span class="stat-note">L</span></strong></div>
+        <div class="stat" data-icon="🥛"><span class="stat-label">Producción acumulada</span><strong class="stat-value">{{ number_format((float) $allTimeTotal, 2, ',', '.') }}<span class="stat-note">L</span></strong></div>
+        <div class="stat" data-icon="📅"><span class="stat-label">Días registrados</span><strong class="stat-value">{{ number_format($records->total()) }}</strong></div>
+        <div class="stat" data-icon="🧬"><span class="stat-label">Estado reproductivo</span><strong class="stat-value production-status">{{ ['open' => 'Abierta', 'served' => 'Servida', 'pregnant' => 'Preñada', 'lactating' => 'Lactando', 'dry' => 'Seca', 'not_applicable' => 'No aplica'][$animal->reproductive_status] ?? 'Sin dato' }}</strong></div>
     </section>
 
     <div class="production-layout">

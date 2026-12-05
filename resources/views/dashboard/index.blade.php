@@ -91,7 +91,7 @@
             <strong class="db-kpi-value"><span data-count="{{ $stats['active_animals'] }}">{{ number_format($stats['active_animals'], 0, ',', '.') }}</span></strong>
             <span class="db-kpi-label">Animales en la finca</span>
             <span class="db-kpi-foot">{{ number_format($stats['cattle']) }} bovinos · {{ number_format($stats['females']) }} hembras</span>
-            <span class="db-kpi-foot">{{ number_format($stats['average_weight'], 1, ',', '.') }} kg de peso promedio</span>
+            <span class="db-kpi-foot">{{ number_format($stats['average_weight'], 1, ',', '.') }} kg de peso promedio ({{ \App\Services\WeightUnits::arrobasLabel($stats['average_weight']) }})</span>
         </a>
         <a class="db-kpi db-tone-blue" href="{{ route('milk-production.index', ['farm_id' => $farmId]) }}">
             <div class="db-kpi-top">
@@ -298,6 +298,33 @@
                         </li>
                     @endforeach
                 </ol>
+            @endif
+        </section>
+
+        <section class="db-card db-news" aria-labelledby="news-title">
+            <div class="db-card-head">
+                <div class="db-card-title">
+                    <span class="db-card-icon db-tone-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg></span>
+                    <div><h3 id="news-title">Noticias ganaderas</h3><p>Titulares de CONtexto Ganadero y FEDEGAN · se actualizan cada hora</p></div>
+                </div>
+            </div>
+            @if ($news === [])
+                <div class="db-empty"><span aria-hidden="true">📰</span>No pudimos cargar las noticias en este momento. Volveremos a intentarlo en unos minutos.</div>
+            @else
+                <ol class="db-news-list">
+                    @foreach ($news as $newsItem)
+                        <li>
+                            <a class="db-news-item" href="{{ $newsItem['url'] }}" target="_blank" rel="noopener noreferrer">
+                                <span class="db-news-source db-news-source-{{ \Illuminate\Support\Str::slug($newsItem['source']) }}">{{ $newsItem['source'] }}</span>
+                                <strong>{{ $newsItem['title'] }}</strong>
+                                @if ($newsItem['published_at'])
+                                    <time datetime="{{ $newsItem['published_at'] }}">{{ \Illuminate\Support\Carbon::parse($newsItem['published_at'])->timezone('America/Bogota')->locale('es')->diffForHumans() }}</time>
+                                @endif
+                            </a>
+                        </li>
+                    @endforeach
+                </ol>
+                <p class="db-news-credit">Los titulares enlazan al artículo original en el sitio de cada medio.</p>
             @endif
         </section>
     </div>

@@ -5,7 +5,7 @@
 <div class="hx-assistant" data-assistant data-ask-url="{{ route('assistant.ask') }}" data-user="{{ auth()->id() }}" data-user-name="{{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}">
     <button type="button" class="hx-fab" data-assistant-toggle aria-label="Asistente del hato: pregúntale a tu hato" title="Asistente del hato" aria-haspopup="dialog" aria-expanded="false" aria-controls="hx-assistant-panel">
         <span class="hx-fab-ring" aria-hidden="true"></span>
-        <svg class="hx-fab-icon hx-fab-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-4.7A8 8 0 1 1 21 12Z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>
+        <span class="hx-fab-badge hx-fab-open" aria-hidden="true"><svg class="hx-fab-icon" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-4.7A8 8 0 1 1 21 12Z"/></svg><svg class="hx-fab-spark" viewBox="0 0 24 24"><path d="M12 6.5l1.3 3.2 3.2 1.3-3.2 1.3L12 15.5l-1.3-3.2L7.5 11l3.2-1.3z"/></svg></span>
         <svg class="hx-fab-icon hx-fab-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         <span class="hx-fab-label">Pregúntale a tu hato</span>
     </button>

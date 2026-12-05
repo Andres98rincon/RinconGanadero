@@ -16,10 +16,10 @@
     </div>
 
     <section class="stats-grid" aria-label="Resumen de pesajes">
-        <div class="stat"><span class="stat-label">Pesajes del período</span><strong class="stat-value">{{ number_format((int) $stats->record_count) }}</strong></div>
-        <div class="stat"><span class="stat-label">Animales pesados</span><strong class="stat-value">{{ number_format((int) $stats->animal_count) }}</strong></div>
-        <div class="stat"><span class="stat-label">Peso promedio registrado</span><strong class="stat-value">{{ number_format((float) $stats->average_weight, 2, ',', '.') }}<span class="stat-note">kg</span></strong></div>
-        <div class="stat"><span class="stat-label">Mayor peso registrado</span><strong class="stat-value">{{ number_format((float) $stats->maximum_weight, 2, ',', '.') }}<span class="stat-note">kg</span></strong></div>
+        <div class="stat" data-icon="⚖️"><span class="stat-label">Pesajes del período</span><strong class="stat-value">{{ number_format((int) $stats->record_count) }}</strong></div>
+        <div class="stat" data-icon="🐄"><span class="stat-label">Animales pesados</span><strong class="stat-value">{{ number_format((int) $stats->animal_count) }}</strong></div>
+        <div class="stat" data-icon="⚖️"><span class="stat-label">Peso promedio registrado</span><strong class="stat-value">{{ number_format((float) $stats->average_weight, 2, ',', '.') }}<span class="stat-note">kg · {{ \App\Services\WeightUnits::arrobasLabel($stats->average_weight) }}</span></strong></div>
+        <div class="stat" data-icon="⚖️"><span class="stat-label">Mayor peso registrado</span><strong class="stat-value">{{ number_format((float) $stats->maximum_weight, 2, ',', '.') }}<span class="stat-note">kg · {{ \App\Services\WeightUnits::arrobasLabel($stats->maximum_weight) }}</span></strong></div>
     </section>
 
     <form class="filter-bar" method="GET" action="{{ route('weights.index') }}">
@@ -88,6 +88,7 @@
                             <div class="weigh-card-weight">
                                 <span class="weigh-card-label">Peso medido</span>
                                 <strong>{{ number_format((float) $record->weight_kg, 2, ',', '.') }} <small>kg</small></strong>
+                                <x-arrobas :kg="$record->weight_kg" />
                             </div>
                             @if ($record->weight_change_kg !== null)
                                 <span class="weigh-card-change">
@@ -104,7 +105,7 @@
                                 <dt>Peso previo</dt>
                                 <dd>
                                     @if ($record->previous_weight_kg !== null)
-                                        {{ number_format((float) $record->previous_weight_kg, 2, ',', '.') }} kg
+                                        {{ number_format((float) $record->previous_weight_kg, 2, ',', '.') }} kg ({{ \App\Services\WeightUnits::arrobasLabel($record->previous_weight_kg) }})
                                         <small>{{ $record->previous_event_date ? \Illuminate\Support\Carbon::parse($record->previous_event_date)->format('d/m/Y') : 'Peso al nacer' }}</small>
                                     @else
                                         —

@@ -59,7 +59,7 @@ class Farm extends Model
     protected function casts(): array
     {
         return [
-            'area_hectares' => 'decimal:2',
+            'area_hectares' => 'decimal:4',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'cadastral_area_m2' => 'decimal:2',

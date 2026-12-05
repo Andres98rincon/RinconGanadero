@@ -7,12 +7,14 @@ use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SpeciesController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AnimalCatalogController;
 use App\Http\Controllers\AnimalController;
 use App\Http\Controllers\AnimalEventController;
 use App\Http\Controllers\AnimalMovementController;
 use App\Http\Controllers\AnimalValuationController;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\CattlePriceController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FarmController;
 use App\Http\Controllers\FarmLandmarkController;
@@ -24,6 +26,7 @@ use App\Http\Controllers\GeocodingController;
 use App\Http\Controllers\GeospatialLookupController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MedicationDoseController;
 use App\Http\Controllers\MilkProductionController;
 use App\Http\Controllers\MilkProductionRecordController;
 use App\Http\Controllers\NotificationController;
@@ -162,6 +165,9 @@ Route::middleware(['auth', EnsureAccountIsActive::class])->group(function (): vo
     Route::get('animals/lookup', [AnimalController::class, 'lookup'])
         ->middleware('can:viewAny,'.Animal::class)
         ->name('animals.lookup');
+    Route::get('animals/catalog', AnimalCatalogController::class)
+        ->middleware('can:viewAny,'.Animal::class)
+        ->name('animals.catalog');
     Route::get('animals/qr/{qrCode}', [AnimalController::class, 'resolveQr'])
         ->where('qrCode', '[A-Z0-9]{16}')
         ->middleware('can:viewAny,'.Animal::class)
@@ -199,6 +205,9 @@ Route::middleware(['auth', EnsureAccountIsActive::class])->group(function (): vo
     Route::post('milk-production', [MilkProductionController::class, 'store'])
         ->middleware('can:milk-production.create')
         ->name('milk-production.store');
+    Route::get('medications/dose', [MedicationDoseController::class, 'index'])
+        ->middleware('can:animals.view')
+        ->name('medications.dose');
     Route::get('weights/estimate', [WeightController::class, 'estimateForm'])
         ->middleware('can:weights.view')
         ->name('weights.estimate');
@@ -214,6 +223,18 @@ Route::middleware(['auth', EnsureAccountIsActive::class])->group(function (): vo
     Route::post('weights', [WeightController::class, 'store'])
         ->middleware('can:weights.create')
         ->name('weights.store');
+    Route::get('cattle-prices', [CattlePriceController::class, 'index'])
+        ->middleware('can:finance.view')
+        ->name('cattle-prices.index');
+    Route::get('cattle-prices/data', [CattlePriceController::class, 'data'])
+        ->middleware('can:finance.view')
+        ->name('cattle-prices.data');
+    Route::get('cattle-prices/create', [CattlePriceController::class, 'create'])
+        ->middleware('can:finance.valuations.create')
+        ->name('cattle-prices.create');
+    Route::post('cattle-prices', [CattlePriceController::class, 'store'])
+        ->middleware('can:finance.valuations.create')
+        ->name('cattle-prices.store');
     Route::get('finance', [FinancialDashboardController::class, 'index'])
         ->middleware('can:finance.view')
         ->name('finance.index');

@@ -13,10 +13,10 @@
     </div>
 
     <section class="stats-grid" aria-label="Resumen de producción de leche">
-        <div class="stat"><span class="stat-label">Leche del período</span><strong class="stat-value">{{ number_format((float) $totals->liters, 2, ',', '.') }}<span class="stat-note">L</span></strong></div>
-        <div class="stat"><span class="stat-label">Promedio por registro</span><strong class="stat-value">{{ number_format($averagePerCowDay, 2, ',', '.') }}<span class="stat-note">L</span></strong></div>
-        <div class="stat"><span class="stat-label">Vacas con registro</span><strong class="stat-value">{{ number_format((int) $totals->cow_count) }}</strong></div>
-        <div class="stat"><span class="stat-label">Días-vaca registrados</span><strong class="stat-value">{{ number_format((int) $totals->record_count) }}</strong></div>
+        <div class="stat" data-icon="🥛"><span class="stat-label">Leche del período</span><strong class="stat-value">{{ number_format((float) $totals->liters, 2, ',', '.') }}<span class="stat-note">L</span></strong></div>
+        <div class="stat" data-icon="📏"><span class="stat-label">Promedio por registro</span><strong class="stat-value">{{ number_format($averagePerCowDay, 2, ',', '.') }}<span class="stat-note">L</span></strong></div>
+        <div class="stat" data-icon="🐄"><span class="stat-label">Vacas con registro</span><strong class="stat-value">{{ number_format((int) $totals->cow_count) }}</strong></div>
+        <div class="stat" data-icon="🐄"><span class="stat-label">Días-vaca registrados</span><strong class="stat-value">{{ number_format((int) $totals->record_count) }}</strong></div>
     </section>
 
     <form class="filter-bar" method="GET" action="{{ route('milk-production.index') }}">

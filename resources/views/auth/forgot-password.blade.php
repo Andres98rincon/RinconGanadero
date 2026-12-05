@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="auth-heading">
-        <span class="auth-icon" aria-hidden="true">↻</span>
+        <span class="auth-icon" aria-hidden="true">🔑</span>
         <span class="eyebrow">Recuperación segura</span>
         <h2>Restablece tu acceso</h2>
         <p>Te enviaremos un enlace para crear una contraseña nueva.</p>

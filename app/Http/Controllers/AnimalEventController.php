@@ -30,6 +30,11 @@ class AnimalEventController extends Controller
 
     public function store(Request $request, Animal $animal): RedirectResponse
     {
+        if ($animal->status !== 'active') {
+            return redirect()->route('animals.show', $animal)
+                ->withErrors(['event_type' => 'Este animal ya no está activo; su ficha se conserva solo como historial.']);
+        }
+
         $validated = $request->validate([
             'event_type' => ['required', Rule::in(array_keys(self::TYPES))],
             'offline_id' => ['nullable', 'uuid'],

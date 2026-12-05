@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\AccessControl;
 use App\Models\Animal;
+use App\Models\Species;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -28,7 +29,7 @@ class AnimalRequest extends FormRequest
         return [
             'ear_tag' => ['required', 'string', 'max:40', Rule::unique('animals', 'ear_tag')->ignore($this->route('animal'))],
             'name' => ['nullable', 'string', 'max:100'],
-            'species' => ['required', Rule::in(array_keys(\App\Models\Species::options()))],
+            'species' => ['required', Rule::in(array_keys(Species::options()))],
             'breed_id' => [
                 'nullable',
                 Rule::exists('breeds', 'id')->where(fn ($query) => $query->where('species', $this->input('species'))),
@@ -58,6 +59,13 @@ class AnimalRequest extends FormRequest
             'status' => ['required', Rule::in(array_keys(Animal::STATUSES))],
             'reproductive_status' => ['nullable', Rule::in(['open', 'served', 'pregnant', 'lactating', 'dry', 'not_applicable'])],
             'location' => ['nullable', 'string', 'max:120'],
+            'paddock_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('paddocks', 'id')->where(fn ($query) => $query
+                    ->whereNull('deleted_at')
+                    ->where('farm_id', $this->integer('farm_id'))),
+            ],
             'dam_id' => [
                 'nullable',
                 'integer',
@@ -90,6 +98,11 @@ class AnimalRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:10000'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:20480'],
             'remove_photo' => ['sometimes', 'boolean'],
+            'gallery_photos' => ['nullable', 'array', 'max:'.Animal::MAX_GALLERY_PHOTOS],
+            'gallery_photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:20480'],
+            'gallery_taken_on' => ['nullable', 'date', 'before_or_equal:today'],
+            'remove_gallery' => ['nullable', 'array'],
+            'remove_gallery.*' => ['integer'],
         ];
     }
 
@@ -102,12 +115,21 @@ class AnimalRequest extends FormRequest
 
             $currentAnimal = $this->route('animal');
 
+            $keptGalleryPhotos = $currentAnimal instanceof Animal
+                ? $currentAnimal->getMedia('gallery')->whereNotIn('id', array_map('intval', (array) $this->input('remove_gallery', [])))->count()
+                : 0;
+
+            if ($keptGalleryPhotos + count((array) $this->file('gallery_photos', [])) > Animal::MAX_GALLERY_PHOTOS) {
+                $validator->errors()->add('gallery_photos', 'La galería admite máximo '.Animal::MAX_GALLERY_PHOTOS.' fotos de desarrollo. Elimina alguna antes de subir más.');
+            }
+
             if (
                 $currentAnimal instanceof Animal
                 && $currentAnimal->movements()->exists()
                 && (
                     ($this->integer('farm_id') ?: null) !== $currentAnimal->farm_id
-                    || ($this->input('location') ?: null) !== $currentAnimal->location
+                    || ($this->integer('paddock_id') ?: null) !== $currentAnimal->paddock_id
+                    || ($this->filled('location') && $this->input('location') !== $currentAnimal->location)
                 )
             ) {
                 $validator->errors()->add('farm_id', 'La ubicación de un animal con historial se cambia desde Compras, ventas y traslados.');
@@ -189,7 +211,11 @@ class AnimalRequest extends FormRequest
             'photo.image' => 'El archivo seleccionado debe ser una imagen válida.',
             'photo.mimes' => 'La foto debe estar en formato JPG, PNG o WEBP.',
             'photo.extensions' => 'La extensión de la foto debe ser JPG, PNG o WEBP.',
-            'photo.max' => 'La foto no puede pesar más de 5 MB.',
+            'photo.max' => 'La foto no puede pesar más de 20 MB.',
+            'gallery_photos.max' => 'La galería admite máximo '.Animal::MAX_GALLERY_PHOTOS.' fotos de desarrollo.',
+            'gallery_photos.*.image' => 'Cada foto de la galería debe ser una imagen válida.',
+            'gallery_photos.*.mimes' => 'Las fotos de la galería deben estar en formato JPG, PNG o WEBP.',
+            'gallery_photos.*.max' => 'Cada foto de la galería puede pesar máximo 20 MB.',
             'birth_date.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
             'acquisition_date.before_or_equal' => 'La fecha de ingreso no puede ser futura.',
             'last_weighed_at.before_or_equal' => 'La fecha del ultimo pesaje no puede ser futura.',

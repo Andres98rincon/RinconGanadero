@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use App\AccessControl;
 use App\Http\Requests\DashboardFilterRequest;
-use App\Models\Animal;
 use App\Models\AnimalMovement;
 use App\Models\Farm;
 use App\Models\FinancialTransaction;
 use App\Models\ReproductiveEvent;
+use App\Models\Species;
+use App\Services\LivestockNewsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -68,7 +69,7 @@ class DashboardController extends Controller
             ->orderByDesc('animal_count')
             ->get()
             ->map(fn (object $row): array => [
-                'label' => \App\Models\Species::label($row->species),
+                'label' => Species::label($row->species),
                 'count' => (int) $row->animal_count,
                 'percentage' => $activeAnimalCount > 0
                     ? round((int) $row->animal_count / $activeAnimalCount * 100)
@@ -87,6 +88,7 @@ class DashboardController extends Controller
         $financeTrend = $this->financeTrend($farmId);
 
         return view('dashboard.index', [
+            'news' => app(LivestockNewsService::class)->latest(),
             'filters' => $filters,
             'farms' => Farm::query()->orderBy('name')->get(['id', 'name', 'code']),
             'stats' => [

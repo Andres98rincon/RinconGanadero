@@ -25,7 +25,7 @@ class FarmController extends Controller
         ]);
 
         $farms = Farm::query()
-            ->withCount('animals')
+            ->withCount(['animals' => fn ($query) => $query->where('status', 'active'), 'paddocks'])
             ->when($filters['q'] ?? null, function ($query, string $search): void {
                 $query->where(function ($query) use ($search): void {
                     $query->where('code', 'like', "%{$search}%")

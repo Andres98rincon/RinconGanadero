@@ -67,7 +67,7 @@
                             <td><a class="animal-link" href="{{ route('animals.show', $calf) }}">{{ $calf->ear_tag }}</a><span class="animal-sub">{{ $calf->name ?: 'Sin nombre' }}</span></td>
                             <td>{{ $calf->sex === 'female' ? 'Hembra' : 'Macho' }}</td>
                             <td>{{ $calf->birth_date?->format('d/m/Y') }}</td>
-                            <td>{{ $calf->birth_weight_kg ? $calf->birth_weight_kg . ' kg' : '—' }}</td>
+                            <td>{{ $calf->birth_weight_kg ? $calf->birth_weight_kg . ' kg' : '—' }}<x-arrobas :kg="$calf->birth_weight_kg" /></td>
                             <td><a class="button button-secondary button-small" href="{{ route('animals.show', $calf) }}">Ver ficha</a></td>
                         </tr>
                     @endforeach

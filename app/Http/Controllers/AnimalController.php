@@ -9,6 +9,9 @@ use App\Imports\AnimalImport;
 use App\Models\Animal;
 use App\Models\Breed;
 use App\Models\Farm;
+use App\Models\Paddock;
+use App\Models\Species;
+use App\Services\HeatCycleForecast;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -16,6 +19,7 @@ use BaconQrCode\Writer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Excel as ExcelWriter;
@@ -26,6 +30,13 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AnimalController extends Controller
 {
+    /**
+     * Campos del formulario que se guardan como archivos y no como columnas del animal.
+     *
+     * @var list<string>
+     */
+    private const MEDIA_FIELDS = ['photo', 'remove_photo', 'gallery_photos', 'gallery_taken_on', 'remove_gallery'];
+
     /**
      * Display a listing of the resource.
      */
@@ -43,7 +54,10 @@ class AnimalController extends Controller
                 });
             })
             ->when($filters['species'] ?? null, fn ($query, string $species) => $query->where('species', $species))
-            ->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('status', $status))
+            ->when(
+                $filters['status'] ?? 'active',
+                fn ($query, string $status) => $status === 'all' ? $query : $query->where('status', $status),
+            )
             ->when($filters['farm_id'] ?? null, fn ($query, int $farmId) => $query->where('farm_id', $farmId))
             ->latest('id')
             ->paginate(15)
@@ -60,7 +74,7 @@ class AnimalController extends Controller
             'animals' => $animals,
             'filters' => $filters,
             'stats' => $stats,
-            'speciesOptions' => \App\Models\Species::options(),
+            'speciesOptions' => Species::options(),
             'statusOptions' => Animal::STATUSES,
             'farms' => Farm::query()->orderBy('name')->get(['id', 'name', 'code', 'status']),
         ]);
@@ -151,11 +165,11 @@ class AnimalController extends Controller
         return to_route('animals.show', $animal);
     }
 
-    public function qrImage(Animal $animal): \Illuminate\Http\Response
+    public function qrImage(Animal $animal): Response
     {
         Gate::authorize('view', $animal);
 
-        $svg = (new Writer(new ImageRenderer(new RendererStyle(320, 2), new SvgImageBackEnd())))
+        $svg = (new Writer(new ImageRenderer(new RendererStyle(320, 2), new SvgImageBackEnd)))
             ->writeString(route('animals.qr.resolve', $animal->qr_code));
 
         return response($svg, 200, [
@@ -193,26 +207,26 @@ class AnimalController extends Controller
     // }
 
     public function store(AnimalRequest $request): RedirectResponse
-{
-    $animal = Animal::create(
-        $request->safe()->except(['photo', 'remove_photo'])
-    );
+    {
+        $animal = Animal::create($this->animalAttributes($request));
 
-    if ($request->hasFile('photo')) {
-        $animal->addMediaFromRequest('photo')
-            ->toMediaCollection('photo');
+        if ($request->hasFile('photo')) {
+            $animal->addMediaFromRequest('photo')
+                ->toMediaCollection('photo');
 
-        activity('animals')
-            ->causedBy($request->user())
-            ->performedOn($animal)
-            ->event('photo_added')
-            ->log('Agregó una fotografía al animal');
+            activity('animals')
+                ->causedBy($request->user())
+                ->performedOn($animal)
+                ->event('photo_added')
+                ->log('Agregó una fotografía al animal');
+        }
+
+        $this->syncDevelopmentGallery($request, $animal);
+
+        return redirect()
+            ->route('animals.show', $animal)
+            ->with('success', 'Animal registrado correctamente.');
     }
-
-    return redirect()
-        ->route('animals.show', $animal)
-        ->with('success', 'Animal registrado correctamente.');
-}
 
     /**
      * Display the specified resource.
@@ -245,7 +259,11 @@ class AnimalController extends Controller
             ];
         }
 
-        return view('animals.show', compact('animal', 'events', 'movements', 'reproductiveEvents', 'productionStats'));
+        $heatForecast = $animal->species === 'bovine' && $animal->sex === 'female' && $animal->status === 'active'
+            ? app(HeatCycleForecast::class)->forecast($reproductiveEvents->first(), $animal->reproductive_status)
+            : null;
+
+        return view('animals.show', compact('animal', 'events', 'movements', 'reproductiveEvents', 'productionStats', 'heatForecast'));
     }
 
     /**
@@ -263,7 +281,7 @@ class AnimalController extends Controller
      */
     public function update(AnimalRequest $request, Animal $animal): RedirectResponse
     {
-        $animal->update($request->safe()->except(['photo', 'remove_photo']));
+        $animal->update($this->animalAttributes($request, $animal));
 
         if ($request->hasFile('photo')) {
             $animal->addMediaFromRequest('photo')->toMediaCollection('photo');
@@ -280,6 +298,8 @@ class AnimalController extends Controller
                 ->event('photo_removed')
                 ->log('Eliminó la fotografía del animal');
         }
+
+        $this->syncDevelopmentGallery($request, $animal);
 
         if ($animal->reproductiveEvents()->exists()) {
             $animal->syncReproductiveStatus();
@@ -305,12 +325,69 @@ class AnimalController extends Controller
             'selectedFarmId' => $selectedFarmId,
             'breeds' => Breed::query()->orderBy('species')->orderBy('name')->get(),
             'farms' => Farm::query()->orderBy('name')->get(['id', 'name', 'code', 'status']),
-            'speciesOptions' => \App\Models\Species::options(),
+            'paddocks' => Paddock::query()
+                ->where(fn ($query) => $query->where('status', 'active')->when($animal?->paddock_id, fn ($query, int $paddockId) => $query->orWhereKey($paddockId)))
+                ->orderBy('name')
+                ->get(['id', 'farm_id', 'name', 'code']),
+            'speciesOptions' => Species::options(),
             'parentAnimals' => Animal::query()
                 ->when($animal, fn ($query) => $query->whereKeyNot($animal->getKey()))
                 ->orderBy('ear_tag')
                 ->get(['id', 'ear_tag', 'name', 'species', 'sex']),
         ];
+    }
+
+    /**
+     * Datos del animal sin los archivos; la ubicación textual sigue al potrero elegido.
+     *
+     * @return array<string, mixed>
+     */
+    private function animalAttributes(AnimalRequest $request, ?Animal $animal = null): array
+    {
+        $attributes = $request->safe()->except(self::MEDIA_FIELDS);
+        $paddockId = $attributes['paddock_id'] ?? null;
+
+        if ($paddockId) {
+            $attributes['location'] = Paddock::query()->whereKey($paddockId)->value('name');
+        } elseif (filled($attributes['location'] ?? null)) {
+            $attributes['location'] = trim($attributes['location']);
+        } elseif (! $animal || $animal->paddock_id || (int) $animal->farm_id !== (int) ($attributes['farm_id'] ?? 0)) {
+            $attributes['location'] = null;
+        } else {
+            unset($attributes['location']);
+        }
+
+        $attributes['paddock_id'] = $paddockId ?: null;
+
+        return $attributes;
+    }
+
+    /**
+     * Elimina las fotos de desarrollo marcadas y agrega las nuevas con su fecha de toma.
+     */
+    private function syncDevelopmentGallery(AnimalRequest $request, Animal $animal): void
+    {
+        $removedIds = array_map('intval', (array) $request->validated('remove_gallery', []));
+
+        if ($removedIds !== []) {
+            $animal->getMedia('gallery')->whereIn('id', $removedIds)->each->delete();
+        }
+
+        $takenOn = $request->validated('gallery_taken_on') ?: today()->toDateString();
+
+        foreach ((array) $request->file('gallery_photos', []) as $photo) {
+            $animal->addMedia($photo)
+                ->withCustomProperties(['taken_on' => $takenOn])
+                ->toMediaCollection('gallery');
+        }
+
+        if ($removedIds !== [] || $request->hasFile('gallery_photos')) {
+            activity('animals')
+                ->causedBy($request->user())
+                ->performedOn($animal)
+                ->event('gallery_updated')
+                ->log('Actualizó la galería de desarrollo del animal');
+        }
     }
 
     /**
@@ -320,8 +397,8 @@ class AnimalController extends Controller
     {
         return $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'species' => ['nullable', Rule::in(array_keys(\App\Models\Species::options()))],
-            'status' => ['nullable', Rule::in(array_keys(Animal::STATUSES))],
+            'species' => ['nullable', Rule::in(array_keys(Species::options()))],
+            'status' => ['nullable', Rule::in([...array_keys(Animal::STATUSES), 'all'])],
             'farm_id' => ['nullable', 'integer', Rule::exists('farms', 'id')->where(fn ($query) => $query
                 ->whereNull('deleted_at')
                 ->whereIn('id', $request->user()->accessibleFarmIdsQuery()))],

@@ -9,7 +9,6 @@ const appLoading = document.querySelector('[data-app-loading]');
 const hideAppLoading = () => {
 	if (!appLoading) return;
 	appLoading.classList.add('is-ready');
-	window.setTimeout(() => appLoading.remove(), 280);
 };
 
 if (document.readyState === 'loading') {
@@ -18,6 +17,68 @@ if (document.readyState === 'loading') {
 	hideAppLoading();
 }
 window.addEventListener('load', hideAppLoading, { once: true });
+
+/**
+ * Pantalla de carga al cambiar de pantalla: aparece si la navegación tarda más de 180 ms
+ * (enlaces internos y formularios enviados). Nunca se queda pegada: se oculta al volver
+ * con el botón atrás y como máximo a los 15 s.
+ */
+(() => {
+	if (!appLoading) return;
+
+	const title = appLoading.querySelector('[data-app-loading-title]');
+	const text = appLoading.querySelector('[data-app-loading-text]');
+	let showTimer = null;
+	let safetyTimer = null;
+
+	const showNavigationLoader = (message) => {
+		window.clearTimeout(showTimer);
+		showTimer = window.setTimeout(() => {
+			if (title) title.textContent = message;
+			if (text) text.textContent = 'Un momento, por favor…';
+			appLoading.classList.add('is-navigating');
+			appLoading.classList.remove('is-ready');
+			safetyTimer = window.setTimeout(hideNavigationLoader, 15000);
+		}, 180);
+	};
+
+	const hideNavigationLoader = () => {
+		window.clearTimeout(showTimer);
+		window.clearTimeout(safetyTimer);
+		appLoading.classList.add('is-ready');
+	};
+
+	document.addEventListener('click', (event) => {
+		const link = event.target.closest?.('a[href]');
+
+		if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		if (link.target && link.target !== '_self') return;
+		if (link.hasAttribute('download') || link.hasAttribute('data-export') || link.hasAttribute('data-lightbox') || link.hasAttribute('data-no-loader')) return;
+
+		const url = new URL(link.href, window.location.href);
+
+		if (url.origin !== window.location.origin || !/^https?:$/.test(url.protocol)) return;
+		if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
+		if (/\.(svg|png|jpe?g|webp|pdf|csv|xlsx|zip|json|geojson)$/i.test(url.pathname)) return;
+
+		window.setTimeout(() => {
+			if (!event.defaultPrevented) showNavigationLoader('Cargando…');
+		}, 0);
+	});
+
+	document.addEventListener('submit', (event) => {
+		const form = event.target;
+
+		if (!(form instanceof HTMLFormElement) || form.target === '_blank' || form.hasAttribute('data-no-loader')) return;
+
+		window.setTimeout(() => {
+			if (!event.defaultPrevented && navigator.onLine !== false) showNavigationLoader('Guardando…');
+		}, 0);
+	});
+
+	window.addEventListener('pageshow', hideNavigationLoader);
+	window.addEventListener('pagehide', () => window.clearTimeout(safetyTimer));
+})();
 
 const mobileMenuToggle = document.querySelector('[data-mobile-menu-toggle]');
 const mobileMenuBackdrop = document.querySelector('.mobile-menu-backdrop');
@@ -941,6 +1002,55 @@ if (operationError || validationErrors.length > 0) {
 	});
 }
 
+/**
+ * Reduce fotos grandes en el navegador antes de subirlas (máx. 2400 px, JPEG 0,86)
+ * para que la carga sea rápida sin perder nitidez. Si algo falla se usa el original.
+ */
+const compressImageFile = async (file, maxDimension = 2400, quality = 0.86) => {
+	if (!file.type.startsWith('image/') || file.size < 600 * 1024 || typeof createImageBitmap !== 'function') {
+		return file;
+	}
+
+	try {
+		const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+		const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+		const canvas = document.createElement('canvas');
+		canvas.width = Math.round(bitmap.width * scale);
+		canvas.height = Math.round(bitmap.height * scale);
+		const context = canvas.getContext('2d');
+		context.imageSmoothingQuality = 'high';
+		context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+		bitmap.close?.();
+
+		const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+
+		if (!blob || blob.size >= file.size) {
+			return file;
+		}
+
+		return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+	} catch {
+		return file;
+	}
+};
+
+const replaceInputFiles = (input, files) => {
+	if (typeof DataTransfer !== 'function') {
+		return;
+	}
+
+	const transfer = new DataTransfer();
+	files.forEach((file) => transfer.items.add(file));
+	input.files = transfer.files;
+};
+
+const isAllowedImage = (file) => {
+	const extension = file.name.split('.').pop()?.toLowerCase();
+
+	return ['jpg', 'jpeg', 'png', 'webp'].includes(extension)
+		&& (file.type === '' || ['image/jpeg', 'image/png', 'image/webp'].includes(file.type));
+};
+
 document.querySelectorAll('[data-image-input]').forEach((input) => {
 	const upload = input.closest('[data-image-upload]');
 	const preview = upload?.querySelector('[data-image-preview]');
@@ -995,19 +1105,15 @@ document.querySelectorAll('[data-image-input]').forEach((input) => {
 		});
 	});
 
-	input.addEventListener('change', () => {
-		const file = input.files?.[0];
+	input.addEventListener('change', async () => {
+		let file = input.files?.[0];
 
 		if (!file) {
 			return;
 		}
 
-		const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-		const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-		const extension = file.name.split('.').pop()?.toLowerCase();
-		const maxSize = Number(input.dataset.maxSize || 5120) * 1024;
-		const invalidType = !allowedExtensions.includes(extension)
-			|| (file.type !== '' && !allowedTypes.includes(file.type));
+		const maxSize = Number(input.dataset.maxSize || 20480) * 1024;
+		const invalidType = !isAllowedImage(file);
 
 		if (invalidType || file.size > maxSize) {
 			clearSelection();
@@ -1015,11 +1121,20 @@ document.querySelectorAll('[data-image-input]').forEach((input) => {
 				icon: 'error',
 				title: 'No se pudo cargar la imagen',
 				text: file.size > maxSize
-					? 'La imagen supera el límite de 5 MB.'
+					? `La imagen supera el límite de ${Math.round(maxSize / 1048576)} MB.`
 					: 'Usa una imagen JPG, PNG o WEBP.',
 				confirmButtonColor: '#183d32',
 			});
 			return;
+		}
+
+		progress.hidden = false;
+		progress.textContent = 'Optimizando imagen…';
+		const compressed = await compressImageFile(file);
+
+		if (compressed !== file) {
+			replaceInputFiles(input, [compressed]);
+			file = compressed;
 		}
 
 		if (previewUrl) {
@@ -1052,6 +1167,59 @@ document.querySelectorAll('[data-image-input]').forEach((input) => {
 		if (previewUrl) {
 			URL.revokeObjectURL(previewUrl);
 		}
+	});
+});
+
+document.querySelectorAll('[data-gallery-input]').forEach((input) => {
+	const container = input.closest('[data-gallery-upload]');
+	const previews = container?.querySelector('[data-gallery-previews]');
+	const status = container?.querySelector('[data-gallery-status]');
+	const available = () => {
+		const kept = container.querySelectorAll('[data-gallery-existing]:not(.is-removed)').length;
+
+		return Math.max(0, Number(container.dataset.max || 4) - kept);
+	};
+
+	const renderPreviews = (files) => {
+		previews.querySelectorAll('img').forEach((image) => URL.revokeObjectURL(image.src));
+		previews.replaceChildren(...files.map((file) => {
+			const image = document.createElement('img');
+			image.src = URL.createObjectURL(file);
+			image.alt = 'Foto nueva para la galería';
+			return image;
+		}));
+	};
+
+	container?.querySelectorAll('[data-gallery-remove]').forEach((checkbox) => {
+		checkbox.addEventListener('change', () => {
+			checkbox.closest('[data-gallery-existing]')?.classList.toggle('is-removed', checkbox.checked);
+		});
+	});
+
+	input.addEventListener('change', async () => {
+		let files = Array.from(input.files || []).filter(isAllowedImage);
+		const limit = available();
+
+		if (files.length > limit) {
+			Swal.fire({
+				icon: 'warning',
+				title: 'Galería llena',
+				text: limit === 0
+					? 'Ya hay 4 fotos de desarrollo. Marca alguna para eliminar antes de subir otra.'
+					: `Solo puedes agregar ${limit} ${limit === 1 ? 'foto' : 'fotos'} más. Se tomarán las primeras.`,
+				confirmButtonColor: '#183d32',
+			});
+			files = files.slice(0, limit);
+		}
+
+		status.hidden = false;
+		status.textContent = 'Optimizando fotos…';
+		files = await Promise.all(files.map((file) => compressImageFile(file)));
+		replaceInputFiles(input, files);
+		renderPreviews(files);
+		status.textContent = files.length
+			? `${files.length} ${files.length === 1 ? 'foto lista' : 'fotos listas'} para guardar.`
+			: 'Sin fotos nuevas seleccionadas.';
 	});
 });
 
@@ -1279,3 +1447,202 @@ document.querySelectorAll('[data-area-square-meters]').forEach((squareMetersInpu
 		squareMetersInput.value = hectaresInput.value === '' || !Number.isFinite(hectares) ? '' : String(Math.round(hectares * 10000));
 	});
 });
+
+/**
+ * Visor de fotos: enlaces con data-lightbox="grupo" se abren a pantalla completa,
+ * con navegación por flechas, teclado y gesto de deslizar.
+ */
+(() => {
+	const links = Array.from(document.querySelectorAll('a[data-lightbox]'));
+
+	if (!links.length) {
+		return;
+	}
+
+	const overlay = document.createElement('div');
+	overlay.className = 'hx-lightbox';
+	overlay.hidden = true;
+	overlay.setAttribute('role', 'dialog');
+	overlay.setAttribute('aria-modal', 'true');
+	overlay.setAttribute('aria-label', 'Visor de fotos');
+	overlay.innerHTML = `
+		<div class="hx-lightbox-stage"><img alt=""></div>
+		<p class="hx-lightbox-caption"></p>
+		<button type="button" class="hx-lightbox-button hx-lightbox-close" aria-label="Cerrar visor">✕</button>
+		<button type="button" class="hx-lightbox-button hx-lightbox-prev" aria-label="Foto anterior">‹</button>
+		<button type="button" class="hx-lightbox-button hx-lightbox-next" aria-label="Foto siguiente">›</button>`;
+	document.body.append(overlay);
+
+	const image = overlay.querySelector('img');
+	const caption = overlay.querySelector('.hx-lightbox-caption');
+	const previous = overlay.querySelector('.hx-lightbox-prev');
+	const next = overlay.querySelector('.hx-lightbox-next');
+	let group = [];
+	let index = 0;
+	let lastFocus = null;
+
+	const show = (position) => {
+		index = (position + group.length) % group.length;
+		const link = group[index];
+		image.src = link.href;
+		image.alt = link.querySelector('img:not([aria-hidden])')?.alt || '';
+		caption.textContent = link.dataset.caption || '';
+		previous.hidden = next.hidden = group.length < 2;
+	};
+
+	const close = () => {
+		overlay.hidden = true;
+		document.body.style.overflow = '';
+		image.removeAttribute('src');
+		lastFocus?.focus();
+	};
+
+	links.forEach((link) => {
+		link.addEventListener('click', (event) => {
+			event.preventDefault();
+			group = links.filter((candidate) => candidate.dataset.lightbox === link.dataset.lightbox);
+			lastFocus = link;
+			overlay.hidden = false;
+			document.body.style.overflow = 'hidden';
+			show(group.indexOf(link));
+			overlay.querySelector('.hx-lightbox-close').focus();
+		});
+	});
+
+	overlay.querySelector('.hx-lightbox-close').addEventListener('click', close);
+	previous.addEventListener('click', () => show(index - 1));
+	next.addEventListener('click', () => show(index + 1));
+	overlay.addEventListener('click', (event) => {
+		if (event.target === overlay || event.target.classList.contains('hx-lightbox-stage')) {
+			close();
+		}
+	});
+	document.addEventListener('keydown', (event) => {
+		if (overlay.hidden) return;
+		if (event.key === 'Escape') close();
+		if (event.key === 'ArrowLeft' && group.length > 1) show(index - 1);
+		if (event.key === 'ArrowRight' && group.length > 1) show(index + 1);
+	});
+
+	let touchStartX = null;
+	overlay.addEventListener('touchstart', (event) => { touchStartX = event.touches[0].clientX; }, { passive: true });
+	overlay.addEventListener('touchend', (event) => {
+		if (touchStartX === null || group.length < 2) return;
+		const distance = event.changedTouches[0].clientX - touchStartX;
+		if (Math.abs(distance) > 50) show(index + (distance < 0 ? 1 : -1));
+		touchStartX = null;
+	});
+})();
+
+/** Muestra en vivo la equivalencia en hectáreas del área capturada en m². */
+document.querySelectorAll('[data-area-converter]').forEach((field) => {
+	const input = field.querySelector('[data-area-input]');
+	const output = field.querySelector('[data-area-output]');
+	const hectareFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 4 });
+	const meterFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
+
+	const render = () => {
+		const squareMeters = Number(String(input.value).replace(',', '.'));
+
+		output.textContent = input.value === '' || !Number.isFinite(squareMeters)
+			? 'Equivale a — ha'
+			: `${meterFormat.format(squareMeters)} m² equivalen a ${hectareFormat.format(squareMeters / 10000)} ha`;
+	};
+
+	input.addEventListener('input', render);
+	render();
+});
+
+/** Catálogo tipo revista: paso de páginas con botones, teclado y contador. */
+document.querySelectorAll('[data-magazine]').forEach((magazine) => {
+	const track = magazine.querySelector('[data-magazine-track]');
+	const pages = Array.from(track.children);
+	const previous = magazine.querySelector('[data-magazine-prev]');
+	const next = magazine.querySelector('[data-magazine-next]');
+	const counter = magazine.querySelector('[data-magazine-counter]');
+	const currentIndex = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+
+	const update = () => {
+		const index = currentIndex();
+		counter.textContent = index === 0 ? `Portada · ${pages.length - 1} páginas` : `Página ${index} de ${pages.length - 1}`;
+		previous.disabled = index === 0;
+		next.disabled = index >= pages.length - 1;
+	};
+
+	const goTo = (index) => {
+		const target = Math.max(0, Math.min(pages.length - 1, index));
+		track.scrollTo({ left: target * track.clientWidth, behavior: 'smooth' });
+	};
+
+	previous.addEventListener('click', () => goTo(currentIndex() - 1));
+	next.addEventListener('click', () => goTo(currentIndex() + 1));
+	track.addEventListener('scroll', () => window.requestAnimationFrame(update), { passive: true });
+	track.addEventListener('keydown', (event) => {
+		if (event.key === 'ArrowRight') { event.preventDefault(); goTo(currentIndex() + 1); }
+		if (event.key === 'ArrowLeft') { event.preventDefault(); goTo(currentIndex() - 1); }
+	});
+	update();
+});
+
+/**
+ * Calculadora de dosis: al elegir un animal se copia su último peso y se muestra la equivalencia en arrobas.
+ */
+(() => {
+	const weightInput = document.querySelector('[data-arroba-source]');
+	const animalSelect = document.querySelector('[data-dose-animal]');
+	const arrobaHint = document.querySelector('[data-arroba-hint]');
+
+	if (!weightInput) {
+		return;
+	}
+
+	const formatArrobas = (kilograms) => (kilograms / 12.5).toLocaleString('es-CO', { maximumFractionDigits: 1 });
+	const updateHint = () => {
+		const kilograms = Number.parseFloat(weightInput.value);
+
+		if (arrobaHint) {
+			arrobaHint.textContent = kilograms > 0 ? `Equivale a ${formatArrobas(kilograms)} @ (1 @ = 12,5 kg)` : '1 arroba = 12,5 kg';
+		}
+	};
+
+	weightInput.addEventListener('input', updateHint);
+
+	if (animalSelect) {
+		$(animalSelect).on('change', () => {
+			const weight = animalSelect.selectedOptions[0]?.dataset.weight;
+
+			if (weight) {
+				weightInput.value = weight;
+				updateHint();
+			}
+		});
+	}
+})();
+
+/**
+ * Precios del ganado: valor estimado de un animal = peso en pie × precio por kilo de su categoría.
+ */
+(() => {
+	const calculator = document.querySelector('[data-price-calculator]');
+
+	if (!calculator) {
+		return;
+	}
+
+	const categorySelect = calculator.querySelector('[data-price-category]');
+	const weightInput = calculator.querySelector('[data-price-weight]');
+	const result = calculator.querySelector('[data-price-result]');
+	const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+
+	const update = () => {
+		const weight = Number.parseFloat(weightInput.value);
+		const price = Number.parseFloat(categorySelect.selectedOptions[0]?.dataset.price ?? '');
+
+		result.textContent = weight > 0 && price > 0
+			? `≈ ${money.format(weight * price)} · ${(weight / 12.5).toLocaleString('es-CO', { maximumFractionDigits: 1 })} @`
+			: 'Escriba el peso para estimar el valor.';
+	};
+
+	categorySelect.addEventListener('change', update);
+	weightInput.addEventListener('input', update);
+})();

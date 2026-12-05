@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ReproductiveEventRequest;
 use App\Models\Animal;
 use App\Models\ReproductiveEvent;
+use App\Services\HeatCycleForecast;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ use Illuminate\Validation\Rule;
 
 class ReproductiveEventController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, HeatCycleForecast $heatForecast): View
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -56,8 +57,21 @@ class ReproductiveEventController extends Controller
             ->limit(5)
             ->get(['id', 'ear_tag', 'name', 'expected_calving_date']);
 
+        $heatWatch = $cowQuery()
+            ->where('status', 'active')
+            ->where(fn ($query) => $query->whereNull('reproductive_status')->orWhere('reproductive_status', '!=', 'pregnant'))
+            ->with('latestReproductiveEvent')
+            ->get(['id', 'ear_tag', 'name', 'reproductive_status'])
+            ->map(fn (Animal $cow): array => ['cow' => $cow, 'forecast' => $heatForecast->forecast($cow->latestReproductiveEvent, $cow->reproductive_status)])
+            ->filter(fn (array $item): bool => $item['forecast'] !== null && ($item['forecast']['status'] !== 'upcoming' || $item['forecast']['days_until'] <= 7))
+            ->sortBy(fn (array $item): int => $item['forecast']['status'] === 'in_window' ? -100 : $item['forecast']['days_until'])
+            ->take(12)
+            ->values();
+
         return view('reproduction.index', [
             'events' => $events,
+            'heatWatch' => $heatWatch,
+            'heatSigns' => HeatCycleForecast::SIGNS,
             'filters' => $filters,
             'stats' => $stats,
             'upcomingCalvings' => $upcomingCalvings,
@@ -80,9 +94,18 @@ class ReproductiveEventController extends Controller
             ->orderBy('ear_tag')
             ->get(['id', 'ear_tag', 'name']);
 
+        $linkableCalves = Animal::query()
+            ->where('species', 'bovine')
+            ->where('status', 'active')
+            ->whereDoesntHave('calvingEvents')
+            ->where(fn ($query) => $query->whereNull('birth_date')->orWhereDate('birth_date', '>=', today()->subYear()))
+            ->orderByDesc('birth_date')
+            ->get(['id', 'ear_tag', 'name', 'sex', 'birth_date', 'dam_id']);
+
         return view('reproduction.form', [
             'cows' => $cows,
             'bulls' => $bulls,
+            'linkableCalves' => $linkableCalves,
             'eventTypes' => ReproductiveEvent::TYPES,
             'selectedCowId' => $request->integer('animal_id') ?: null,
         ]);
@@ -94,9 +117,10 @@ class ReproductiveEventController extends Controller
         $cowId = $validated['animal_id'];
         unset($validated['animal_id']);
         $calves = $validated['calves'] ?? [];
-        unset($validated['calves']);
+        $existingCalfIds = $validated['existing_calf_ids'] ?? [];
+        unset($validated['calves'], $validated['existing_calf_ids']);
 
-        $event = DB::transaction(function () use ($cowId, $validated, $calves): ReproductiveEvent {
+        $event = DB::transaction(function () use ($cowId, $validated, $calves, $existingCalfIds): ReproductiveEvent {
             $cow = Animal::query()->lockForUpdate()->findOrFail($cowId);
             $event = $cow->reproductiveEvents()->create($validated);
 
@@ -120,6 +144,16 @@ class ReproductiveEventController extends Controller
 
                     $event->calves()->attach($calf);
                 }
+
+                Animal::query()->whereKey($existingCalfIds)->lockForUpdate()->get()->each(function (Animal $calf) use ($cow, $event): void {
+                    $calf->update([
+                        'dam_id' => $cow->id,
+                        'sire_id' => $calf->sire_id ?? $event->sire_animal_id,
+                        'birth_date' => $calf->birth_date ?? $event->event_date,
+                        'acquisition_type' => in_array($calf->acquisition_type, [null, 'unknown'], true) ? 'born' : $calf->acquisition_type,
+                    ]);
+                    $event->calves()->attach($calf);
+                });
             }
 
             $cow->syncReproductiveStatus();

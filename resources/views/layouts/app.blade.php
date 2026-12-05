@@ -35,7 +35,12 @@
         [data-app-loading] .app-loading-card { display: grid; justify-items: center; gap: 10px; text-align: center; font-family: system-ui, sans-serif; }
         [data-app-loading] .app-loading-spinner { width: 28px; height: 28px; border: 3px solid rgb(255 255 255 / 28%); border-top-color: #f2b178; border-radius: 50%; animation: app-loading-spin .8s linear infinite; }
         @keyframes app-loading-spin { to { transform: rotate(360deg); } }
-        html[data-app-booted] [data-app-loading] { display: none; }
+        [data-app-loading] .gyr-loader { width: 74px; height: 74px; }
+        [data-app-loading] .gyr-loader-base { fill: rgb(255 255 255 / 18%); }
+        html[data-app-booted] [data-app-loading]:not(.is-navigating) { background: rgb(15 42 33 / 72%); opacity: 0; animation: app-loading-late .2s ease .35s forwards; }
+        html[data-app-booted] [data-app-loading].is-ready { animation: none; opacity: 0; visibility: hidden; }
+        html[data-app-booted] [data-app-loading] .app-loading-welcome, html:not([data-app-booted]) [data-app-loading] .app-loading-short { display: none; }
+        @keyframes app-loading-late { to { opacity: 1; } }
     </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -59,10 +64,9 @@
 <body class="@yield('body_class')" data-module="{{ $currentModule }}" @isset($modulePhotos[$currentModule]) data-module-photo style="--module-photo: url('{{ asset($modulePhotos[$currentModule]) }}')" @endisset>
     <div class="app-loading" data-app-loading role="status" aria-live="polite">
         <div class="app-loading-card">
-            <img src="{{ asset('images/rincon-ganadero.png') }}" alt="" class="app-loading-logo">
-            <div class="app-loading-spinner" aria-hidden="true"></div>
-            <strong>Bienvenido a Rincón Ganadero</strong>
-            <span>Preparando tu espacio de trabajo…</span>
+            <span class="gyr-loader-stage"><x-gyr-loader id="gyr-app" /></span>
+            <strong data-app-loading-title><span class="app-loading-welcome">Bienvenido a Rincón Ganadero</span><span class="app-loading-short">Cargando…</span></strong>
+            <span data-app-loading-text><span class="app-loading-welcome">Preparando tu espacio de trabajo…</span><span class="app-loading-short">Un momento, por favor…</span></span>
         </div>
     </div>
     <div class="app-shell">
@@ -84,16 +88,24 @@
                     @else
                         <span class="topbar-avatar topbar-avatar-fallback" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
                     @endif
-                    <span><strong>{{ auth()->user()->name }}</strong><small>Ver mi perfil</small></span>
+                    <span class="mobile-account-identity">
+                        <strong>{{ auth()->user()->name }}</strong>
+                        <small>{{ \Illuminate\Support\Str::headline(auth()->user()->getRoleNames()->first() ?? 'Usuario') }}</small>
+                        <span class="mobile-account-link">Ver mi perfil <span aria-hidden="true">→</span></span>
+                    </span>
                 </a>
                 <div class="mobile-account-controls">
-                    <span class="theme-choices" role="group" aria-label="{{ __('ui.theme') }}">
-                        <button type="button" data-theme-choice="light" aria-label="{{ __('ui.light') }}">☀</button>
-                        <button type="button" data-theme-choice="dark" aria-label="{{ __('ui.dark') }}">☾</button>
+                    <span class="mobile-account-caption">Apariencia</span>
+                    <span class="theme-choices mobile-theme-switch" role="group" aria-label="{{ __('ui.theme') }}">
+                        <button type="button" data-theme-choice="light" aria-label="{{ __('ui.light') }}"><span aria-hidden="true">☀️</span> Claro</button>
+                        <button type="button" data-theme-choice="dark" aria-label="{{ __('ui.dark') }}"><span aria-hidden="true">🌙</span> Oscuro</button>
                     </span>
                     <form method="POST" action="{{ route('logout') }}" data-logout-form>
                         @csrf
-                        <button class="mobile-account-logout" type="submit">Cerrar sesión</button>
+                        <button class="mobile-account-logout" type="submit">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+                            Cerrar sesión
+                        </button>
                     </form>
                 </div>
             </div>
@@ -163,6 +175,16 @@
                 @can('weights.view')
                 <a class="nav-link {{ request()->routeIs('weights.*') ? 'active' : '' }}" href="{{ route('weights.index') }}">
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17 9 11l4 4 8-9"/><path d="M15 6h6v6M4 21h16"/></svg> {{ __('ui.menu.weights') }}
+                </a>
+                @endcan
+                @can('animals.view')
+                <a class="nav-link {{ request()->routeIs('medications.*') ? 'active' : '' }}" href="{{ route('medications.dose') }}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3a1 1 0 0 1-1.4 0l-2.6-2.6a1 1 0 0 1 0-1.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg> {{ __('ui.menu.medications') }}
+                </a>
+                @endcan
+                @can('finance.view')
+                <a class="nav-link {{ request()->routeIs('cattle-prices.*') ? 'active' : '' }}" href="{{ route('cattle-prices.index') }}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-6"/><path d="M16 7h4v4"/></svg> {{ __('ui.menu.cattle_prices') }}
                 </a>
                 @endcan
                 @can('finance.view')
@@ -304,7 +326,10 @@
                     </a>
                     <form method="POST" action="{{ route('logout') }}" data-logout-form>
                         @csrf
-                        <button class="button button-secondary button-small" type="submit">Cerrar sesión</button>
+                        <button class="topbar-logout" type="submit" title="Cerrar sesión">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+                            <span>Cerrar sesión</span>
+                        </button>
                     </form>
                 </div>
             </header>

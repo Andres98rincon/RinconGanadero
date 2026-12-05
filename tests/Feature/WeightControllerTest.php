@@ -256,18 +256,18 @@ class WeightControllerTest extends TestCase
         $this->assertDatabaseCount('animal_events', 0);
     }
 
-    public function test_weight_form_search_only_returns_matching_active_animals(): void
+    public function test_weight_form_lists_every_active_animal_and_hides_sold_ones(): void
     {
-        Animal::factory()->create(['ear_tag' => 'BUSCA-101', 'status' => 'active']);
-        Animal::factory()->create(['ear_tag' => 'OTRO-202', 'status' => 'active']);
-        Animal::factory()->create(['ear_tag' => 'BUSCA-303', 'status' => 'sold']);
+        Animal::factory()->create(['ear_tag' => 'ACTIVO-101', 'status' => 'active']);
+        Animal::factory()->create(['ear_tag' => 'ACTIVO-202', 'status' => 'active']);
+        Animal::factory()->create(['ear_tag' => 'VENDIDO-303', 'status' => 'sold']);
 
-        $response = $this->get(route('weights.create', ['q' => 'BUSCA']));
+        $response = $this->get(route('weights.create'));
 
         $response->assertOk()
-            ->assertSee('BUSCA-101')
-            ->assertDontSee('OTRO-202')
-            ->assertDontSee('BUSCA-303');
+            ->assertSee('ACTIVO-101')
+            ->assertSee('ACTIVO-202')
+            ->assertDontSee('VENDIDO-303');
     }
 
     public function test_dashboard_rejects_a_period_whose_end_precedes_its_start(): void

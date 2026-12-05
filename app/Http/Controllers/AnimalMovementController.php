@@ -9,6 +9,7 @@ use App\Models\Breed;
 use App\Models\Farm;
 use App\Models\FinancialTransaction;
 use App\Models\Paddock;
+use App\Models\Species;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -69,9 +70,11 @@ class AnimalMovementController extends Controller
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'animal_id' => ['nullable', 'integer', Rule::exists('animals', 'id')->where(fn ($query) => $query
-                ->whereNull('deleted_at')
-                ->whereIn('farm_id', $request->user()->accessibleFarmIdsQuery()))],
+            'animal_id' => ['nullable', 'integer', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (! Animal::query()->whereKey($value)->where('status', 'active')->exists()) {
+                    $fail('El animal seleccionado no existe, no está activo o no tienes acceso a él.');
+                }
+            }],
             'movement_type' => ['nullable', 'in:purchase,sale,farm_transfer,paddock_transfer'],
             'to_farm_id' => ['nullable', 'integer', Rule::exists('farms', 'id')->where(fn ($query) => $query
                 ->whereNull('deleted_at')
@@ -114,7 +117,7 @@ class AnimalMovementController extends Controller
             'types' => AnimalMovement::TYPES,
             'exitReasons' => AnimalMovement::EXIT_REASONS,
             'paymentMethods' => FinancialTransaction::PAYMENT_METHODS,
-            'speciesOptions' => \App\Models\Species::options(),
+            'speciesOptions' => Species::options(),
         ]);
     }
 

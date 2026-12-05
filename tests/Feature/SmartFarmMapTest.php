@@ -78,7 +78,7 @@ class SmartFarmMapTest extends TestCase
         $this->assertSame('drawn', $farm->boundary_source);
         $this->assertEqualsWithDelta(12_362, (float) $farm->boundary_area_m2, 62);
         $this->assertEqualsWithDelta(444.7, (float) $farm->boundary_perimeter_m, 2.2);
-        $this->assertSame('1.24', $farm->area_hectares);
+        $this->assertSame('1.2400', $farm->area_hectares);
         $this->assertSame('230-45678', $farm->property_registration_number);
         $this->assertEqualsWithDelta(4.0005, (float) $farm->latitude, 0.00001);
     }

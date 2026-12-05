@@ -175,6 +175,43 @@
         }
         @media (max-height: 640px) and (min-width: 561px) { .ga-card { min-height: 0; } .ga-panel { padding-top: 30px; padding-bottom: 22px; } }
 
+        /* ===== Versión más llamativa ===== */
+        .ga-card::before { position: absolute; z-index: 3; inset: 0; padding: 1.5px; border-radius: inherit; background: conic-gradient(from var(--ga-angle, 0deg), rgb(233 183 121 / 90%), rgb(63 139 101 / 20%), rgb(159 220 177 / 80%), rgb(233 183 121 / 20%), rgb(233 183 121 / 90%)); content: ''; pointer-events: none; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: ga-border-spin 8s linear infinite; }
+        @property --ga-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+        @keyframes ga-border-spin { to { --ga-angle: 360deg; } }
+        .ga-visual h1 em { background: linear-gradient(90deg, #ffd89a, var(--ga-gold), #f2a65a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .ga-photo-badge { position: absolute; right: 22px; bottom: 26px; display: inline-flex; gap: 10px; align-items: center; padding: 8px 14px 8px 8px; border: 1px solid rgb(255 255 255 / 28%); border-radius: 999px; background: rgb(255 255 255 / 16%); color: #fff; box-shadow: 0 14px 30px -12px rgb(0 0 0 / 55%); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); animation: ga-fade-up .8s cubic-bezier(.16, 1, .3, 1) .9s both, ga-bob 5s ease-in-out 1.7s infinite; }
+        .ga-photo-badge > span:first-child { display: grid; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #ffd89a, var(--ga-gold-2)); font-size: 17px; place-items: center; }
+        .ga-photo-badge strong { display: block; font-size: 12.5px; }
+        .ga-photo-badge small { display: block; color: rgb(255 255 255 / 78%); font-size: 10.5px; }
+        @keyframes ga-bob { 50% { transform: translateY(-6px); } }
+        .ga-body .ga-panel .auth-icon { display: grid; width: 54px; height: 54px; margin: 0 0 16px; border-radius: 17px; background: linear-gradient(135deg, #3f8b65, #17392f); color: #ffd89a; font-size: 24px; font-weight: 800; place-items: center; box-shadow: 0 14px 26px -12px rgb(23 57 47 / 75%), inset 0 1px 0 rgb(255 255 255 / 25%); animation: ga-fade-up .6s ease .2s both, ga-bob 6s ease-in-out 1s infinite; }
+        .ga-body .ga-panel .auth-heading h2 { background: linear-gradient(90deg, var(--ga-forest-2), #2b6a51); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .ga-panel { background: radial-gradient(90% 50% at 100% 0%, rgb(233 183 121 / 22%), transparent 60%), radial-gradient(80% 50% at 0% 100%, rgb(159 220 177 / 22%), transparent 60%), #fbfcfa; }
+
+        /* Tableta: foto más protagonista */
+        @media (max-width: 900px) {
+            .ga-visual { min-height: 360px; }
+            .ga-visual-img { object-position: center 40%; }
+        }
+        /* Celular: la foto ocupa casi media pantalla y se ve completa del ternero */
+        @media (max-width: 560px) {
+            .ga-visual { height: 52vh; height: 52svh; min-height: 330px; max-height: 480px; padding-bottom: 46px; }
+            .ga-visual-img { object-position: center 42%; animation: ga-kenburns-soft 20s ease-in-out infinite alternate; }
+            .ga-visual::before { background: linear-gradient(180deg, rgb(10 30 23 / 62%) 0%, rgb(10 30 23 / 5%) 30%, rgb(10 30 23 / 10%) 55%, rgb(10 30 23 / 88%) 100%); }
+            .ga-visual h1 { font-size: 26px; }
+            .ga-photo-badge { top: calc(16px + env(safe-area-inset-top)); right: 14px; bottom: auto; padding: 6px 12px 6px 6px; }
+            .ga-photo-badge > span:first-child { width: 28px; height: 28px; font-size: 14px; }
+            .ga-card::before { display: none; }
+            .ga-panel { margin-top: -30px; border-radius: 28px 28px 0 0; }
+            .ga-body .ga-panel .auth-icon { width: 46px; height: 46px; margin-bottom: 12px; font-size: 20px; }
+        }
+        @media (max-width: 380px) {
+            .ga-brand small { display: none; }
+            .ga-photo-badge small { display: none; }
+        }
+        @keyframes ga-kenburns-soft { from { transform: scale(1.02); } to { transform: scale(1.08) translateY(-1%); } }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
         }
@@ -183,7 +220,7 @@
 <body class="ga-body">
     <div class="ga-loader" data-app-loading role="status" aria-live="polite">
         <div class="ga-loader-inner">
-            <img src="{{ asset('images/rincon-ganadero.png') }}" alt="">
+            <span class="gyr-loader-stage"><x-gyr-loader id="gyr-auth" /></span>
             <div class="ga-loader-bar" aria-hidden="true"></div>
             <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Cargando Rincón Ganadero…</span>
         </div>
@@ -204,6 +241,10 @@
         <div class="ga-card">
             <section class="ga-visual" aria-label="Rincón Ganadero">
                 <img class="ga-visual-img" src="{{ asset('images/Domino.jpeg') }}" alt="" fetchpriority="high">
+                <span class="ga-photo-badge" aria-hidden="true">
+                    <span>🐄</span>
+                    <span><strong>Dominó</strong><small>Orgullo del hato</small></span>
+                </span>
 
                 <a class="ga-brand" href="{{ route('login') }}">
                     <img src="{{ asset('images/rincon-ganadero.png') }}" alt="Logo de Rincón Ganadero">

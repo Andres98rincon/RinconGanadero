@@ -97,9 +97,14 @@
                         <div class="farm-map farm-map-picker" id="farm-location-map" data-farm-map data-map-mode="picker" data-default-lat="4.5709" data-default-lng="-74.2973" aria-label="Mapa para seleccionar la ubicación de la finca"></div>
                         <small class="field-hint">Haz clic en el mapa, arrastra el marcador o escribe las coordenadas. Mapas de OpenStreetMap; búsqueda con Nominatim.</small>
                     </div>
-                    <div class="field">
-                        <label for="area_hectares">Extensión (hectáreas)</label>
-                        <input class="control" id="area_hectares" name="area_hectares" type="number" step="0.01" min="0" value="{{ old('area_hectares', $farm->area_hectares ?? '') }}">
+                    <div class="field area-field" data-area-converter>
+                        <label for="area_m2">Extensión (m²)</label>
+                        <div class="area-input">
+                            <input class="control" id="area_m2" name="area_m2" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Ej.: 125000" value="{{ old('area_m2', isset($farm) && $farm->area_hectares !== null ? rtrim(rtrim(number_format((float) $farm->area_hectares * 10000, 2, '.', ''), '0'), '.') : '') }}" data-area-input>
+                            <span aria-hidden="true">m²</span>
+                        </div>
+                        <small class="area-equivalence" data-area-output aria-live="polite">Equivale a — ha</small>
+                        @error('area_m2')<span class="field-error">{{ $message }}</span>@enderror
                         @error('area_hectares')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
                 </div>

@@ -8,7 +8,7 @@
 ])
 
 <div class="field field-full image-upload" data-image-upload>
-    <label for="{{ $name }}">{{ $label }} <span>JPG, PNG o WEBP · máximo 5 MB</span></label>
+    <label for="{{ $name }}">{{ $label }} <span>JPG, PNG o WEBP · se optimiza automáticamente</span></label>
     <div class="image-upload-preview">
         <img
             class="image-preview"
@@ -28,7 +28,7 @@
             type="file"
             accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
             data-image-input
-            data-max-size="5120"
+            data-max-size="20480"
         >
         <button class="button button-secondary button-small" type="button" data-clear-image hidden>Quitar selección</button>
     </div>

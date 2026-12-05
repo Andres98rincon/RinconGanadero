@@ -15,9 +15,9 @@
     </div>
 
     <section class="stats-grid" aria-label="Resumen de potreros">
-        <div class="stat"><span class="stat-label">Potreros registrados</span><strong class="stat-value">{{ number_format($stats['paddocks']) }}</strong></div>
-        <div class="stat"><span class="stat-label">Potreros activos</span><strong class="stat-value">{{ number_format($stats['active']) }}</strong></div>
-        <div class="stat"><span class="stat-label">Animales con potrero asignado</span><strong class="stat-value">{{ number_format($stats['animals']) }}</strong></div>
+        <div class="stat" data-icon="🌿"><span class="stat-label">Potreros registrados</span><strong class="stat-value">{{ number_format($stats['paddocks']) }}</strong></div>
+        <div class="stat" data-icon="🌿"><span class="stat-label">Potreros activos</span><strong class="stat-value">{{ number_format($stats['active']) }}</strong></div>
+        <div class="stat" data-icon="🐄"><span class="stat-label">Animales con potrero asignado</span><strong class="stat-value">{{ number_format($stats['animals']) }}</strong></div>
     </section>
 
     <form class="filter-bar" method="GET" action="{{ route('paddocks.index') }}">

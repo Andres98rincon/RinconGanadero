@@ -79,10 +79,6 @@
                         @error('microchip')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
                     <div class="field">
-                        <label for="registration_number">Registro genealógico</label>
-                        <input class="control" id="registration_number" name="registration_number" value="{{ old('registration_number', $animal->registration_number ?? '') }}" maxlength="64">
-                    </div>
-                    <div class="field">
                         <label for="birth_date">Fecha de nacimiento</label>
                         <input class="control" id="birth_date" name="birth_date" type="date" max="{{ now()->toDateString() }}" value="{{ old('birth_date', $animal?->birth_date?->format('Y-m-d') ?? '') }}">
                         @error('birth_date')<span class="field-error">{{ $message }}</span>@enderror
@@ -156,9 +152,17 @@
                         @error('farm_id')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
                     <div class="field">
-                        <label for="location">Potrero / corral</label>
-                        <input class="control" id="location" name="location" value="{{ old('location', $animal->location ?? '') }}" maxlength="120" placeholder="Ej. Potrero norte">
-                        @error('location')<span class="field-error">{{ $message }}</span>@enderror
+                        <label for="paddock_id">Potrero / corral <span>Opcional</span></label>
+                        <select class="control" id="paddock_id" name="paddock_id" data-depends-on="#farm_id" data-empty-text="Primero selecciona una finca" data-searchable-select data-placeholder="Sin potrero asignado">
+                            <option value="">Sin potrero asignado</option>
+                            @foreach ($paddocks as $paddock)
+                                <option value="{{ $paddock->id }}" data-parent="{{ $paddock->farm_id }}" @selected((string) old('paddock_id', $animal->paddock_id ?? '') === (string) $paddock->id)>{{ $paddock->name }}{{ $paddock->code ? ' · '.$paddock->code : '' }}</option>
+                            @endforeach
+                        </select>
+                        @if ($isEditing && ! $animal->paddock_id && $animal->location)
+                            <small class="field-hint">Ubicación registrada antes: {{ $animal->location }}</small>
+                        @endif
+                        @error('paddock_id')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
                     <div class="field">
                         <label for="current_weight_kg">Peso actual (kg)</label>
@@ -217,6 +221,34 @@
                         :remove-name="$isEditing ? 'remove_photo' : null"
                         remove-label="Eliminar la fotografía actual"
                     />
+                    @php($galleryPhotos = $isEditing ? $animal->developmentPhotos() : collect())
+                    <div class="field field-full gallery-upload" data-gallery-upload data-max="{{ \App\Models\Animal::MAX_GALLERY_PHOTOS }}">
+                        <label for="gallery_photos">Galería de desarrollo <span>Máximo {{ \App\Models\Animal::MAX_GALLERY_PHOTOS }} fotos · se optimizan automáticamente</span></label>
+                        <p class="field-hint">Sube fotos tomadas en distintas etapas (destete, levante, adulto) para ver cómo se desarrolla el animal.</p>
+                        @if ($galleryPhotos->isNotEmpty())
+                            <ol class="gallery-timeline">
+                                @foreach ($galleryPhotos as $galleryPhoto)
+                                    <li class="gallery-timeline-item" data-gallery-existing>
+                                        <img src="{{ $galleryPhoto->getAvailableUrl(['thumb', 'optimized']) }}" alt="Foto de desarrollo de {{ $animal->ear_tag }}" loading="lazy">
+                                        <span class="gallery-timeline-date">{{ \Illuminate\Support\Carbon::parse($galleryPhoto->getCustomProperty('taken_on', $galleryPhoto->created_at))->translatedFormat('d M Y') }}</span>
+                                        <label class="gallery-remove"><input type="checkbox" name="remove_gallery[]" value="{{ $galleryPhoto->id }}" data-gallery-remove @checked(in_array((string) $galleryPhoto->id, (array) old('remove_gallery', []), true))> Eliminar</label>
+                                    </li>
+                                @endforeach
+                            </ol>
+                        @endif
+                        <div class="gallery-upload-controls">
+                            <input class="control" id="gallery_photos" name="gallery_photos[]" type="file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-gallery-input>
+                            <div class="field gallery-date-field">
+                                <label for="gallery_taken_on">Fecha de las fotos nuevas</label>
+                                <input class="control" id="gallery_taken_on" name="gallery_taken_on" type="date" max="{{ now()->toDateString() }}" value="{{ old('gallery_taken_on', now()->toDateString()) }}">
+                            </div>
+                        </div>
+                        <div class="gallery-new-previews" data-gallery-previews></div>
+                        <span class="image-upload-progress" data-gallery-status role="status" hidden></span>
+                        @error('gallery_photos')<span class="field-error">{{ $message }}</span>@enderror
+                        @error('gallery_photos.*')<span class="field-error">{{ $message }}</span>@enderror
+                        @error('gallery_taken_on')<span class="field-error">{{ $message }}</span>@enderror
+                    </div>
                 </div>
                 <div class="form-actions">
                     <a class="button button-secondary" href="{{ $isEditing ? route('animals.show', $animal) : route('animals.index') }}">Cancelar</a>

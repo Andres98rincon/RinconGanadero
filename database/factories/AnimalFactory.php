@@ -25,7 +25,7 @@ class AnimalFactory extends Factory
             'breed_id' => Breed::factory(),
             'sex' => fake()->randomElement(['female', 'male', 'unknown']),
             'identification_method' => 'visual',
-            'birth_date' => fake()->dateTimeBetween('-8 years', 'now')->format('Y-m-d'),
+            'birth_date' => fake()->dateTimeBetween('-8 years', '-30 months')->format('Y-m-d'),
             'purpose' => 'dual',
             'status' => 'active',
             'acquisition_type' => 'born',

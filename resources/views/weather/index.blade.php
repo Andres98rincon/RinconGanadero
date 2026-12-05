@@ -79,10 +79,10 @@
                 @endif
             </div>
             <div class="stats-grid wx-now-stats">
-                <div class="stat"><span class="stat-label">Humedad relativa</span><strong class="stat-value">{{ $forecast['current']['humidity'] ?? '—' }}<span class="stat-note">%</span></strong></div>
-                <div class="stat"><span class="stat-label">Viento</span><strong class="stat-value">{{ $forecast['current']['wind_speed'] !== null ? number_format($forecast['current']['wind_speed'], 0) : '—' }}<span class="stat-note">km/h</span></strong></div>
-                <div class="stat"><span class="stat-label">Probabilidad de lluvia hoy</span><strong class="stat-value">{{ $todayForecast['precipitation_probability'] ?? '—' }}<span class="stat-note">%</span></strong></div>
-                <div class="stat"><span class="stat-label">Lluvia de la última semana</span><strong class="stat-value">{{ number_format($forecast['past_precipitation_mm'], 1, ',', '.') }}<span class="stat-note">mm</span></strong></div>
+                <div class="stat" data-icon="💧"><span class="stat-label">Humedad relativa</span><strong class="stat-value">{{ $forecast['current']['humidity'] ?? '—' }}<span class="stat-note">%</span></strong></div>
+                <div class="stat" data-icon="💨"><span class="stat-label">Viento</span><strong class="stat-value">{{ $forecast['current']['wind_speed'] !== null ? number_format($forecast['current']['wind_speed'], 0) : '—' }}<span class="stat-note">km/h</span></strong></div>
+                <div class="stat" data-icon="🌧️"><span class="stat-label">Probabilidad de lluvia hoy</span><strong class="stat-value">{{ $todayForecast['precipitation_probability'] ?? '—' }}<span class="stat-note">%</span></strong></div>
+                <div class="stat" data-icon="🌧️"><span class="stat-label">Lluvia de la última semana</span><strong class="stat-value">{{ number_format($forecast['past_precipitation_mm'], 1, ',', '.') }}<span class="stat-note">mm</span></strong></div>
             </div>
         </section>
 

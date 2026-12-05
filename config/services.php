@@ -78,6 +78,17 @@ return [
         'overpass_url' => env('OVERPASS_URL', 'https://overpass-api.de/api/interpreter'),
     ],
 
+    /*
+     * Noticias ganaderas por RSS público. Solo se muestran titular, fecha, fuente y enlace al original.
+     */
+    'livestock_news' => [
+        'enabled' => (bool) env('LIVESTOCK_NEWS_ENABLED', true),
+        'feeds' => [
+            ['name' => 'CONtexto Ganadero', 'url' => env('LIVESTOCK_NEWS_FEED_CONTEXTO', 'https://www.contextoganadero.com/feed')],
+            ['name' => 'FEDEGAN', 'url' => env('LIVESTOCK_NEWS_FEED_FEDEGAN', 'https://www.fedegan.org.co/rss.xml')],
+        ],
+    ],
+
     'super_admin' => [
         'name' => env('SUPER_ADMIN_NAME', 'Andrés'),
         'email' => env('SUPER_ADMIN_EMAIL', 'andresatm21@gmail.com'),

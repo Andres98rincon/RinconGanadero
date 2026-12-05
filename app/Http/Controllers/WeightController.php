@@ -7,6 +7,7 @@ use App\Http\Requests\WeightRecordRequest;
 use App\Models\Animal;
 use App\Models\AnimalEvent;
 use App\Models\Farm;
+use App\Models\Species;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -121,14 +122,13 @@ class WeightController extends Controller
             'records' => $records,
             'stats' => $stats,
             'farms' => Farm::query()->orderBy('name')->get(['id', 'name', 'code']),
-            'speciesOptions' => \App\Models\Species::options(),
+            'speciesOptions' => Species::options(),
         ]);
     }
 
     public function create(Request $request): View
     {
-        $filters = $request->validate([
-            'q' => ['nullable', 'string', 'max:100'],
+        $request->validate([
             'animal_id' => [
                 'nullable',
                 'integer',
@@ -138,30 +138,15 @@ class WeightController extends Controller
             ],
         ]);
 
-        $search = trim($filters['q'] ?? '');
-        $selectedAnimalId = $request->integer('animal_id') ?: null;
-        $animals = collect();
-
-        if ($search !== '' || $selectedAnimalId !== null) {
-            $animals = Animal::query()
-                ->where('status', 'active')
-                ->when($selectedAnimalId, fn (Builder $query, int $animalId) => $query->whereKey($animalId))
-                ->when($search !== '', function (Builder $query) use ($search): void {
-                    $query->where(function (Builder $animalQuery) use ($search): void {
-                        $animalQuery->where('ear_tag', 'like', "%{$search}%")
-                            ->orWhere('name', 'like', "%{$search}%");
-                    });
-                })
-                ->with('farm:id,name')
-                ->orderBy('ear_tag')
-                ->limit(50)
-                ->get(['id', 'ear_tag', 'name', 'farm_id']);
-        }
+        $animals = Animal::query()
+            ->where('status', 'active')
+            ->with('farm:id,name')
+            ->orderByRaw('COALESCE(name, ear_tag)')
+            ->get(['id', 'ear_tag', 'name', 'species', 'farm_id', 'current_weight_kg']);
 
         return view('weights.create', [
             'animals' => $animals,
-            'search' => $search,
-            'selectedAnimalId' => $selectedAnimalId,
+            'selectedAnimalId' => $request->integer('animal_id') ?: null,
         ]);
     }
 

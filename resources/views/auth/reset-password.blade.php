@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="auth-heading">
-        <span class="auth-icon" aria-hidden="true">✦</span>
+        <span class="auth-icon" aria-hidden="true">🔒</span>
         <span class="eyebrow">Último paso</span>
         <h2>Crea una contraseña nueva</h2>
         <p>Usa al menos 12 caracteres, con mayúsculas, minúsculas y números.</p>

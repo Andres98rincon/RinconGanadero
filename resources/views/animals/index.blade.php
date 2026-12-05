@@ -19,6 +19,7 @@
                     </div>
                 </details>
             @endcan
+            <a class="button button-secondary" href="{{ route('animals.catalog') }}"><span aria-hidden="true">📖</span> Catálogo</a>
             @can('create', App\Models\Animal::class)
                 <a class="button button-primary" href="{{ route('animals.create') }}"><span aria-hidden="true">+</span> Registrar animal</a>
             @endcan
@@ -90,10 +91,10 @@
     @endif
 
     <section class="stats-grid" aria-label="Resumen del inventario">
-        <div class="stat"><span class="stat-label">Animales registrados</span><strong class="stat-value">{{ number_format($stats['total']) }}</strong></div>
-        <div class="stat"><span class="stat-label">En la finca</span><strong class="stat-value">{{ number_format($stats['active']) }}</strong></div>
-        <div class="stat"><span class="stat-label">Hembras activas</span><strong class="stat-value">{{ number_format($stats['females']) }}</strong></div>
-        <div class="stat"><span class="stat-label">Nacimientos este mes</span><strong class="stat-value">{{ number_format($stats['births']) }}</strong></div>
+        <div class="stat" data-icon="🐄"><span class="stat-label">Animales registrados</span><strong class="stat-value">{{ number_format($stats['total']) }}</strong></div>
+        <div class="stat" data-icon="🏡"><span class="stat-label">En la finca</span><strong class="stat-value">{{ number_format($stats['active']) }}</strong></div>
+        <div class="stat" data-icon="🐮"><span class="stat-label">Hembras activas</span><strong class="stat-value">{{ number_format($stats['females']) }}</strong></div>
+        <div class="stat" data-icon="🍼"><span class="stat-label">Nacimientos este mes</span><strong class="stat-value">{{ number_format($stats['births']) }}</strong></div>
     </section>
 
     <form class="filter-bar" method="GET" action="{{ route('animals.index') }}">
@@ -110,11 +111,13 @@
                 <option value="{{ $farm->id }}" @selected((string) ($filters['farm_id'] ?? '') === (string) $farm->id)>{{ $farm->name }} · {{ $farm->code }}</option>
             @endforeach
         </select>
-        <select class="filter-control" name="status" aria-label="Filtrar por estado" data-searchable-select data-placeholder="Todos los estados" data-allow-clear="true">
-            <option value="">Todos los estados</option>
+        <select class="filter-control" name="status" aria-label="Filtrar por estado" data-searchable-select data-placeholder="Animales en la finca">
+            <option value="">Animales en la finca</option>
             @foreach ($statusOptions as $value => $label)
-                <option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>
+                @continue($value === 'active')
+                <option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }} (historial)</option>
             @endforeach
+            <option value="all" @selected(($filters['status'] ?? '') === 'all')>Todos, incluido el historial</option>
         </select>
         <button class="button button-secondary" type="submit">Filtrar</button>
         @if ($filters)
@@ -142,15 +145,17 @@
                     <a class="animal-card" href="{{ route('animals.show', $animal) }}" style="--card-index: {{ $loop->index }}">
                         <div class="animal-card-media">
                             @if ($animal->hasMedia('photo'))
-                                <img src="{{ $animal->getFirstMedia('photo')?->getAvailableUrl(['optimized']) }}" alt="Foto de {{ $animal->ear_tag }}" loading="lazy">
+                                @php($cardPhotoUrl = $animal->getFirstMedia('photo')?->getAvailableUrl(['thumb', 'optimized']))
+                                <img class="animal-card-photo-backdrop" src="{{ $cardPhotoUrl }}" alt="" aria-hidden="true" loading="lazy">
+                                <img class="animal-card-photo" src="{{ $cardPhotoUrl }}" alt="Foto de {{ $animal->ear_tag }}" loading="lazy" decoding="async">
                             @else
                                 <span class="animal-card-placeholder" aria-hidden="true">
                                     <svg viewBox="0 0 24 24"><path d="M7 8 4 5 2 7l2 5v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4l2-5-2-2-3 3z"/><path d="M9 12h.01M15 12h.01M9 16h6"/></svg>
                                     <small>Sin foto</small>
                                 </span>
                             @endif
-                            <span class="tag animal-card-status {{ $animal->status === 'active' ? 'tag-active' : 'tag-muted' }}">{{ $statusOptions[$animal->status] ?? $animal->status }}</span>
-                            <span class="animal-card-sex animal-card-sex-{{ $animal->sex }}" title="{{ $sexLabel }}"><span aria-hidden="true">{{ ['female' => '♀', 'male' => '♂'][$animal->sex] ?? '?' }}</span><span class="visually-hidden">{{ $sexLabel }}</span></span>
+                            <span class="tag animal-card-status tag-status-{{ $animal->status }} {{ $animal->status === 'active' ? 'tag-active' : 'tag-muted' }}">{{ $statusOptions[$animal->status] ?? $animal->status }}</span>
+                            <span class="animal-card-sex animal-card-sex-{{ $animal->sex }}" title="{{ $sexLabel }}"><x-sex-icon :sex="$animal->sex" /><span class="visually-hidden">{{ $sexLabel }}</span></span>
                             <div class="animal-card-identity">
                                 <strong>{{ $animal->ear_tag }}</strong>
                                 <span>{{ $animal->name ?: 'Sin nombre' }}</span>
@@ -171,7 +176,7 @@
                             </div>
                             <div>
                                 <dt>Peso actual</dt>
-                                <dd class="animal-card-weight">{{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 1, ',', '.') : '—' }}@if ($animal->current_weight_kg) <small>kg</small>@endif</dd>
+                                <dd class="animal-card-weight">{{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 1, ',', '.') : '—' }}@if ($animal->current_weight_kg) <small>kg</small> <x-arrobas :kg="$animal->current_weight_kg" />@endif</dd>
                             </div>
                         </dl>
                         <span class="animal-card-cta">Ver ficha completa <span aria-hidden="true">→</span></span>

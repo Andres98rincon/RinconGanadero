@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
-use Database\Factories\AnimalFactory;
 use App\Models\Concerns\ScopesToAccessibleFarms;
+use Database\Factories\AnimalFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -44,6 +46,8 @@ class Animal extends Model implements HasMedia
         'buffalo' => 'Bufalino',
         'other' => 'Otro',
     ];
+
+    public const MAX_GALLERY_PHOTOS = 4;
 
     public const STATUSES = [
         'active' => 'En la finca',
@@ -218,6 +222,11 @@ class Animal extends Model implements HasMedia
         return $this->hasMany(ReproductiveEvent::class);
     }
 
+    public function latestReproductiveEvent(): HasOne
+    {
+        return $this->hasOne(ReproductiveEvent::class)->latestOfMany(['event_date', 'id']);
+    }
+
     public function calvingEvents(): BelongsToMany
     {
         return $this->belongsToMany(ReproductiveEvent::class, 'reproductive_event_calves')
@@ -240,17 +249,47 @@ class Animal extends Model implements HasMedia
             ->useDisk('public')
             ->singleFile()
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+
+        $this->addMediaCollection('gallery')
+            ->useDisk('public')
+            ->onlyKeepLatest(self::MAX_GALLERY_PHOTOS)
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
     }
 
+    /**
+     * Versiones WebP comprimidas: «thumb» para tarjetas y miniaturas, «optimized» para la ficha y el visor.
+     */
     public function registerMediaConversions(?Media $media = null): void
     {
+        $this->addMediaConversion('thumb')
+            ->format('webp')
+            ->quality(76)
+            ->width(560)
+            ->height(560)
+            ->sharpen(6)
+            ->performOnCollections('photo', 'gallery')
+            ->nonQueued();
+
         $this->addMediaConversion('optimized')
             ->format('webp')
-            ->quality(88)
-            ->width(1280)
-            ->height(1280)
-            ->performOnCollections('photo')
+            ->quality(80)
+            ->width(1600)
+            ->height(1600)
+            ->sharpen(4)
+            ->performOnCollections('photo', 'gallery')
             ->nonQueued();
+    }
+
+    /**
+     * Fotos de desarrollo ordenadas cronológicamente por la fecha en que se tomaron.
+     *
+     * @return Collection<int, Media>
+     */
+    public function developmentPhotos(): Collection
+    {
+        return $this->getMedia('gallery')
+            ->sortBy(fn (Media $media): string => (string) ($media->getCustomProperty('taken_on') ?? $media->created_at?->toDateString()))
+            ->values();
     }
 
     public function syncReproductiveStatus(): void

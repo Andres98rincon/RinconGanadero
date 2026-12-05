@@ -35,7 +35,7 @@
                         <select class="control" id="event_type" name="event_type" data-reproductive-type required>
                             <option value="">Seleccionar evento</option>
                             @foreach ($eventTypes as $value => $label)
-                                <option value="{{ $value }}" @selected(old('event_type') === $value)>{{ $label }}</option>
+                                <option value="{{ $value }}" @selected(old('event_type', request('event_type')) === $value)>{{ $label }}</option>
                             @endforeach
                         </select>
                         @error('event_type')<span class="field-error">{{ $message }}</span>@enderror
@@ -121,7 +121,7 @@
                 <div class="reproductive-section" data-reproductive-for="calving" hidden>
                     <div class="section-heading">
                         <h2>Parto y terneros</h2>
-                        <p>Se creará una ficha por cada ternero y quedará vinculada a su madre y a este parto.</p>
+                        <p>Vincula una cría ya registrada o crea la ficha de cada ternero nuevo; todos quedan unidos a su madre y a este parto.</p>
                     </div>
                     <div class="field-grid">
                         <div class="field">
@@ -134,7 +134,19 @@
                             </select>
                             @error('calving_difficulty')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
+                        <div class="field field-full">
+                            <label for="existing_calf_ids">¿La cría ya está registrada? <span>Vincúlala aquí en lugar de crearla de nuevo</span></label>
+                            <select class="control" id="existing_calf_ids" name="existing_calf_ids[]" multiple data-searchable-select data-placeholder="Buscar cría por nombre o arete">
+                                @foreach ($linkableCalves as $linkableCalf)
+                                    <option value="{{ $linkableCalf->id }}" @selected(in_array((string) $linkableCalf->id, array_map('strval', (array) old('existing_calf_ids', [])), true))>{{ $linkableCalf->name ? $linkableCalf->name.' · ' : '' }}{{ $linkableCalf->ear_tag }} · {{ $linkableCalf->sex === 'female' ? 'Hembra' : ($linkableCalf->sex === 'male' ? 'Macho' : 'Sin definir') }}{{ $linkableCalf->birth_date ? ' · nació '.$linkableCalf->birth_date->format('d/m/Y') : '' }}</option>
+                                @endforeach
+                            </select>
+                            <small class="field-hint">Solo aparecen bovinos activos de menos de un año que aún no están vinculados a un parto. Si la vinculas, deja vacías las filas de ternero nuevo.</small>
+                            @error('existing_calf_ids')<span class="field-error">{{ $message }}</span>@enderror
+                            @error('existing_calf_ids.*')<span class="field-error">{{ $message }}</span>@enderror
+                        </div>
                     </div>
+                    <p class="field-hint calf-new-heading"><strong>Terneros nuevos</strong> · se creará una ficha por cada uno.</p>
                     <div class="calf-list" data-calf-list>
                         @foreach (old('calves') ?: [['ear_tag' => '', 'name' => '', 'sex' => '', 'birth_weight_kg' => '']] as $index => $calfInput)
                             <div class="calf-row" data-calf-row>

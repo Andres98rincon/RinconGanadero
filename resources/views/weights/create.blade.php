@@ -16,33 +16,17 @@
 
     <div class="weigh-form-layout">
         <section class="form-panel weigh-form-panel">
-            <div class="form-step">
-                <span class="form-step-number" aria-hidden="true">1</span>
-                <div>
-                    <h2>Busca el animal</h2>
-                    <p>Escribe el arete o el nombre para cargar los animales activos.</p>
-                </div>
-            </div>
-            <form class="weigh-search" method="GET" action="{{ route('weights.create') }}">
-                <div class="field">
-                    <label for="q">Buscar animal</label>
-                    <input class="control" id="q" type="search" name="q" value="{{ $search }}" placeholder="Arete o nombre" maxlength="100">
-                </div>
-                <button class="button button-secondary" type="submit">Buscar</button>
-            </form>
-
             @if ($animals->isEmpty())
                 <div class="empty-state">
-                    <strong>{{ $search || $selectedAnimalId ? 'No encontramos animales activos.' : 'Busca un animal para comenzar.' }}</strong>
-                    {{ $search || $selectedAnimalId ? 'Prueba con otro arete o nombre.' : 'Escribe al menos parte del arete o del nombre para cargar coincidencias.' }}
+                    <strong>No hay animales activos.</strong>
+                    Registra un animal en el inventario para empezar a pesarlo.
                 </div>
             @else
-                <p class="field-hint">Se muestran hasta 50 animales activos. Afina la búsqueda si no encuentras el arete o nombre.</p>
                 <div class="form-step">
-                    <span class="form-step-number" aria-hidden="true">2</span>
+                    <span class="form-step-number" aria-hidden="true">1</span>
                     <div>
-                        <h2>Registra el peso</h2>
-                        <p>El peso actual del animal se actualiza al guardar.</p>
+                        <h2>Elige el animal y registra el peso</h2>
+                        <p>Escribe el nombre o el arete en la lista para filtrar. El peso actual se actualiza al guardar.</p>
                     </div>
                 </div>
                 <form method="POST" action="{{ route('weights.store') }}" data-offline-form="weight">
@@ -50,22 +34,24 @@
                     <div class="field-grid">
                         <div class="field field-full">
                             <label for="animal_id">Animal *</label>
-                            <select class="control" id="animal_id" name="animal_id" required>
+                            <select class="control" id="animal_id" name="animal_id" required data-searchable-select data-placeholder="Buscar por nombre o arete">
                                 <option value="">Selecciona un animal</option>
                                 @foreach ($animals as $animal)
                                     <option value="{{ $animal->id }}" @selected((string) old('animal_id', $selectedAnimalId) === (string) $animal->id)>
-                                        {{ $animal->ear_tag }}{{ $animal->name ? ' · ' . $animal->name : '' }}{{ $animal->farm ? ' · ' . $animal->farm->name : '' }}
+                                        {{ $animal->name ? $animal->name.' · ' : '' }}{{ $animal->ear_tag }}{{ $animal->farm ? ' · ' . $animal->farm->name : '' }}{{ $animal->current_weight_kg ? ' · último '.number_format((float) $animal->current_weight_kg, 1, ',', '.').' kg ('.\App\Services\WeightUnits::arrobasLabel($animal->current_weight_kg).')' : '' }}
                                     </option>
                                 @endforeach
                             </select>
+                            <small class="field-hint">{{ $animals->count() }} {{ $animals->count() === 1 ? 'animal activo disponible' : 'animales activos disponibles' }}. Los vendidos no aparecen.</small>
                             @error('animal_id')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
                         <div class="field weigh-kg-field">
                             <label for="weight_kg">Peso (kg) *</label>
                             <div class="weigh-kg-input">
-                                <input class="control" id="weight_kg" name="weight_kg" type="number" step="0.01" min="0.01" max="99999.99" inputmode="decimal" placeholder="0,00" value="{{ old('weight_kg') }}" required>
+                                <input class="control" id="weight_kg" name="weight_kg" type="number" step="0.01" min="0.01" max="99999.99" inputmode="decimal" placeholder="0,00" value="{{ old('weight_kg') }}" required data-arroba-source>
                                 <span aria-hidden="true">kg</span>
                             </div>
+                            <small class="field-hint" data-arroba-hint>1 arroba = 12,5 kg</small>
                             @error('weight_kg')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
                         <div class="field">

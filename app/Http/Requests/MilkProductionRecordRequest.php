@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Animal;
 use App\Models\MilkProductionRecord;
+use App\Services\ReproductiveAgePolicy;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -67,6 +68,17 @@ class MilkProductionRecordRequest extends FormRequest
 
                     if ($existingRecord) {
                         $validator->errors()->add('record_date', 'Ya existe un registro de producción para esta fecha.');
+                    }
+                }
+
+                $cow = $this->route('animal');
+                $cow = $cow instanceof Animal ? $cow : (is_numeric($this->input('animal_id')) ? Animal::query()->find($this->integer('animal_id')) : null);
+
+                if ($cow && ! $validator->errors()->has('record_date') && $this->filled('record_date')) {
+                    $ageViolation = app(ReproductiveAgePolicy::class)->violation($cow, 'milking', (string) $this->input('record_date'));
+
+                    if ($ageViolation !== null) {
+                        $validator->errors()->add('record_date', $ageViolation);
                     }
                 }
 

@@ -13,10 +13,10 @@
     </div>
 
     <section class="stats-grid" aria-label="Resumen reproductivo">
-        <div class="stat"><span class="stat-label">Vacas registradas</span><strong class="stat-value">{{ number_format($stats['cows']) }}</strong></div>
-        <div class="stat"><span class="stat-label">Preñadas</span><strong class="stat-value">{{ number_format($stats['pregnant']) }}</strong></div>
-        <div class="stat"><span class="stat-label">Partos vencidos / próximos</span><strong class="stat-value">{{ number_format($stats['due_soon']) }}</strong></div>
-        <div class="stat"><span class="stat-label">Eventos este mes</span><strong class="stat-value">{{ number_format($stats['events_this_month']) }}</strong></div>
+        <div class="stat" data-icon="🐄"><span class="stat-label">Vacas registradas</span><strong class="stat-value">{{ number_format($stats['cows']) }}</strong></div>
+        <div class="stat" data-icon="🤰"><span class="stat-label">Preñadas</span><strong class="stat-value">{{ number_format($stats['pregnant']) }}</strong></div>
+        <div class="stat" data-icon="🍼"><span class="stat-label">Partos vencidos / próximos</span><strong class="stat-value">{{ number_format($stats['due_soon']) }}</strong></div>
+        <div class="stat" data-icon="📅"><span class="stat-label">Eventos este mes</span><strong class="stat-value">{{ number_format($stats['events_this_month']) }}</strong></div>
     </section>
 
     @if ($upcomingCalvings->isNotEmpty())
@@ -35,6 +35,33 @@
             </div>
         </section>
     @endif
+
+    <section class="upcoming-panel heat-panel">
+        <div class="section-heading">
+            <h2>🔥 Celos y calores por vigilar</h2>
+            <p>Estimado con el ciclo de 21 días desde el último celo, servicio o parto registrado. Registre cada celo que vea para afinar la predicción.</p>
+        </div>
+        @if ($heatWatch->isEmpty())
+            <p class="event-description">No hay vacas con celo esperado en los próximos 7 días. Registre los celos observados para activar las alertas.</p>
+        @else
+            <div class="heat-watch-list">
+                @foreach ($heatWatch as $item)
+                    <a class="heat-watch-item" href="{{ route('animals.show', $item['cow']) }}">
+                        <span class="heat-watch-cow"><strong>{{ $item['cow']->ear_tag }}</strong>{{ $item['cow']->name ? ' · '.$item['cow']->name : '' }}</span>
+                        <x-heat-forecast :forecast="$item['forecast']" compact />
+                    </a>
+                @endforeach
+            </div>
+        @endif
+        <details class="heat-signs">
+            <summary>¿Cómo saber si una vaca está en celo?</summary>
+            <ul>
+                @foreach ($heatSigns as $sign)
+                    <li>{{ $sign }}</li>
+                @endforeach
+            </ul>
+        </details>
+    </section>
 
     <form class="filter-bar" method="GET" action="{{ route('reproduction.index') }}">
         <input class="control filter-search" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Buscar por arete o nombre de la vaca" aria-label="Buscar vacas">

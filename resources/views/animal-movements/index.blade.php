@@ -15,10 +15,10 @@
     </div>
 
     <section class="stats-grid" aria-label="Resumen de movimientos">
-        <div class="stat"><span class="stat-label">Animales comprados</span><strong class="stat-value">{{ number_format($totals->purchases) }}</strong><span class="stat-note">${{ number_format((float) $totals->purchase_amount, 2, ',', '.') }} en compras</span></div>
-        <div class="stat"><span class="stat-label">Animales vendidos</span><strong class="stat-value">{{ number_format($totals->sales) }}</strong><span class="stat-note">${{ number_format((float) $totals->sale_amount, 2, ',', '.') }} en ventas</span></div>
-        <div class="stat"><span class="stat-label">Traslados internos</span><strong class="stat-value">{{ number_format($totals->transfers) }}</strong></div>
-        <div class="stat"><span class="stat-label">Resultado comercial</span><strong class="stat-value">${{ number_format((float) $totals->sale_amount - (float) $totals->purchase_amount, 2, ',', '.') }}</strong><span class="stat-note">Ventas menos compras</span></div>
+        <div class="stat" data-icon="🐄"><span class="stat-label">Animales comprados</span><strong class="stat-value">{{ number_format($totals->purchases) }}</strong><span class="stat-note">${{ number_format((float) $totals->purchase_amount, 2, ',', '.') }} en compras</span></div>
+        <div class="stat" data-icon="🐄"><span class="stat-label">Animales vendidos</span><strong class="stat-value">{{ number_format($totals->sales) }}</strong><span class="stat-note">${{ number_format((float) $totals->sale_amount, 2, ',', '.') }} en ventas</span></div>
+        <div class="stat" data-icon="🚚"><span class="stat-label">Traslados internos</span><strong class="stat-value">{{ number_format($totals->transfers) }}</strong></div>
+        <div class="stat" data-icon="📊"><span class="stat-label">Resultado comercial</span><strong class="stat-value">${{ number_format((float) $totals->sale_amount - (float) $totals->purchase_amount, 2, ',', '.') }}</strong><span class="stat-note">Ventas menos compras</span></div>
     </section>
 
     <form class="filter-bar" method="GET" action="{{ route('animal-movements.index') }}">
