@@ -47,7 +47,9 @@ echo "▶ Descargando la última versión de main"
 git pull --ff-only origin main
 
 echo "▶ Instalando dependencias de PHP"
-run_composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+# En Hostinger el ejecutable de composer puede arrancar con el PHP 8.2 de la terminal aunque la app
+# corra en 8.3. Se ignora solo la verificación de versión de PHP: la web y artisan usan $PHP_BIN (8.3+).
+run_composer install --no-dev --optimize-autoloader --no-interaction --no-progress --ignore-platform-req=php --ignore-platform-req=php-64bit
 
 echo "▶ Ejecutando migraciones"
 php artisan migrate --force
