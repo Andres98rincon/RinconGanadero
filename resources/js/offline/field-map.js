@@ -44,9 +44,9 @@ export const mountFieldMap = async (host, farm, { save, can }) => {
 	const L = window.L;
 	const canManage = can('farm-maps.manage');
 	host.innerHTML = `
-		<div class="field-head"><a class="field-back" href="#/" aria-label="Volver">←</a><h2>Mapa · ${escapeHtml(farm.name)}</h2></div>
+		<header class="fm-head"><a class="fm-back" href="#/" aria-label="Volver"><svg class="fm-icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></a><div><span class="fm-eyebrow">Mapa de la finca</span><h2>${escapeHtml(farm.name)}</h2></div></header>
 		<div class="field-map-tools">
-			<button type="button" class="button button-small" data-map-gps>📍 Mi ubicación</button>
+			<button type="button" class="button button-primary button-small" data-map-gps>📍 Mi ubicación</button>
 			<button type="button" class="button button-secondary button-small" data-map-measure="line">📏 Distancia</button>
 			<button type="button" class="button button-secondary button-small" data-map-measure="polygon">⬠ Área</button>
 			${canManage ? '<button type="button" class="button button-secondary button-small" data-map-landmark>➕ Marcar punto</button>' : ''}
@@ -204,7 +204,7 @@ export const mountFieldMap = async (host, farm, { save, can }) => {
 		const layer = paddockLayers.get(id);
 		const paddock = paddocks.find((candidate) => candidate.id === id);
 		layer.pm.enable({ allowSelfIntersection: false });
-		readout.innerHTML = `Mueve los vértices de <strong>${escapeHtml(paddock.name)}</strong>. <button type="button" class="button button-small" data-save-paddock>Guardar forma</button> <button type="button" class="button button-secondary button-small" data-cancel-paddock>Cancelar</button>`;
+		readout.innerHTML = `Mueve los vértices de <strong>${escapeHtml(paddock.name)}</strong>. <button type="button" class="button button-primary button-small" data-save-paddock>Guardar forma</button> <button type="button" class="button button-secondary button-small" data-cancel-paddock>Cancelar</button>`;
 
 		readout.querySelector('[data-cancel-paddock]').addEventListener('click', () => mountFieldMap(host, farm, { save, can }), { once: true });
 		readout.querySelector('[data-save-paddock]').addEventListener('click', async () => {

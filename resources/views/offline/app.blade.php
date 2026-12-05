@@ -8,13 +8,7 @@
 @endpush
 
 @section('content')
-    <div class="page-head">
-        <div>
-            <div class="eyebrow">Sin conexión</div>
-            <h1>Modo campo</h1>
-            <p class="page-subtitle">Consulta y registra la finca descargada aunque no haya señal. Todo se sincroniza solo al volver la conexión.</p>
-        </div>
-    </div>
+    <h1 class="visually-hidden">Modo campo</h1>
 
     <div class="field-app" data-field-app>
         <p class="field-muted">Cargando los datos guardados en este dispositivo…</p>
