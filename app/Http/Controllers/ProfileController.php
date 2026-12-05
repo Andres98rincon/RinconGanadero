@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\AccessControl;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use Illuminate\Contracts\View\View;
@@ -12,8 +13,11 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
+        $user = $request->user()->load(['media', 'roles:id,name', 'farms:id,name']);
+
         return view('profile.edit', [
-            'user' => $request->user()->load('media'),
+            'user' => $user,
+            'hasAllFarms' => $user->hasRole(AccessControl::SUPER_ADMIN_ROLE),
         ]);
     }
 

@@ -6,6 +6,7 @@ use App\Http\Requests\StorePaddockRequest;
 use App\Models\Animal;
 use App\Models\Farm;
 use App\Models\Paddock;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -24,9 +25,22 @@ class PaddockController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
         ]);
 
+        $activeAnimals = fn ($query) => $query->where('status', 'active');
+        $today = CarbonImmutable::today();
+
+        $rotation = Paddock::query()
+            ->with('farm:id,name')
+            ->where('status', 'active')
+            ->withCount(['animals as active_animals_count' => $activeAnimals])
+            ->when($filters['farm_id'] ?? null, fn ($query, int $farmId) => $query->where('farm_id', $farmId))
+            ->get()
+            ->map(fn (Paddock $paddock): array => ['paddock' => $paddock, 'status' => $paddock->rotationStatus($paddock->active_animals_count, $today)]);
+
         $paddocks = Paddock::query()
             ->with('farm:id,name,code')
             ->withCount('animals')
+            ->withCount(['animals as active_animals_count' => $activeAnimals])
+            ->withSum(['animals as active_weight_kg' => $activeAnimals], 'current_weight_kg')
             ->when($filters['farm_id'] ?? null, fn ($query, int $farmId) => $query->where('farm_id', $farmId))
             ->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('status', $status))
             ->when($filters['q'] ?? null, function ($query, string $search): void {
@@ -43,6 +57,12 @@ class PaddockController extends Controller
 
         return view('paddocks.index', [
             'paddocks' => $paddocks,
+            'today' => $today,
+            'rotationCounts' => $rotation->countBy(fn (array $item): string => $item['status']['state']),
+            'rotationAlerts' => $rotation
+                ->filter(fn (array $item): bool => in_array($item['status']['state'], ['ready', 'overdue'], true))
+                ->sortBy(fn (array $item): string => ($item['status']['state'] === 'overdue' ? '0' : '1').$item['paddock']->name)
+                ->values(),
             'filters' => $filters,
             'farms' => Farm::query()->orderBy('name')->get(['id', 'name', 'code']),
             'stats' => [

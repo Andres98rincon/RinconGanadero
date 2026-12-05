@@ -871,7 +871,7 @@ const renderList = () => {
 			${operation.last_error ? `<p class="offline-queue-error">${escapeHtml(operation.last_error)}</p>` : ''}
 			${isConflict ? `<table class="offline-conflict"><thead><tr><th>Campo</th><th>Servidor</th><th>Este dispositivo</th></tr></thead><tbody>${conflictHtml(operation)}</tbody></table>` : ''}
 			<div class="offline-queue-actions">
-				${isConflict ? '<button type="button" class="button button-secondary button-small" data-offline-keep-server>Conservar servidor</button><button type="button" class="button button-small" data-offline-keep-device>Aplicar mis cambios</button>' : ''}
+				${isConflict ? '<button type="button" class="button button-secondary button-small" data-offline-keep-server>Conservar servidor</button><button type="button" class="button button-primary button-small" data-offline-keep-device>Aplicar mis cambios</button>' : ''}
 				${isReview && !isConflict ? '<button type="button" class="button button-secondary button-small" data-offline-retry>Reintentar</button>' : ''}
 				${!isConflict ? '<button type="button" class="button button-secondary button-small" data-offline-discard>Descartar</button>' : ''}
 			</div>
@@ -898,7 +898,7 @@ const renderFarms = () => {
 					${local ? '<button type="button" class="button button-secondary button-small" data-offline-remove aria-label="Quitar del dispositivo" title="Quitar del dispositivo">✕</button>' : ''}
 				</div>
 			</div>`;
-		}).join('') + (state.downloadedFarms.length && config.appUrl ? `<a class="button button-small offline-field-link" href="${escapeHtml(config.appUrl)}">Abrir modo campo</a>` : '');
+		}).join('') + (state.downloadedFarms.length && config.appUrl ? `<a class="button button-primary button-small offline-field-link" href="${escapeHtml(config.appUrl)}">Abrir modo campo</a>` : '');
 };
 
 function render() {

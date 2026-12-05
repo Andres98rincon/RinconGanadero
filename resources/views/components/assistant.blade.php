@@ -5,16 +5,14 @@
 <div class="hx-assistant" data-assistant data-ask-url="{{ route('assistant.ask') }}" data-user="{{ auth()->id() }}" data-user-name="{{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}">
     <button type="button" class="hx-fab" data-assistant-toggle aria-label="Asistente del hato: pregúntale a tu hato" title="Asistente del hato" aria-haspopup="dialog" aria-expanded="false" aria-controls="hx-assistant-panel">
         <span class="hx-fab-ring" aria-hidden="true"></span>
-        <span class="hx-fab-badge hx-fab-open" aria-hidden="true"><svg class="hx-fab-icon" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-4.7A8 8 0 1 1 21 12Z"/></svg><svg class="hx-fab-spark" viewBox="0 0 24 24"><path d="M12 6.5l1.3 3.2 3.2 1.3-3.2 1.3L12 15.5l-1.3-3.2L7.5 11l3.2-1.3z"/></svg></span>
+        <span class="hx-fab-badge hx-fab-open hx-fab-mascot" data-mascot-slot aria-hidden="true"></span>
         <svg class="hx-fab-icon hx-fab-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         <span class="hx-fab-label">Pregúntale a tu hato</span>
     </button>
 
     <section class="hx-panel" id="hx-assistant-panel" role="dialog" aria-modal="false" aria-labelledby="hx-assistant-title" hidden>
         <header class="hx-head">
-            <span class="hx-avatar" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
-            </span>
+            <span class="hx-avatar" data-mascot-slot aria-hidden="true"></span>
             <div class="hx-head-text">
                 <strong id="hx-assistant-title">Asistente del hato</strong>
                 <small><span class="hx-online-dot" aria-hidden="true"></span> Responde con los datos de tus fincas</small>
@@ -43,6 +41,24 @@
         </form>
         <p class="hx-foot">Solo consulta la información de esta aplicación. No se guardan tus preguntas.</p>
     </section>
+
+    <template data-assistant-mascot>
+        <svg class="hx-cow" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <path d="M21 12c-4-2-7-6-6-10 3 2 6 5 9 7zM43 12c4-2 7-6 6-10-3 2-6 5-9 7z" fill="#efe0bf" stroke="#3b2018" stroke-width="1.5" stroke-linejoin="round"/>
+            <g class="hx-cow-ear-left"><path d="M19 21c-9 0-14 8-13 19 1 8 5 12 8 10 2-2 0-6 1-12 1-6 3-10 6-13z" fill="#a84d2a" stroke="#3b2018" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 25c-4 2-6 7-5.5 13 .4 4 1.8 6.5 3 6 .6-2-.3-5 .5-10 .6-4 1.6-7 2-9z" fill="#e2a07c"/></g>
+            <g class="hx-cow-ear-right"><path d="M45 21c9 0 14 8 13 19-1 8-5 12-8 10-2-2 0-6-1-12-1-6-3-10-6-13z" fill="#a84d2a" stroke="#3b2018" stroke-width="1.6" stroke-linejoin="round"/><path d="M49 25c4 2 6 7 5.5 13-.4 4-1.8 6.5-3 6-.6-2 .3-5-.5-10-.6-4-1.6-7-2-9z" fill="#e2a07c"/></g>
+            <path d="M18 20c0-9 6-14 14-14s14 5 14 14v14c0 9-6 15-14 15s-14-6-14-15z" fill="#b5562f" stroke="#3b2018" stroke-width="1.8"/>
+            <ellipse cx="32" cy="14.5" rx="9.5" ry="5.5" fill="#cf7448" opacity=".75"/>
+            <circle cx="24" cy="19" r="1.8" fill="#e4a072"/><circle cx="41" cy="35" r="2.1" fill="#e4a072"/><circle cx="22.5" cy="36.5" r="1.5" fill="#e4a072"/><circle cx="39" cy="18" r="1.3" fill="#e4a072"/>
+            <g class="hx-cow-eyes"><circle cx="25" cy="27.5" r="3.2" fill="#1d1712"/><circle cx="39" cy="27.5" r="3.2" fill="#1d1712"/><circle cx="26.1" cy="28" r="1" fill="#fff"/><circle cx="40.1" cy="28" r="1" fill="#fff"/></g>
+            <path d="M21.2 26.6Q25 23.2 28.8 26.6V23H21.2zM35.2 26.6Q39 23.2 42.8 26.6V23H35.2z" fill="#b5562f"/>
+            <path d="M21.2 26.6Q25 23.2 28.8 26.6M35.2 26.6Q39 23.2 42.8 26.6" fill="none" stroke="#3b2018" stroke-width="1.3" stroke-linecap="round"/>
+            <ellipse cx="32" cy="42.5" rx="11" ry="7.5" fill="#4a3530" stroke="#2a1a15" stroke-width="1.6"/>
+            <ellipse cx="27.6" cy="41.8" rx="1.8" ry="2.3" fill="#1e1310"/>
+            <ellipse cx="36.4" cy="41.8" rx="1.8" ry="2.3" fill="#1e1310"/>
+            <path d="M28.6 46.6q3.4 2.2 6.8 0" fill="none" stroke="#c98c74" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+    </template>
 </div>
 
 <style>
@@ -122,6 +138,45 @@
     .hx-send svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .hx-foot { margin: 0; padding: 8px 16px 12px; color: var(--hx-muted); font-size: 10.5px; text-align: center; }
 
+    /* Mascota y bienvenida */
+    .hx-cow { display: block; width: 100%; height: 100%; overflow: visible; }
+    .hx-cow-eyes { transform-box: fill-box; transform-origin: center; animation: hx-blink 4.5s ease-in-out infinite; }
+    .hx-cow-ear-left { transform-box: fill-box; transform-origin: right top; animation: hx-ear-left 3.2s ease-in-out infinite; }
+    .hx-cow-ear-right { transform-box: fill-box; transform-origin: left top; animation: hx-ear-right 3.2s ease-in-out infinite .4s; }
+    .hx-avatar { width: 46px; height: 46px; padding: 4px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #fff, #eaf4ec); box-shadow: 0 0 0 2px var(--hx-gold), 0 6px 14px -6px rgb(0 0 0 / 45%); }
+    .hx-head { position: relative; overflow: hidden; padding-top: 16px; padding-bottom: 16px; background: radial-gradient(120% 160% at 100% 0%, #357a5c 0%, transparent 55%), linear-gradient(135deg, #1f4d3d, var(--hx-forest)); }
+    .hx-head::after { position: absolute; right: -30px; bottom: -50px; width: 140px; height: 140px; border: 1px solid rgb(255 255 255 / 10%); border-radius: 50%; box-shadow: 0 0 0 22px rgb(255 255 255 / 3%); content: ""; pointer-events: none; }
+    .hx-head > * { position: relative; z-index: 1; }
+    .hx-fab-mascot { display: grid; width: 40px; height: 40px; flex: none; place-items: center; padding: 3px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #fff, #e6f2e8); box-shadow: 0 0 0 2px var(--hx-gold); }
+    .hx-fab { padding-left: 9px; }
+    .hx-log { background: radial-gradient(rgb(63 139 101 / 8%) 1px, transparent 1px) 0 0 / 18px 18px, linear-gradient(180deg, color-mix(in srgb, var(--hx-bg) 60%, #e7f1e6), var(--hx-bg) 40%); }
+    .hx-row { display: flex; align-items: flex-end; gap: 8px; max-width: 94%; animation: hx-msg .35s cubic-bezier(.16, 1, .3, 1) both; }
+    .hx-row .hx-msg { max-width: none; min-width: 0; animation: none; }
+    .hx-row-avatar { display: grid; width: 32px; height: 32px; flex: none; place-items: center; padding: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #d7e6d6, 0 4px 10px -6px rgb(0 0 0 / 40%); }
+    .hx-msg-bot { border-left: 3px solid var(--hx-leaf); }
+    .hx-msg-error { border-left-color: #d0644b; }
+    .hx-welcome { display: grid; justify-items: center; gap: 6px; padding: 18px 16px 16px; border: 1px solid var(--hx-line); border-radius: 22px; background: linear-gradient(180deg, color-mix(in srgb, #f2c879 18%, var(--hx-paper)), var(--hx-paper) 45%); text-align: center; box-shadow: 0 12px 28px -20px rgb(16 40 31 / 50%); animation: hx-msg .45s cubic-bezier(.16, 1, .3, 1) both; }
+    .hx-welcome-mascot { width: 92px; height: 92px; padding: 8px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #fff, #e3f0e4); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--hx-gold), 0 14px 26px -12px rgb(16 40 31 / 55%); animation: hx-bounce 2.8s ease-in-out infinite; }
+    .hx-welcome strong { margin-top: 8px; color: var(--hx-ink); font-size: 18px; }
+    .hx-welcome p { max-width: 300px; margin: 0 0 6px; color: var(--hx-muted); font-size: 13.5px; line-height: 1.45; }
+    .hx-topics { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .hx-topic { --tone: #2f8a50; display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 0 9px; padding: 10px; border: 1px solid var(--hx-line); border-radius: 14px; background: var(--hx-paper); color: var(--hx-ink); font: inherit; text-align: left; cursor: pointer; transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), border-color .2s ease, box-shadow .2s ease; }
+    .hx-topic:hover { border-color: var(--tone); box-shadow: 0 10px 20px -14px rgb(16 40 31 / 50%); transform: translateY(-2px); }
+    .hx-topic:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+    .hx-topic span { display: grid; grid-row: 1 / span 2; width: 34px; height: 34px; place-items: center; border-radius: 11px; background: color-mix(in srgb, var(--tone) 15%, transparent); color: var(--tone); }
+    .hx-topic svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .hx-topic b { font-size: 13px; }
+    .hx-topic small { overflow: hidden; color: var(--hx-muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .hx-topic.tone-sky { --tone: #2a8fc0; }
+    .hx-topic.tone-amber { --tone: #c27a16; }
+    .hx-topic.tone-pink { --tone: #b44a7d; }
+    html[data-theme="dark"] .hx-log { background: radial-gradient(rgb(159 220 177 / 6%) 1px, transparent 1px) 0 0 / 18px 18px, var(--hx-bg); }
+    html[data-theme="dark"] .hx-welcome { background: linear-gradient(180deg, #24382c, var(--hx-paper) 45%); }
+    @keyframes hx-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+    @keyframes hx-ear-left { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
+    @keyframes hx-ear-right { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+    @keyframes hx-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
     @keyframes hx-pop { from { transform: translateY(20px) scale(.8); } }
     @keyframes hx-ring { 0% { box-shadow: 0 0 0 0 rgb(233 183 121 / 55%); } 100% { box-shadow: 0 0 0 18px rgb(233 183 121 / 0%); } }
     @keyframes hx-open { from { opacity: 0; transform: translateY(16px) scale(.94); } }
@@ -178,6 +233,17 @@
         const isSafeUrl = (url) => { try { return new URL(url, window.location.href).origin === window.location.origin; } catch { return false; } };
         const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
         const scrollToEnd = () => { log.scrollTop = log.scrollHeight; };
+        const mascotTemplate = root.querySelector('[data-assistant-mascot]');
+        const mascot = () => mascotTemplate.content.firstElementChild.cloneNode(true);
+        root.querySelectorAll('[data-mascot-slot]').forEach((slot) => slot.append(mascot()));
+        const botRow = (bubble) => {
+            const row = el('div', 'hx-row');
+            const avatar = el('span', 'hx-row-avatar');
+            avatar.setAttribute('aria-hidden', 'true');
+            avatar.append(mascot());
+            row.append(avatar, bubble);
+            return row;
+        };
 
         const renderUser = (text) => { log.append(el('div', 'hx-msg hx-msg-user', text)); scrollToEnd(); };
 
@@ -208,7 +274,7 @@
                 bubble.append(link);
             }
 
-            log.append(bubble);
+            log.append(botRow(bubble));
             renderChips(data.suggestions || []);
             scrollToEnd();
         };
@@ -234,18 +300,42 @@
             history.forEach((entry) => entry.role === 'user' ? renderUser(entry.text) : renderBot(entry.data, entry.error));
         };
 
-        const welcome = () => renderBot({
-            answer: `¡Hola${firstName ? ', ' + firstName : ''}! 👋 Soy el asistente de tu hato. Pregúntame lo que necesites saber de tus animales, la leche, los pesajes, la reproducción o las finanzas.`,
-            suggestions: ['¿Cuántos animales tengo?', '¿Cuánta leche se produjo esta semana?', '¿Qué tengo pendiente?', '¿Qué animales no se han pesado?', '¿Cómo registro un pesaje?'],
-        });
+        const TOPICS = [
+            ['Animales', '¿Cuántos animales tengo?', 'green', '<path d="M7 8 4 5 2 7l2 5v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4l2-5-2-2-3 3z"/><path d="M9 12h.01M15 12h.01"/>'],
+            ['Leche', '¿Cuánta leche se produjo esta semana?', 'sky', '<path d="M8 2h8M9 2v3l-3 5v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10l-3-5V2"/><path d="M6 13h12"/>'],
+            ['Pesajes', '¿Qué animales no se han pesado?', 'amber', '<circle cx="12" cy="6" r="3"/><path d="M6 9h12l2 12H4z"/>'],
+            ['Pendientes', '¿Qué tengo pendiente?', 'pink', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 15l2 2 4-4"/>'],
+        ];
+
+        const welcome = () => {
+            const card = el('div', 'hx-welcome');
+            const hero = el('div', 'hx-welcome-mascot');
+            hero.setAttribute('aria-hidden', 'true');
+            hero.append(mascot());
+            const title = el('strong', '', `¡Hola${firstName ? ', ' + firstName : ''}! 👋`);
+            const text = el('p', '', 'Soy el asistente de tu hato. Pregúntame por tus animales, la leche, los pesajes, la reproducción o las finanzas.');
+            const grid = el('div', 'hx-topics');
+            TOPICS.forEach(([label, question, tone, path]) => {
+                const tile = el('button', `hx-topic tone-${tone}`);
+                tile.type = 'button';
+                tile.innerHTML = `<span><svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg></span>`;
+                tile.append(el('b', '', label), el('small', '', question));
+                tile.addEventListener('click', () => ask(question));
+                grid.append(tile);
+            });
+            card.append(hero, title, text, grid);
+            log.append(card);
+            renderChips(['¿Cómo registro un pesaje?', '¿Cuántas vacas están preñadas?', '¿Cuánto gasté este mes?']);
+        };
 
         const showTyping = () => {
             const typing = el('div', 'hx-msg hx-msg-bot hx-typing');
             typing.setAttribute('aria-label', 'El asistente está escribiendo');
             typing.append(el('span'), el('span'), el('span'));
-            log.append(typing);
+            const row = botRow(typing);
+            log.append(row);
             scrollToEnd();
-            return typing;
+            return row;
         };
 
         const ask = async (question) => {

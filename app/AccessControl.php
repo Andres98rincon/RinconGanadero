@@ -56,6 +56,31 @@ class AccessControl
         'catalogs.manage' => 'Administrar especies y razas',
     ];
 
+    /**
+     * Nombre visible y color de cada grupo de permisos (prefijo antes del punto), en el orden en que se muestran.
+     *
+     * @var array<string, array{label: string, tone: string}>
+     */
+    public const PERMISSION_GROUPS = [
+        'dashboard' => ['label' => 'Panel general', 'tone' => 'teal'],
+        'animals' => ['label' => 'Animales', 'tone' => 'green'],
+        'weights' => ['label' => 'Pesajes', 'tone' => 'amber'],
+        'milk-production' => ['label' => 'Producción de leche', 'tone' => 'sky'],
+        'reproduction' => ['label' => 'Reproducción', 'tone' => 'pink'],
+        'animal-movements' => ['label' => 'Compras, ventas y traslados', 'tone' => 'blue'],
+        'farms' => ['label' => 'Fincas', 'tone' => 'amber'],
+        'paddocks' => ['label' => 'Potreros', 'tone' => 'green'],
+        'farm-maps' => ['label' => 'Mapa de fincas', 'tone' => 'sky'],
+        'finance' => ['label' => 'Finanzas', 'tone' => 'green'],
+        'reports' => ['label' => 'Reportes', 'tone' => 'violet'],
+        'users' => ['label' => 'Usuarios', 'tone' => 'blue'],
+        'roles' => ['label' => 'Roles', 'tone' => 'violet'],
+        'permissions' => ['label' => 'Permisos del sistema', 'tone' => 'red'],
+        'activity-log' => ['label' => 'Bitácora de auditoría', 'tone' => 'gray'],
+        'backups' => ['label' => 'Copias de seguridad', 'tone' => 'teal'],
+        'catalogs' => ['label' => 'Especies y razas', 'tone' => 'amber'],
+    ];
+
     public const ADMIN_PERMISSIONS = [
         'dashboard.view',
         'animals.view', 'animals.create', 'animals.update', 'animals.delete',

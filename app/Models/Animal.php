@@ -35,6 +35,29 @@ class Animal extends Model implements HasMedia
                 $animal->qr_code = $code;
             }
         });
+
+        static::saved(function (self $animal): void {
+            if ($animal->wasRecentlyCreated || $animal->wasChanged(['paddock_id', 'status'])) {
+                self::syncPaddockOccupancy([$animal->getOriginal('paddock_id'), $animal->paddock_id]);
+            }
+        });
+
+        static::deleted(fn (self $animal) => self::syncPaddockOccupancy([$animal->paddock_id]));
+        static::restored(fn (self $animal) => self::syncPaddockOccupancy([$animal->paddock_id]));
+    }
+
+    /**
+     * Actualiza la rotación de los potreros que ganaron o perdieron animales.
+     *
+     * @param  array<int, int|string|null>  $paddockIds
+     */
+    private static function syncPaddockOccupancy(array $paddockIds): void
+    {
+        Paddock::query()
+            ->withoutGlobalScopes()
+            ->whereKey(array_unique(array_filter($paddockIds)))
+            ->get()
+            ->each(fn (Paddock $paddock) => $paddock->syncOccupancy());
     }
 
     public const SPECIES = [

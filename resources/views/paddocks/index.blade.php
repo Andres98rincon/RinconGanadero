@@ -20,6 +20,58 @@
         <div class="stat" data-icon="🐄"><span class="stat-label">Animales con potrero asignado</span><strong class="stat-value">{{ number_format($stats['animals']) }}</strong></div>
     </section>
 
+    @php
+        $rotationLegend = [
+            'ready' => ['Listos para entrar', 'green'],
+            'resting' => ['En descanso', 'amber'],
+            'occupied' => ['En pastoreo', 'blue'],
+            'overdue' => ['Rotar animales', 'red'],
+            'free' => ['Libres', 'teal'],
+        ];
+    @endphp
+    <section class="rotation-panel" aria-labelledby="rotation-title">
+        <header class="rotation-panel-head">
+            <span class="rotation-panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg></span>
+            <div>
+                <h2 id="rotation-title">Rotación de potreros</h2>
+                <p>Días de pastoreo y de descanso según la entrada y salida de los animales.</p>
+            </div>
+        </header>
+        <div class="rotation-legend">
+            @foreach ($rotationLegend as $state => [$label, $tone])
+                <span class="rotation-chip tone-{{ $tone }}"><b>{{ $rotationCounts[$state] ?? 0 }}</b> {{ $label }}</span>
+            @endforeach
+        </div>
+        @if ($rotationAlerts->isEmpty())
+            <p class="rotation-empty">Ningún potrero necesita acción hoy.</p>
+        @else
+            <ul class="rotation-alerts">
+                @foreach ($rotationAlerts as ['paddock' => $alertPaddock, 'status' => $alertStatus])
+                    <li class="tone-{{ $alertStatus['tone'] }}">
+                        <span class="rotation-alert-icon" aria-hidden="true">
+                            @if ($alertStatus['state'] === 'ready')
+                                <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+                            @else
+                                <svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+                            @endif
+                        </span>
+                        <div>
+                            <strong>{{ $alertPaddock->name }} · {{ $alertStatus['label'] }}</strong>
+                            <small>
+                                {{ $alertPaddock->farm?->name }} ·
+                                @if ($alertStatus['state'] === 'ready')
+                                    {{ $alertStatus['days'] }} días de descanso (meta {{ $alertStatus['target'] }})
+                                @else
+                                    {{ $alertStatus['days'] }} días ocupado (máximo {{ $alertStatus['target'] }})
+                                @endif
+                            </small>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+
     <form class="filter-bar" method="GET" action="{{ route('paddocks.index') }}">
         <select class="filter-control" name="farm_id" aria-label="Filtrar por finca">
             <option value="">Todas las fincas</option>
@@ -47,7 +99,8 @@
                     @php
                         $occupancy = $paddock->capacity ? min(100, (int) round($paddock->animals_count / $paddock->capacity * 100)) : null;
                         $occupancyTone = $occupancy === null ? 'free' : ($occupancy >= 100 ? 'full' : ($occupancy >= 80 ? 'high' : 'ok'));
-                        $animalsPerHectare = $paddock->area_hectares > 0 ? $paddock->animals_count / (float) $paddock->area_hectares : null;
+                        $rotationStatus = $paddock->rotationStatus($paddock->active_animals_count, $today);
+                        $stocking = $paddock->stockingRate($paddock->active_animals_count, (float) $paddock->active_weight_kg);
                     @endphp
                     <article class="paddock-card {{ $paddock->status === 'active' ? '' : 'is-inactive' }}" style="--card-index: {{ $loop->index }}">
                         <header class="paddock-card-head">
@@ -79,9 +132,64 @@
                             </div>
                             <span class="paddock-card-track" role="img" aria-label="{{ $occupancy === null ? 'Sin límite de capacidad' : 'Ocupación del '.$occupancy.' %' }}"><span style="--fill: {{ $occupancy ?? 0 }}%"></span></span>
                             <span class="paddock-card-note">
-                                {{ $occupancy === null ? 'Sin límite de capacidad' : $occupancy.' % de la capacidad' }}@if ($animalsPerHectare !== null) · {{ number_format($animalsPerHectare, 1, ',', '.') }} animales/ha @endif
+                                {{ $occupancy === null ? 'Sin límite de capacidad' : $occupancy.' % de la capacidad' }}
                             </span>
                         </div>
+
+                        <div class="paddock-rotation tone-{{ $rotationStatus['tone'] }}">
+                            <div class="paddock-rotation-row">
+                                <span class="paddock-rotation-badge">{{ $rotationStatus['label'] }}</span>
+                                @if ($rotationStatus['days'] !== null)
+                                    <strong>{{ $rotationStatus['days'] }} <small>{{ $rotationStatus['days'] === 1 ? 'día' : 'días' }}</small></strong>
+                                @endif
+                            </div>
+                            @if ($rotationStatus['progress'] !== null)
+                                <span class="paddock-rotation-track" role="img" aria-label="{{ $rotationStatus['progress'] }} % de la meta"><span style="--fill: {{ $rotationStatus['progress'] }}%"></span></span>
+                            @endif
+                            <span class="paddock-rotation-note">
+                                @switch($rotationStatus['state'])
+                                    @case('occupied')
+                                        {{ $rotationStatus['date'] ? 'Rotar el '.$rotationStatus['date']->format('d/m/Y').' (máximo '.$rotationStatus['target'].' días)' : 'Sin fecha de entrada registrada' }}
+                                        @break
+                                    @case('overdue')
+                                        Lleva más de {{ $rotationStatus['target'] }} días ocupado; muévelos a un potrero descansado.
+                                        @break
+                                    @case('resting')
+                                        Listo el {{ $rotationStatus['date']->format('d/m/Y') }} · meta de {{ $rotationStatus['target'] }} días de descanso
+                                        @break
+                                    @case('ready')
+                                        Cumplió {{ $rotationStatus['target'] }} días de descanso; el pasto está listo.
+                                        @break
+                                    @case('free')
+                                        Sin animales y sin fecha de salida registrada.
+                                        @break
+                                    @default
+                                        Potrero fuera de uso.
+                                @endswitch
+                            </span>
+                        </div>
+
+                        <dl class="paddock-facts">
+                            <div>
+                                <dt>Carga animal</dt>
+                                <dd>
+                                    @if ($stocking['animals_per_hectare'] !== null)
+                                        {{ number_format($stocking['animals_per_hectare'], 1, ',', '.') }} <small>animales/ha</small>
+                                        @if ($stocking['units_per_hectare'] !== null)<span>{{ number_format($stocking['units_per_hectare'], 2, ',', '.') }} UGG/ha</span>@endif
+                                    @else
+                                        <span>Registra el área para calcularla</span>
+                                    @endif
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Fertilización</dt>
+                                <dd>{{ $paddock->last_fertilized_at?->format('d/m/Y') ?? '—' }}@if ($paddock->last_fertilized_at)<span>hace {{ (int) $paddock->last_fertilized_at->diffInDays($today) }} días</span>@endif</dd>
+                            </div>
+                            <div>
+                                <dt>Fumigación</dt>
+                                <dd>{{ $paddock->last_fumigated_at?->format('d/m/Y') ?? '—' }}@if ($paddock->last_fumigated_at)<span>hace {{ (int) $paddock->last_fumigated_at->diffInDays($today) }} días</span>@endif</dd>
+                            </div>
+                        </dl>
 
                         <footer class="paddock-card-actions">
                             <a class="button button-secondary button-small" href="{{ route('paddocks.edit', $paddock) }}">Editar</a>

@@ -24,6 +24,7 @@ class RoleController extends Controller
                 ->with('users:id,name,email')
                 ->orderBy('name')
                 ->get(),
+            'totalPermissions' => Permission::query()->where('guard_name', 'web')->count(),
             'systemRoles' => [
                 AccessControl::ADMIN_ROLE,
                 AccessControl::OPERATOR_ROLE,
@@ -155,16 +156,13 @@ class RoleController extends Controller
      */
     private function permissionGroups(Collection $permissions): array
     {
-        $groups = [];
+        $groups = array_fill_keys(array_keys(AccessControl::PERMISSION_GROUPS), []);
 
         foreach ($permissions as $permission) {
-            $groupName = str($permission->name)->before('.')->replace('-', ' ')->title()->toString();
-            $groups[$groupName][$permission->name] = AccessControl::PERMISSION_LABELS[$permission->name]
+            $groups[str($permission->name)->before('.')->toString()][$permission->name] = AccessControl::PERMISSION_LABELS[$permission->name]
                 ?? str($permission->name)->replace(['.', '-', '_'], ' ')->ucfirst()->toString();
         }
 
-        ksort($groups);
-
-        return $groups;
+        return array_filter($groups);
     }
 }

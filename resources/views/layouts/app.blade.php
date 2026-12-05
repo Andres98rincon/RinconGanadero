@@ -307,7 +307,7 @@
                             <div class="offline-farms" data-offline-farms></div>
                             <ul class="offline-queue" data-offline-list></ul>
                             <div class="offline-panel-foot">
-                                <button type="button" class="button button-small" data-offline-sync-now disabled>Sincronizar ahora</button>
+                                <button type="button" class="button button-primary button-small" data-offline-sync-now disabled>Sincronizar ahora</button>
                             </div>
                         </div>
                     </div>

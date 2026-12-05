@@ -15,6 +15,7 @@
         'supply_expiry' => ['icon' => '📦', 'tone' => 'amber', 'label' => 'Insumo'],
         'reminder' => ['icon' => '📅', 'tone' => 'blue', 'label' => 'Calendario'],
         'weather' => ['icon' => '🌧️', 'tone' => 'teal', 'label' => 'Clima'],
+        'pasture' => ['icon' => '🌱', 'tone' => 'green', 'label' => 'Potrero'],
     ];
     $leadOptions = [0 => 'El mismo día', 1 => '1 día antes', 3 => '3 días antes', 7 => '1 semana antes', 14 => '2 semanas antes'];
     $today = \Carbon\CarbonImmutable::today();

@@ -28,15 +28,27 @@
                 <h2>Permisos disponibles</h2>
                 <p>El superadministrador no necesita asignación manual; siempre tiene acceso total.</p>
             </div>
-            <div class="permission-group-grid">
+            <div class="permission-group-grid rl-permission-grid" data-permission-groups>
                 @foreach ($permissionGroups as $group => $permissions)
-                    <section class="permission-group">
-                        <h3>{{ $group }}</h3>
+                    @php($meta = \App\AccessControl::PERMISSION_GROUPS[$group] ?? ['label' => str($group)->replace('-', ' ')->ucfirst()->toString(), 'tone' => 'gray'])
+                    <section class="permission-group rl-permission-group tone-{{ $meta['tone'] }}" data-permission-group>
+                        <header class="rl-permission-head">
+                            <span class="rl-card-icon">@include('admin.roles.partials.group-icon', ['group' => $group])</span>
+                            <div>
+                                <h3>{{ $meta['label'] }}</h3>
+                                <small data-permission-count>{{ count($permissions) }} permisos</small>
+                            </div>
+                            <label class="rl-toggle-all">
+                                <input type="checkbox" data-permission-all aria-label="Marcar todos los permisos de {{ $meta['label'] }}">
+                                <span>Todos</span>
+                            </label>
+                        </header>
                         @foreach ($permissions as $permission => $label)
                             @php($permissionId = $availablePermissions->get($permission)?->id)
                             @if ($permissionId)
-                                <label class="permission-check">
+                                <label class="permission-check rl-switch">
                                     <input type="checkbox" name="permissions[]" value="{{ $permissionId }}" @checked(in_array($permissionId, old('permissions', $permissionIds)))>
+                                    <i aria-hidden="true"></i>
                                     <span>{{ $label }}</span>
                                 </label>
                             @endif
@@ -60,4 +72,22 @@
             </ul>
         </aside>
     </form>
+
+    <script>
+        document.querySelectorAll('[data-permission-group]').forEach((group) => {
+            const all = group.querySelector('[data-permission-all]');
+            const boxes = [...group.querySelectorAll('input[name="permissions[]"]')];
+            const count = group.querySelector('[data-permission-count]');
+            const refresh = () => {
+                const checked = boxes.filter((box) => box.checked).length;
+                all.checked = checked === boxes.length;
+                all.indeterminate = checked > 0 && checked < boxes.length;
+                count.textContent = `${checked} de ${boxes.length} activos`;
+                group.classList.toggle('is-active', checked > 0);
+            };
+            all.addEventListener('change', () => { boxes.forEach((box) => { box.checked = all.checked; }); refresh(); });
+            boxes.forEach((box) => box.addEventListener('change', refresh));
+            refresh();
+        });
+    </script>
 @endsection

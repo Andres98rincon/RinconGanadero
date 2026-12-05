@@ -10,6 +10,7 @@ use App\Models\CalendarReminder;
 use App\Models\Farm;
 use App\Models\NotificationDelivery;
 use App\Models\NotificationPreference;
+use App\Models\Paddock;
 use App\Models\User;
 use App\Notifications\LivestockReminderNotification;
 use Carbon\CarbonImmutable;
@@ -23,7 +24,7 @@ class LivestockNotificationService
         'vaccination' => 'Vacunaciones', 'calving' => 'Partos', 'treatment' => 'Tratamientos',
         'deworming' => 'Desparasitaciones', 'weighing' => 'Pesajes', 'health_check' => 'Controles veterinarios',
         'medication_expiry' => 'Vencimiento de medicamentos', 'supply_expiry' => 'Vencimiento de insumos', 'reminder' => 'Calendario',
-        'weather' => 'Alertas de lluvia fuerte',
+        'weather' => 'Alertas de lluvia fuerte', 'pasture' => 'Rotación de potreros',
     ];
 
     /** Días hacia adelante en los que se avisa de lluvias fuertes. */
@@ -62,6 +63,9 @@ class LivestockNotificationService
             }
             if (in_array('reminder', $allowed, true)) {
                 CalendarReminder::query()->whereIn('farm_id', $farmIds)->whereBetween('event_date', [$today->toDateString(), $end->toDateString()])->with('animal:id,ear_tag,name')->get()->each(fn (CalendarReminder $reminder) => $events->push($this->reminder($reminder)));
+            }
+            if (in_array('pasture', $allowed, true)) {
+                $this->pastureEvents($farmIds->all(), $today)->each(fn (array $event) => $events->push($event));
             }
             if (in_array('weather', $allowed, true)) {
                 $this->weatherEvents($farmIds->all(), $today, $preferences->lead_days)->each(fn (array $event) => $events->push($event));
@@ -154,6 +158,44 @@ class LivestockNotificationService
                     'url' => route('weather.index', ['farm_id' => $farm->id]),
                 ], $this->weatherAdvisor->heavyRainAlerts($forecast, $days));
             })
+            ->values();
+    }
+
+    /**
+     * Potreros que cumplieron su descanso y están listos para recibir animales. Se avisa una vez por ciclo de descanso.
+     *
+     * @param  list<int>  $farmIds
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function pastureEvents(array $farmIds, CarbonImmutable $today): Collection
+    {
+        return Paddock::query()
+            ->withoutGlobalScopes()
+            ->whereNull('deleted_at')
+            ->whereIn('farm_id', $farmIds)
+            ->where('status', 'active')
+            ->withCount(['animals as active_animals_count' => fn ($query) => $query->where('status', 'active')])
+            ->get()
+            ->map(function (Paddock $paddock) use ($today): ?array {
+                $status = $paddock->rotationStatus($paddock->active_animals_count, $today);
+
+                if ($status['state'] !== 'ready') {
+                    return null;
+                }
+
+                return [
+                    'kind' => 'pasture',
+                    'source_id' => $paddock->id,
+                    'title' => 'Potrero listo para entrar: '.$paddock->name,
+                    'body' => 'Cumplió '.$status['days'].' días de descanso (meta '.$status['target'].').',
+                    'date' => $status['date']->toDateString(),
+                    'farm_id' => $paddock->farm_id,
+                    'animal_id' => null,
+                    'animal_name' => null,
+                    'url' => route('paddocks.index', ['farm_id' => $paddock->farm_id]),
+                ];
+            })
+            ->filter()
             ->values();
     }
 

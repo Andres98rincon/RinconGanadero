@@ -56,6 +56,32 @@
                     <input class="control" id="capacity" name="capacity" type="number" min="1" value="{{ old('capacity', $paddock->capacity ?? '') }}">
                     @error('capacity')<span class="field-error">{{ $message }}</span>@enderror
                 </div>
+                <div class="field field-full field-section-title">
+                    <strong>Rotación y mantenimiento</strong>
+                    <span class="field-hint">Los días de pastoreo y de descanso se cuentan solos cuando entran o salen los animales.</span>
+                </div>
+                <div class="field">
+                    <label for="max_occupation_days">Días máximos de pastoreo</label>
+                    <input class="control" id="max_occupation_days" name="max_occupation_days" type="number" min="1" max="365" value="{{ old('max_occupation_days', $paddock->max_occupation_days ?? '') }}" placeholder="{{ \App\Models\Paddock::DEFAULT_OCCUPATION_DAYS }}">
+                    <span class="field-hint">Si lo dejas vacío se usan {{ \App\Models\Paddock::DEFAULT_OCCUPATION_DAYS }} días.</span>
+                    @error('max_occupation_days')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="rest_days_target">Días de descanso del pasto</label>
+                    <input class="control" id="rest_days_target" name="rest_days_target" type="number" min="1" max="365" value="{{ old('rest_days_target', $paddock->rest_days_target ?? '') }}" placeholder="{{ \App\Models\Paddock::DEFAULT_REST_DAYS }}">
+                    <span class="field-hint">Si lo dejas vacío se usan {{ \App\Models\Paddock::DEFAULT_REST_DAYS }} días.</span>
+                    @error('rest_days_target')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="last_fertilized_at">Última fertilización</label>
+                    <input class="control" id="last_fertilized_at" name="last_fertilized_at" type="date" max="{{ now()->toDateString() }}" value="{{ old('last_fertilized_at', $paddock?->last_fertilized_at?->toDateString()) }}">
+                    @error('last_fertilized_at')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="last_fumigated_at">Última fumigación</label>
+                    <input class="control" id="last_fumigated_at" name="last_fumigated_at" type="date" max="{{ now()->toDateString() }}" value="{{ old('last_fumigated_at', $paddock?->last_fumigated_at?->toDateString()) }}">
+                    @error('last_fumigated_at')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
                 @php($mapFarm = $farms->firstWhere('id', (int) old('farm_id', $paddock->farm_id ?? $selectedFarmId ?? 0)) ?? $farms->first(fn ($farm) => $farm->hasCoordinates()))
                 <div class="field">
                     <label for="latitude">Latitud</label>
