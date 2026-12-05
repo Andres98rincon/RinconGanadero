@@ -10,10 +10,10 @@ use App\Models\Farm;
 use App\Models\FinancialTransaction;
 use App\Models\MilkProductionRecord;
 use App\Models\Paddock;
+use App\Models\Species;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -233,7 +233,7 @@ class HerdAssistantService
         $name = $animal->name ? "{$animal->ear_tag} · {$animal->name}" : $animal->ear_tag;
         $sexLabel = ['female' => 'Hembra', 'male' => 'Macho'][$animal->sex] ?? 'Sin definir';
         $items = [
-            ['label' => 'Especie', 'value' => \App\Models\Species::label($animal->species)],
+            ['label' => 'Especie', 'value' => Species::label($animal->species)],
             ['label' => 'Sexo', 'value' => $sexLabel],
             ['label' => 'Estado', 'value' => Animal::STATUSES[$animal->status] ?? $animal->status],
         ];
@@ -750,7 +750,7 @@ class HerdAssistantService
             return $sex === 'female' ? 'vacas y hembras bovinas' : ($sex === 'male' ? 'toros y machos bovinos' : 'bovinos');
         }
         if ($species) {
-            return mb_strtolower(\App\Models\Species::label($species)).'s'.($sex === 'female' ? ' hembras' : ($sex === 'male' ? ' machos' : ''));
+            return mb_strtolower(Species::label($species)).'s'.($sex === 'female' ? ' hembras' : ($sex === 'male' ? ' machos' : ''));
         }
 
         return $sex === 'female' ? 'hembras' : ($sex === 'male' ? 'machos' : 'animales activos');
@@ -823,19 +823,7 @@ class HerdAssistantService
 
     private function age(\DateTimeInterface $birthDate): string
     {
-        $months = (int) CarbonImmutable::parse($birthDate)->diffInMonths($this->today);
-
-        if ($months < 1) {
-            return 'Menos de un mes';
-        }
-        if ($months < 24) {
-            return $months.($months === 1 ? ' mes' : ' meses');
-        }
-
-        $years = intdiv($months, 12);
-        $rest = $months % 12;
-
-        return $years.' años'.($rest > 0 ? " y {$rest} ".($rest === 1 ? 'mes' : 'meses') : '');
+        return Animal::shortAge($birthDate, $this->today);
     }
 
     private function relativeDays(\DateTimeInterface $date): string

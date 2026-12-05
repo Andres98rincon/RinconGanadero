@@ -20,13 +20,14 @@ class VeterinaryDoseCalculator
         'parasites' => ['label' => 'Purga y parásitos', 'icon' => '🪱'],
         'fever' => ['label' => 'Fiebre, dolor e inflamación', 'icon' => '🌡️'],
         'antibiotic' => ['label' => 'Infecciones (antibiótico)', 'icon' => '💉'],
+        'support' => ['label' => 'Parto, vitaminas y minerales', 'icon' => '💊'],
     ];
 
     /**
      * Catálogo de referencia. Las dosis y retiros corresponden a presentaciones habituales;
      * siempre se debe verificar la etiqueta del producto comprado.
      *
-     * @var array<string, array{name: string, active_ingredient: string, category: string, concentration_mg_ml: float, dose_mg_kg: float, route: string, rule_of_thumb: string, meat_withdrawal_days: int, milk_withdrawal_hours: int|null, max_ml_per_site: float|null, uses: string, warnings: list<string>, avoid_in_pregnancy: bool}>
+     * @var array<string, array{name: string, active_ingredient: string, category: string, mode?: string, fixed_ml?: array{float, float}, fixed_ml_young?: array{float, float}, ml_per_kg?: float, forbidden_in_lactation?: bool, concentration_mg_ml: float|null, dose_mg_kg: float|null, route: string, rule_of_thumb: string, meat_withdrawal_days: int, milk_withdrawal_hours: int|null, max_ml_per_site: float|null, uses: string, warnings: list<string>, avoid_in_pregnancy: bool}>
      */
     public const MEDICATIONS = [
         'ivermectin_1' => [
@@ -39,6 +40,7 @@ class VeterinaryDoseCalculator
             'rule_of_thumb' => '1 ml por cada 50 kg',
             'meat_withdrawal_days' => 35,
             'milk_withdrawal_hours' => null,
+            'forbidden_in_lactation' => true,
             'max_ml_per_site' => 10.0,
             'uses' => 'Nuches, garrapata, piojos, sarna y gusanos redondos (purga interna y externa).',
             'warnings' => ['No usar en vacas lactando cuya leche sea para consumo humano.', 'No aplicar a novillas lecheras en los 28 días antes del parto.'],
@@ -54,6 +56,7 @@ class VeterinaryDoseCalculator
             'rule_of_thumb' => '1 ml por cada 50 kg',
             'meat_withdrawal_days' => 122,
             'milk_withdrawal_hours' => null,
+            'forbidden_in_lactation' => true,
             'max_ml_per_site' => 10.0,
             'uses' => 'Control prolongado de garrapata, nuche y gusanos en ganado de carne.',
             'warnings' => ['No usar en vacas lactando ni en hembras lecheras próximas al parto.', 'Retiro de carne muy largo: no aplicar a animales que salen pronto a venta o sacrificio.'],
@@ -69,6 +72,7 @@ class VeterinaryDoseCalculator
             'rule_of_thumb' => '1 ml por cada 50 kg',
             'meat_withdrawal_days' => 35,
             'milk_withdrawal_hours' => null,
+            'forbidden_in_lactation' => true,
             'max_ml_per_site' => 10.0,
             'uses' => 'Gusanos gastrointestinales y pulmonares, nuches, garrapata y sarna.',
             'warnings' => ['No usar en vacas lactando cuya leche sea para consumo humano.'],
@@ -144,17 +148,73 @@ class VeterinaryDoseCalculator
             'rule_of_thumb' => '1 ml por cada 10 kg',
             'meat_withdrawal_days' => 28,
             'milk_withdrawal_hours' => null,
+            'forbidden_in_lactation' => true,
             'max_ml_per_site' => 10.0,
             'uses' => 'Neumonía, pododermatitis, anaplasma y otras infecciones sensibles. Solo con indicación veterinaria.',
             'warnings' => ['No usar en vacas lactando cuya leche sea para consumo humano.', 'Repartir el volumen en varios sitios: máximo 10 ml por punto.'],
             'avoid_in_pregnancy' => false,
         ],
+        'oxytocin_10' => [
+            'name' => 'Oxitocina 10 UI/ml',
+            'active_ingredient' => 'Oxitocina 10 UI/ml',
+            'category' => 'support',
+            'mode' => 'fixed',
+            'fixed_ml' => [1.0, 2.0],
+            'concentration_mg_ml' => null,
+            'dose_mg_kg' => null,
+            'route' => 'Intravenosa (o intramuscular, según etiqueta)',
+            'rule_of_thumb' => '1 a 2 ml por vaca (10 a 20 UI) para bajar la leche',
+            'meat_withdrawal_days' => 3,
+            'milk_withdrawal_hours' => 24,
+            'max_ml_per_site' => null,
+            'uses' => 'Bajada de la leche y apoyo después del parto (contracción del útero). Otras indicaciones y dosis mayores solo con el veterinario.',
+            'warnings' => ['Nunca aplicar con el cuello del útero cerrado ni con la cría mal ubicada: puede romper el útero.', 'Use la dosis más baja; puede repetirse a los 30 minutos.', 'Los retiros varían por marca (leche 0–1 día, carne 0–3 días): siga la etiqueta.'],
+            'avoid_in_pregnancy' => true,
+        ],
+        'compleland_b12' => [
+            'name' => 'Compleland B12 (complejo B)',
+            'active_ingredient' => 'Vitaminas B1, B2, B6, B12, nicotinamida, pantotenol y colina',
+            'category' => 'support',
+            'mode' => 'fixed',
+            'fixed_ml' => [5.0, 8.0],
+            'fixed_ml_young' => [2.0, 4.0],
+            'concentration_mg_ml' => null,
+            'dose_mg_kg' => null,
+            'route' => 'Intramuscular, una vez al día por 3 a 5 días',
+            'rule_of_thumb' => 'Adultos 5 a 8 ml · terneros 2 a 4 ml',
+            'meat_withdrawal_days' => null,
+            'milk_withdrawal_hours' => null,
+            'max_ml_per_site' => null,
+            'uses' => 'Animales débiles, inapetentes, anémicos o en recuperación por falta de vitaminas del complejo B.',
+            'warnings' => ['Dosis de la ficha técnica de Veterland; confirme el retiro en la etiqueta de su lote.'],
+            'avoid_in_pregnancy' => false,
+        ],
+        'calcium_borogluconate' => [
+            'name' => 'Calcio inyectable (tipo Zoocalcin)',
+            'active_ingredient' => 'Borogluconato o gluconato de calcio, a veces con magnesio y fósforo',
+            'category' => 'support',
+            'mode' => 'ml_per_kg',
+            'ml_per_kg' => 0.5,
+            'concentration_mg_ml' => null,
+            'dose_mg_kg' => null,
+            'route' => 'Intravenosa muy lenta, tibio (o subcutánea repartida, según etiqueta)',
+            'rule_of_thumb' => 'Unos 25 ml por cada 50 kg',
+            'meat_withdrawal_days' => null,
+            'milk_withdrawal_hours' => null,
+            'max_ml_per_site' => null,
+            'uses' => 'Fiebre de leche (hipocalcemia): vaca recién parida caída, fría o temblorosa.',
+            'warnings' => ['Las fórmulas de calcio cambian mucho entre marcas: confirme la dosis exacta en la etiqueta de Zoocalcin.', 'Por la vena, muy despacio (10 a 20 minutos) y vigilando el corazón; si se acelera o falla, pare.', 'No mezclar con soluciones de fosfato o bicarbonato.'],
+            'avoid_in_pregnancy' => false,
+        ],
     ];
+
+    /** Por debajo de este peso se usa la dosis fija para terneros, si el producto la tiene. */
+    public const YOUNG_WEIGHT_KG = 150;
 
     /**
      * @param  array{concentration_mg_ml?: float|int|string|null, dose_mg_kg?: float|int|string|null, name?: string|null}  $customProduct
      * @param  array{is_lactating?: bool, is_pregnant?: bool}  $animalState
-     * @return array{key: string, name: string, weight_kg: float, total_mg: float, volume_ml: float, sites: int, ml_per_site: float, concentration_mg_ml: float, dose_mg_kg: float, route: string|null, rule_of_thumb: string|null, uses: string|null, warnings: list<string>, alerts: list<string>, blocked: bool, meat_withdrawal_until: Carbon|null, milk_withdrawal_until: Carbon|null, meat_withdrawal_days: int|null, milk_withdrawal_hours: int|null, forbidden_in_lactation: bool, category: string|null}
+     * @return array{key: string, name: string, mode: string, formula: string, weight_kg: float, total_mg: float|null, volume_ml: float, volume_min_ml: float|null, sites: int, ml_per_site: float, route: string|null, rule_of_thumb: string|null, uses: string|null, warnings: list<string>, alerts: list<string>, blocked: bool, meat_withdrawal_until: Carbon|null, milk_withdrawal_until: Carbon|null, meat_withdrawal_days: int|null, milk_withdrawal_hours: int|null, forbidden_in_lactation: bool, category: string|null}
      */
     public function calculate(string $medicationKey, float $weightKg, array $customProduct = [], array $animalState = [], ?Carbon $appliedOn = null): array
     {
@@ -164,11 +224,25 @@ class VeterinaryDoseCalculator
 
         $appliedOn ??= today();
         $medication = $this->medication($medicationKey, $customProduct);
-        $totalMilligrams = $weightKg * $medication['dose_mg_kg'];
-        $volumeMilliliters = round($totalMilligrams / $medication['concentration_mg_ml'], 1);
+        $mode = $medication['mode'] ?? 'mg_per_kg';
+        $totalMilligrams = null;
+        $minimumMilliliters = null;
+
+        if ($mode === 'fixed') {
+            $isYoung = $weightKg < self::YOUNG_WEIGHT_KG && isset($medication['fixed_ml_young']);
+            [$minimumMilliliters, $volumeMilliliters] = $isYoung ? $medication['fixed_ml_young'] : $medication['fixed_ml'];
+            $formula = 'Dosis fija por animal ('.($isYoung ? 'ternero' : 'adulto').'): '.$this->number($minimumMilliliters).' a '.$this->number($volumeMilliliters).' ml';
+        } elseif ($mode === 'ml_per_kg') {
+            $volumeMilliliters = round($weightKg * $medication['ml_per_kg'], 1);
+            $formula = $this->number($weightKg).' kg × '.$this->number($medication['ml_per_kg'], 2).' ml/kg = '.$this->number($volumeMilliliters).' ml';
+        } else {
+            $totalMilligrams = $weightKg * $medication['dose_mg_kg'];
+            $volumeMilliliters = round($totalMilligrams / $medication['concentration_mg_ml'], 1);
+            $formula = $this->number($weightKg).' kg × '.$this->number($medication['dose_mg_kg'], 3).' mg/kg ÷ '.$this->number($medication['concentration_mg_ml'], 2).' mg/ml = '.$this->number($volumeMilliliters).' ml';
+        }
         $maximumPerSite = $medication['max_ml_per_site'];
         $sites = $maximumPerSite ? max(1, (int) ceil($volumeMilliliters / $maximumPerSite)) : 1;
-        $forbiddenInLactation = $medicationKey !== self::CUSTOM && $medication['milk_withdrawal_hours'] === null;
+        $forbiddenInLactation = $medication['forbidden_in_lactation'] ?? false;
 
         $alerts = [];
         $blocked = false;
@@ -193,12 +267,13 @@ class VeterinaryDoseCalculator
             'name' => $medication['name'],
             'category' => $medication['category'],
             'weight_kg' => $weightKg,
-            'total_mg' => round($totalMilligrams, 1),
+            'mode' => $mode,
+            'formula' => $formula,
+            'total_mg' => $totalMilligrams !== null ? round($totalMilligrams, 1) : null,
             'volume_ml' => $volumeMilliliters,
+            'volume_min_ml' => $minimumMilliliters,
             'sites' => $sites,
             'ml_per_site' => round($volumeMilliliters / $sites, 1),
-            'concentration_mg_ml' => $medication['concentration_mg_ml'],
-            'dose_mg_kg' => $medication['dose_mg_kg'],
             'route' => $medication['route'],
             'rule_of_thumb' => $medication['rule_of_thumb'],
             'uses' => $medication['uses'],
@@ -225,6 +300,13 @@ class VeterinaryDoseCalculator
         }
 
         return $grouped;
+    }
+
+    public function number(float $value, int $decimals = 1): string
+    {
+        $formatted = number_format($value, $decimals, ',', '.');
+
+        return str_contains($formatted, ',') ? rtrim(rtrim($formatted, '0'), ',') : $formatted;
     }
 
     public function hoursLabel(int $hours): string

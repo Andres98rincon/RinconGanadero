@@ -27,7 +27,7 @@ class AnimalRegistryTest extends TestCase
 
         $response = $this->get(route('animals.index', ['q' => 'FINCA-101']));
 
-        $response->assertOk()->assertSee('FINCA-101')->assertDontSee('FINCA-202');
+        $response->assertOk()->assertViewHas('animals', fn ($animals): bool => $animals->pluck('ear_tag')->all() === ['FINCA-101']);
         $this->assertModelExists($matchingAnimal);
     }
 
@@ -66,6 +66,21 @@ class AnimalRegistryTest extends TestCase
             ->assertSee('Los Robles');
     }
 
+    public function test_inventory_and_reproduction_can_be_filtered_by_choosing_an_animal_from_the_list(): void
+    {
+        $cow = Animal::factory()->create(['ear_tag' => 'LISTA-1', 'name' => 'Paloma', 'species' => 'bovine', 'sex' => 'female']);
+        Animal::factory()->create(['ear_tag' => 'LISTA-2', 'species' => 'bovine', 'sex' => 'female']);
+
+        $this->get(route('animals.index', ['animal_id' => $cow->id]))
+            ->assertOk()
+            ->assertSee('Paloma · LISTA-1')
+            ->assertViewHas('animals', fn ($animals): bool => $animals->pluck('ear_tag')->all() === ['LISTA-1']);
+
+        $this->get(route('reproduction.index', ['animal_id' => $cow->id]))
+            ->assertOk()
+            ->assertSee('value="'.$cow->id.'" selected', false);
+    }
+
     public function test_animal_inventory_can_be_filtered_by_farm(): void
     {
         $farm = Farm::factory()->create(['name' => 'Los Robles']);
@@ -74,7 +89,7 @@ class AnimalRegistryTest extends TestCase
 
         $response = $this->get(route('animals.index', ['farm_id' => $farm->id]));
 
-        $response->assertOk()->assertSee('FINCA-701')->assertDontSee('FINCA-702');
+        $response->assertOk()->assertViewHas('animals', fn ($animals): bool => $animals->pluck('ear_tag')->all() === ['FINCA-701']);
     }
 
     public function test_animal_cannot_be_assigned_to_an_archived_farm(): void

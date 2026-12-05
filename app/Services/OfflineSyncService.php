@@ -113,7 +113,7 @@ class OfflineSyncService
         Gate::forUser($user)->authorize('update', $animal);
 
         $validated = Validator::make($payload, [
-            'event_type' => ['required', Rule::in(array_keys(AnimalEventController::TYPES))],
+            'event_type' => ['required', Rule::in(array_keys(AnimalEventController::fieldLogTypes()))],
             'event_date' => ['required', 'date', 'before_or_equal:today'],
             'title' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:10000'],

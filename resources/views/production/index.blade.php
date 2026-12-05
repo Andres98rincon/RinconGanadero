@@ -40,7 +40,6 @@
                 <option value="{{ $cow->id }}" @selected((string) ($filters['animal_id'] ?? '') === (string) $cow->id)>{{ $cow->ear_tag }}{{ $cow->name ? ' · ' . $cow->name : '' }}</option>
             @endforeach
         </select>
-        <input class="control filter-search" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Buscar por arete o nombre" aria-label="Buscar vaca">
         <button class="button button-secondary" type="submit">Filtrar</button>
         <a class="button button-secondary" href="{{ route('milk-production.index') }}">Limpiar</a>
     </form>

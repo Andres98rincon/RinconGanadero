@@ -123,6 +123,7 @@ class WeightController extends Controller
             'stats' => $stats,
             'farms' => Farm::query()->orderBy('name')->get(['id', 'name', 'code']),
             'speciesOptions' => Species::options(),
+            'animalOptions' => Animal::query()->orderByRaw('COALESCE(name, ear_tag)')->get(['id', 'ear_tag', 'name']),
         ]);
     }
 

@@ -10,6 +10,7 @@ use App\Models\Animal;
 use App\Models\Breed;
 use App\Models\Farm;
 use App\Models\Paddock;
+use App\Models\ReproductiveEvent;
 use App\Models\Species;
 use App\Services\HeatCycleForecast;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
@@ -20,6 +21,9 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Excel as ExcelWriter;
@@ -46,6 +50,7 @@ class AnimalController extends Controller
 
         $animals = Animal::query()
             ->with(['breed', 'farm', 'media'])
+            ->when($filters['animal_id'] ?? null, fn ($query, int|string $animalId) => $query->whereKey($animalId))
             ->when($filters['q'] ?? null, function ($query, string $search): void {
                 $query->where(function ($query) use ($search): void {
                     $query->where('ear_tag', 'like', "%{$search}%")
@@ -76,6 +81,7 @@ class AnimalController extends Controller
             'stats' => $stats,
             'speciesOptions' => Species::options(),
             'statusOptions' => Animal::STATUSES,
+            'animalOptions' => Animal::query()->orderByRaw('COALESCE(name, ear_tag)')->get(['id', 'ear_tag', 'name']),
             'farms' => Farm::query()->orderBy('name')->get(['id', 'name', 'code', 'status']),
         ]);
     }
@@ -240,7 +246,7 @@ class AnimalController extends Controller
             ->latest('id')
             ->limit(10)
             ->get();
-        $events = $animal->events()->latest('event_date')->latest('id')->paginate(10);
+        $events = $this->fieldLog($animal);
         $reproductiveEvents = collect();
         $productionStats = null;
 
@@ -397,11 +403,59 @@ class AnimalController extends Controller
     {
         return $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
+            'animal_id' => ['nullable', 'integer'],
             'species' => ['nullable', Rule::in(array_keys(Species::options()))],
             'status' => ['nullable', Rule::in([...array_keys(Animal::STATUSES), 'all'])],
             'farm_id' => ['nullable', 'integer', Rule::exists('farms', 'id')->where(fn ($query) => $query
                 ->whereNull('deleted_at')
                 ->whereIn('id', $request->user()->accessibleFarmIdsQuery()))],
         ]);
+    }
+
+    /**
+     * Bitácora única del animal: eventos de campo y eventos reproductivos en una sola línea de tiempo.
+     *
+     * @return LengthAwarePaginator<int, array{source: string, id: int, event_type: string, type_label: string, event_date: Carbon, title: string, description: string|null, weight_kg: string|null, cost: string|null, due_date: Carbon|null}>
+     */
+    private function fieldLog(Animal $animal): LengthAwarePaginator
+    {
+        $fieldEvents = DB::table('animal_events')
+            ->where('animal_id', $animal->id)
+            ->selectRaw("'field' as source, id, event_type, event_date, title, description, weight_kg, cost, due_date, NULL as diagnosis_result, NULL as sire_name, 0 as calves_count");
+        $reproductiveEvents = DB::table('reproductive_events')
+            ->where('animal_id', $animal->id)
+            ->selectRaw("'reproduction' as source, id, event_type, event_date, NULL as title, notes as description, NULL as weight_kg, NULL as cost, expected_calving_date as due_date, diagnosis_result, sire_name, (SELECT COUNT(*) FROM reproductive_event_calves WHERE reproductive_event_calves.reproductive_event_id = reproductive_events.id) as calves_count");
+
+        return DB::query()
+            ->fromSub($fieldEvents->unionAll($reproductiveEvents), 'field_log')
+            ->orderByDesc('event_date')
+            ->orderByDesc('source')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->through(function (object $entry): array {
+                $isReproductive = $entry->source === 'reproduction';
+                $calves = (int) $entry->calves_count;
+
+                return [
+                    'source' => $entry->source,
+                    'id' => (int) $entry->id,
+                    'event_type' => $entry->event_type,
+                    'type_label' => $isReproductive
+                        ? (ReproductiveEvent::TYPES[$entry->event_type] ?? 'Reproducción')
+                        : (AnimalEventController::TYPES[$entry->event_type] ?? 'Evento'),
+                    'event_date' => Carbon::parse($entry->event_date),
+                    'title' => $isReproductive ? match (true) {
+                        $entry->diagnosis_result === 'pregnant' => 'Preñada',
+                        $entry->diagnosis_result === 'not_pregnant' => 'Diagnóstico negativo',
+                        $entry->event_type === 'calving' => $calves.' '.($calves === 1 ? 'cría nacida' : 'crías nacidas'),
+                        filled($entry->sire_name) => 'Reproductor: '.$entry->sire_name,
+                        default => ReproductiveEvent::TYPES[$entry->event_type] ?? 'Evento reproductivo',
+                    } : (string) $entry->title,
+                    'description' => $entry->description,
+                    'weight_kg' => $entry->weight_kg,
+                    'cost' => $entry->cost,
+                    'due_date' => $entry->due_date ? Carbon::parse($entry->due_date) : null,
+                ];
+            });
     }
 }

@@ -16,10 +16,10 @@
     </div>
 
     <section class="stats-grid" aria-label="Resumen financiero del período">
-        <div class="stat" data-icon="💰"><span class="stat-label">Ingresos registrados</span><strong class="stat-value">${{ number_format((float) $summary->income, 2, ',', '.') }}</strong></div>
-        <div class="stat" data-icon="💸"><span class="stat-label">Gastos registrados</span><strong class="stat-value">${{ number_format((float) $summary->expenses, 2, ',', '.') }}</strong></div>
-        <div class="stat" data-icon="💹"><span class="stat-label">Flujo neto del período</span><strong class="stat-value">${{ number_format((float) $summary->balance, 2, ',', '.') }}</strong></div>
-        <div class="stat" data-icon="💎"><span class="stat-label">Valor estimado del hato activo</span><strong class="stat-value">${{ number_format((float) $inventorySummary->inventory_value, 2, ',', '.') }}</strong></div>
+        <x-money-stat icon="💰" label="Ingresos registrados" :amount="$summary->income" />
+        <x-money-stat icon="💸" label="Gastos registrados" :amount="$summary->expenses" />
+        <x-money-stat icon="💹" label="Flujo neto del período" :amount="$summary->balance" />
+        <x-money-stat icon="💎" label="Valor estimado del hato activo" :amount="$inventorySummary->inventory_value" />
     </section>
     <p class="page-subtitle finance-caption">
         Rentabilidad del período: ingresos menos gastos registrados. Inventario valorado:

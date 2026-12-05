@@ -64,7 +64,12 @@
     </section>
 
     <form class="filter-bar" method="GET" action="{{ route('reproduction.index') }}">
-        <input class="control filter-search" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Buscar por arete o nombre de la vaca" aria-label="Buscar vacas">
+        <select class="filter-control" name="animal_id" aria-label="Filtrar por animal" data-searchable-select data-placeholder="Todas las vacas" data-allow-clear="true">
+            <option value="">Todas las vacas</option>
+            @foreach ($cowOptions as $animalOption)
+                <option value="{{ $animalOption->id }}" @selected((string) ($filters['animal_id'] ?? '') === (string) $animalOption->id)>{{ $animalOption->name ? $animalOption->name.' · ' : '' }}{{ $animalOption->ear_tag }}</option>
+            @endforeach
+        </select>
         <select class="filter-control" name="event_type" aria-label="Filtrar por tipo de evento">
             <option value="">Todos los eventos</option>
             @foreach ($eventTypes as $value => $label)

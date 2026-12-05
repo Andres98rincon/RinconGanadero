@@ -7,7 +7,8 @@
         $selectedMedication = $input['medication'] ?? null;
         $customKey = \App\Services\VeterinaryDoseCalculator::CUSTOM;
         $categories = \App\Services\VeterinaryDoseCalculator::CATEGORIES;
-        $formatNumber = fn (float $value, int $decimals = 1): string => rtrim(rtrim(number_format($value, $decimals, ',', '.'), '0'), ',');
+        $formatNumber = fn (float $value, int $decimals = 1): string => $calculator->number($value, $decimals);
+        $volumeLabel = $result ? (($result['volume_min_ml'] !== null && $result['volume_min_ml'] < $result['volume_ml']) ? $formatNumber($result['volume_min_ml']).' a '.$formatNumber($result['volume_ml']) : $formatNumber($result['volume_ml'])) : null;
     @endphp
 
     <div class="page-head">
@@ -86,7 +87,7 @@
                                 <span class="dose-option-body">
                                     <strong>{{ $medication['name'] }}</strong>
                                     <small>{{ $medication['rule_of_thumb'] }}</small>
-                                    @if ($medication['milk_withdrawal_hours'] === null)
+                                    @if ($medication['forbidden_in_lactation'] ?? false)
                                         <em class="dose-option-warning">No usar en vacas lactando</em>
                                     @endif
                                 </span>
@@ -135,14 +136,14 @@
         <section class="dose-result {{ $result['blocked'] ? 'is-blocked' : '' }}" aria-live="polite" id="resultado">
             <div class="dose-result-main">
                 <span class="dose-result-kicker">{{ $result['name'] }}{{ $animal ? ' · '.($animal->name ?: $animal->ear_tag) : '' }}</span>
-                <strong class="dose-result-volume">{{ $formatNumber($result['volume_ml']) }} <small>ml</small></strong>
+                <strong class="dose-result-volume">{{ $volumeLabel }} <small>ml</small></strong>
                 <span class="dose-result-detail">
                     Para {{ $formatNumber($result['weight_kg']) }} kg ({{ \App\Services\WeightUnits::arrobasLabel($result['weight_kg']) }})
                     @if ($result['sites'] > 1)
                         · {{ $result['sites'] }} sitios de {{ $formatNumber($result['ml_per_site']) }} ml
                     @endif
                 </span>
-                <code class="dose-formula">{{ $formatNumber($result['weight_kg']) }} kg × {{ $formatNumber($result['dose_mg_kg'], 3) }} mg/kg ÷ {{ $formatNumber($result['concentration_mg_ml'], 2) }} mg/ml = {{ $formatNumber($result['volume_ml']) }} ml</code>
+                <code class="dose-formula">{{ $result['formula'] }}</code>
             </div>
 
             @if ($result['alerts'])
@@ -189,7 +190,7 @@
                         @csrf
                         <input type="hidden" name="event_type" value="{{ $result['category'] === 'parasites' ? 'deworming' : 'treatment' }}">
                         <input type="hidden" name="event_date" value="{{ today()->toDateString() }}">
-                        <input type="hidden" name="title" value="{{ \Illuminate\Support\Str::limit($result['name'].' · '.$formatNumber($result['volume_ml']).' ml', 150, '') }}">
+                        <input type="hidden" name="title" value="{{ \Illuminate\Support\Str::limit($result['name'].' · '.$volumeLabel.' ml', 150, '') }}">
                         <input type="hidden" name="description" value="Dosis calculada para {{ $formatNumber($result['weight_kg']) }} kg.{{ $result['route'] ? ' Vía: '.$result['route'].'.' : '' }}{{ $result['meat_withdrawal_until'] ? ' Retiro de carne hasta '.$result['meat_withdrawal_until']->format('d/m/Y').'.' : '' }}{{ $result['milk_withdrawal_until'] ? ' Retiro de leche hasta '.$result['milk_withdrawal_until']->format('d/m/Y H:i').'.' : '' }}">
                         @if ($result['meat_withdrawal_until'])
                             <input type="hidden" name="due_date" value="{{ $result['meat_withdrawal_until']->toDateString() }}">

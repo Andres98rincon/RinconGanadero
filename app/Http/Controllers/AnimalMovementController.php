@@ -82,23 +82,12 @@ class AnimalMovementController extends Controller
         ]);
         $search = trim($filters['q'] ?? '');
         $selectedAnimalId = $request->integer('animal_id') ?: (int) $request->old('animal_id') ?: null;
-        $animals = collect();
-
-        if ($search !== '' || $selectedAnimalId !== null) {
-            $animals = Animal::query()
-                ->where('status', 'active')
-                ->when($selectedAnimalId, fn (Builder $query, int $animalId) => $query->whereKey($animalId))
-                ->when($search !== '', function (Builder $query) use ($search): void {
-                    $query->where(function (Builder $animalQuery) use ($search): void {
-                        $animalQuery->where('ear_tag', 'like', "%{$search}%")
-                            ->orWhere('name', 'like', "%{$search}%");
-                    });
-                })
-                ->with(['farm:id,name,code', 'paddock:id,name,code'])
-                ->orderBy('ear_tag')
-                ->limit(50)
-                ->get(['id', 'ear_tag', 'name', 'farm_id', 'paddock_id', 'location']);
-        }
+        /* Lista completa de animales para el selector con búsqueda (no hace falta saberse el arete). */
+        $animals = Animal::query()
+            ->where('status', 'active')
+            ->with(['farm:id,name,code', 'paddock:id,name,code'])
+            ->orderByRaw('COALESCE(name, ear_tag)')
+            ->get(['id', 'ear_tag', 'name', 'farm_id', 'paddock_id', 'location']);
 
         $selectedAnimal = $animals->firstWhere('id', $selectedAnimalId);
         $selectedFarmId = $filters['to_farm_id'] ?? $request->old('to_farm_id') ?? $selectedAnimal?->farm_id;

@@ -3310,3 +3310,21 @@ html[data-theme="dark"] .form-errors { background: #4a1f1b; color: #ffc9c2; }
 .price-matrix table td { white-space: nowrap; font-weight: 700; }
 .price-matrix-name { font-weight: 700; }
 .price-calculator-result { font-size: 1rem; }
+
+/* ===== Bitácora unificada ===== */
+.field-log-intro { margin: -4px 0 10px; }
+.field-log-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.field-log-shortcut { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px dashed var(--forest); border-radius: 999px; color: var(--forest); font-weight: 700; font-size: .88rem; text-decoration: none; }
+.field-log-shortcut:hover { background: var(--forest-soft); }
+html[data-theme="dark"] .field-log-shortcut { border-color: #8ed6a2; color: #8ed6a2; }
+.field-log-badge { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #fbe6f1; color: #9b2c66; font-size: .75em; font-weight: 800; }
+html[data-theme="dark"] .field-log-badge { background: #4a2338; color: #f5b4d4; }
+.event-item-reproduction { border-left: 4px solid #d9577a; }
+.event-item-reproduction .event-title a { color: inherit; }
+
+/* ===== Cifras grandes en pesos ===== */
+.stat-money { container-type: inline-size; justify-content: flex-end; }
+.stat-money .stat-value { max-width: 100%; font-size: clamp(18px, 14cqi, 34px); white-space: nowrap; line-height: 1.1; }
+.stat-money.is-medium .stat-value { font-size: clamp(16px, 11cqi, 30px); }
+.stat-money.is-long .stat-value { font-size: clamp(14px, 8.6cqi, 28px); letter-spacing: -.5px; }
+.stat-words { order: 3; display: block; margin-top: 6px; color: var(--muted); font-size: .74rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }

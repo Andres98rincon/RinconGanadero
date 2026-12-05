@@ -12,21 +12,7 @@
     </div>
 
     <section class="form-panel">
-        <form class="filter-bar" method="GET" action="{{ route('finance.transactions.create') }}">
-            <div class="field filter-search">
-                <label for="q">Buscar animal para asociar</label>
-                <input class="control" id="q" type="search" name="q" value="{{ $search }}" placeholder="Arete o nombre" maxlength="100">
-            </div>
-            <button class="button button-secondary" type="submit">Buscar</button>
-        </form>
-
-        @if ($search || $selectedAnimalId)
-            @if ($animals->isEmpty())
-                <div class="empty-state"><strong>No encontramos animales con esa búsqueda.</strong>Prueba con otro arete o nombre.</div>
-            @endif
-        @else
-            <p class="page-subtitle">Para asociar un movimiento a un animal, búscalo arriba. También puedes registrar costos generales de una finca.</p>
-        @endif
+        <p class="page-subtitle">Para asociar el movimiento a un animal, elígelo en la lista (puedes escribir para filtrar). También puedes registrar costos generales de una finca.</p>
 
         <form method="POST" action="{{ route('finance.transactions.store') }}" enctype="multipart/form-data">
             @csrf
@@ -82,7 +68,7 @@
                 </div>
                 <div class="field">
                     <label for="animal_id">Animal</label>
-                    <select class="control" id="animal_id" name="animal_id">
+                    <select class="control" id="animal_id" name="animal_id" data-searchable-select data-placeholder="Elige o escribe el nombre o arete" data-allow-clear="true">
                         <option value="">Sin animal asociado</option>
                         @foreach ($animals as $animal)
                             <option value="{{ $animal->id }}" @selected((string) old('animal_id', $selectedAnimalId) === (string) $animal->id)>

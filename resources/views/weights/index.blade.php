@@ -43,10 +43,12 @@
                 <option value="{{ $value }}" @selected(($filters['species'] ?? '') === $value)>{{ $label }}</option>
             @endforeach
         </select>
-        <input class="control filter-search" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Buscar arete o nombre" aria-label="Buscar animal">
-        @if (! empty($filters['animal_id']))
-            <input type="hidden" name="animal_id" value="{{ $filters['animal_id'] }}">
-        @endif
+        <select class="filter-control" name="animal_id" aria-label="Filtrar por animal" data-searchable-select data-placeholder="Todos los animales" data-allow-clear="true">
+            <option value="">Todos los animales</option>
+            @foreach ($animalOptions as $animalOption)
+                <option value="{{ $animalOption->id }}" @selected((string) ($filters['animal_id'] ?? '') === (string) $animalOption->id)>{{ $animalOption->name ? $animalOption->name.' · ' : '' }}{{ $animalOption->ear_tag }}</option>
+            @endforeach
+        </select>
         <button class="button button-secondary" type="submit">Filtrar</button>
         <a class="button button-secondary" href="{{ route('weights.index') }}">Limpiar</a>
     </form>

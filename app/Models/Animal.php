@@ -120,6 +120,27 @@ class Animal extends Model implements HasMedia
         return $parts === [] ? '0 días' : implode(', ', $parts);
     }
 
+    /**
+     * Edad corta para tarjetas: «2 años y 3 meses», «2 meses y 3 días» o «24 días».
+     */
+    public function getShortAgeAttribute(): ?string
+    {
+        return $this->birth_date ? self::shortAge($this->birth_date, today()) : null;
+    }
+
+    public static function shortAge(\DateTimeInterface $birthDate, \DateTimeInterface $today): string
+    {
+        $age = $birthDate->diff($today);
+        $unit = fn (int $value, string $singular, string $plural): string => $value.' '.($value === 1 ? $singular : $plural);
+
+        return match (true) {
+            $age->invert === 1 => '0 días',
+            $age->y > 0 => $unit($age->y, 'año', 'años').($age->m > 0 ? ' y '.$unit($age->m, 'mes', 'meses') : ''),
+            $age->m > 0 => $unit($age->m, 'mes', 'meses').($age->d > 0 ? ' y '.$unit($age->d, 'día', 'días') : ''),
+            default => $unit($age->d, 'día', 'días'),
+        };
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()

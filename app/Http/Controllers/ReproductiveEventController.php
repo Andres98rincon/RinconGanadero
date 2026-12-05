@@ -18,6 +18,7 @@ class ReproductiveEventController extends Controller
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
+            'animal_id' => ['nullable', 'integer'],
             'event_type' => ['nullable', Rule::in(array_keys(ReproductiveEvent::TYPES))],
         ]);
 
@@ -30,6 +31,7 @@ class ReproductiveEventController extends Controller
                         ->orWhere('name', 'like', "%{$search}%");
                 });
             })
+            ->when($filters['animal_id'] ?? null, fn ($query, int|string $animalId) => $query->where('animal_id', $animalId))
             ->when($filters['event_type'] ?? null, fn ($query, string $type) => $query->where('event_type', $type))
             ->orderByDesc('event_date')
             ->orderByDesc('id')
@@ -71,6 +73,7 @@ class ReproductiveEventController extends Controller
         return view('reproduction.index', [
             'events' => $events,
             'heatWatch' => $heatWatch,
+            'cowOptions' => $cowQuery()->orderByRaw('COALESCE(name, ear_tag)')->get(['id', 'ear_tag', 'name']),
             'heatSigns' => HeatCycleForecast::SIGNS,
             'filters' => $filters,
             'stats' => $stats,

@@ -12,27 +12,7 @@
     </div>
 
     <section class="form-panel">
-        <form class="filter-bar" method="GET" action="{{ route('animal-movements.create') }}" data-movement-for="sale farm_transfer paddock_transfer">
-            <input type="hidden" name="movement_type" value="{{ old('movement_type', $movementType) }}">
-            @if ($selectedFarmId)
-                <input type="hidden" name="to_farm_id" value="{{ $selectedFarmId }}">
-            @endif
-            <div class="field filter-search">
-                <label for="q">Buscar animal activo</label>
-                <input class="control" id="q" type="search" name="q" value="{{ $search }}" placeholder="Número de arete o nombre" maxlength="100">
-            </div>
-            <button class="button button-secondary" type="submit">Buscar animal</button>
-        </form>
-
-        @if ($search || $selectedAnimalId)
-            @if ($animals->isEmpty())
-                <div class="empty-state"><strong>No encontramos animales activos.</strong>Prueba con otro arete o nombre.</div>
-            @else
-                <p class="page-subtitle">Selecciona el animal encontrado en el formulario. Se muestran hasta 50 coincidencias.</p>
-            @endif
-        @else
-            <p class="page-subtitle" data-movement-for="sale farm_transfer paddock_transfer">Busca el animal antes de registrar una venta o traslado.</p>
-        @endif
+        <p class="page-subtitle" data-movement-for="sale farm_transfer paddock_transfer">Elige el animal en la lista: puedes escribir parte del nombre o del arete para filtrarla.</p>
 
         <form method="POST" action="{{ route('animal-movements.store') }}" data-movement-form data-paddock-options-template="{{ route('farms.paddock-options', ['farm' => 'FARM_ID']) }}">
             @csrf
@@ -57,17 +37,17 @@
             <div class="field-grid" data-movement-for="sale farm_transfer paddock_transfer">
                 <div class="field field-full">
                     <label for="animal_id">Animal activo *</label>
-                    <select class="control" id="animal_id" name="animal_id" data-movement-animal data-required>
+                    <select class="control" id="animal_id" name="animal_id" data-movement-animal data-required data-searchable-select data-placeholder="Elige o escribe el nombre o arete">
                         <option value="">Busca y selecciona un animal</option>
                         @foreach ($animals as $animal)
                             <option value="{{ $animal->id }}" data-farm-id="{{ $animal->farm_id }}" @selected((string) old('animal_id', $selectedAnimalId) === (string) $animal->id)>
-                                {{ $animal->ear_tag }}{{ $animal->name ? ' · ' . $animal->name : '' }}{{ $animal->farm ? ' · ' . $animal->farm->name : '' }}{{ $animal->paddock ? ' · ' . $animal->paddock->name : ($animal->location ? ' · ' . $animal->location : '') }}
+                                {{ $animal->name ? $animal->name . ' · ' : '' }}{{ $animal->ear_tag }}{{ $animal->farm ? ' · ' . $animal->farm->name : '' }}{{ $animal->paddock ? ' · ' . $animal->paddock->name : ($animal->location ? ' · ' . $animal->location : '') }}
                             </option>
                         @endforeach
                     </select>
                     @error('animal_id')<span class="field-error">{{ $message }}</span>@enderror
                     @if ($animals->isEmpty())
-                        <span class="field-error">Usa el buscador anterior para cargar el animal.</span>
+                        <span class="field-error">No hay animales activos para seleccionar.</span>
                     @endif
                 </div>
             </div>

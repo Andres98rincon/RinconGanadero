@@ -57,9 +57,26 @@ class HerdLifecycleRulesTest extends TestCase
         Animal::factory()->create(['ear_tag' => 'ACTIVO-1', 'status' => 'active']);
         Animal::factory()->create(['ear_tag' => 'VENDIDO-1', 'status' => 'sold', 'farm_id' => null]);
 
-        $this->get(route('animals.index'))->assertOk()->assertSee('ACTIVO-1')->assertDontSee('VENDIDO-1');
-        $this->get(route('animals.index', ['status' => 'all']))->assertOk()->assertSee('ACTIVO-1')->assertSee('VENDIDO-1');
-        $this->get(route('animals.index', ['status' => 'sold']))->assertOk()->assertDontSee('ACTIVO-1')->assertSee('VENDIDO-1');
+        $listed = fn (array $query): array => $this->get(route('animals.index', $query))->assertOk()->viewData('animals')->pluck('ear_tag')->sort()->values()->all();
+
+        $this->assertSame(['ACTIVO-1'], $listed([]));
+        $this->assertSame(['ACTIVO-1', 'VENDIDO-1'], $listed(['status' => 'all']));
+        $this->assertSame(['VENDIDO-1'], $listed(['status' => 'sold']));
+    }
+
+    public function test_young_animals_show_their_age_with_days_in_the_inventory(): void
+    {
+        $this->travelTo('2026-12-04 10:00:00');
+        Animal::factory()->create(['ear_tag' => 'RECIEN-1', 'status' => 'active', 'birth_date' => '2026-11-10']);
+        Animal::factory()->create(['ear_tag' => 'CRIA-2M', 'status' => 'active', 'birth_date' => '2026-10-01']);
+        Animal::factory()->create(['ear_tag' => 'ADULTA-1', 'status' => 'active', 'birth_date' => '2024-09-04']);
+
+        $this->get(route('animals.index'))
+            ->assertOk()
+            ->assertSee('24 días')
+            ->assertSee('2 meses y 3 días')
+            ->assertSee('2 años y 3 meses')
+            ->assertDontSee('0 meses');
     }
 
     public function test_the_animal_paddock_must_belong_to_the_selected_farm_and_sets_its_location(): void

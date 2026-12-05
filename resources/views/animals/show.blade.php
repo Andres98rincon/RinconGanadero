@@ -104,13 +104,26 @@
 
         <section class="history-panel">
             <h2>Bitácora de campo</h2>
+            <p class="event-description field-log-intro">Un solo historial: sanidad, pesajes y tratamientos junto con celos, servicios, diagnósticos y partos.</p>
+            @if ($isActiveAnimal)
+                <div class="field-log-shortcuts">
+                    @if ($animal->species === 'bovine' && $animal->sex === 'female')
+                        @can('reproduction.create')
+                            <a class="field-log-shortcut" href="{{ route('reproduction.create', ['animal_id' => $animal->id]) }}"><span aria-hidden="true">🐄</span> Celo, servicio, preñez o parto</a>
+                        @endcan
+                    @endif
+                    @can('animal-movements.create')
+                        <a class="field-log-shortcut" href="{{ route('animal-movements.create', ['animal_id' => $animal->id]) }}"><span aria-hidden="true">🚚</span> Venta, compra o traslado</a>
+                    @endcan
+                </div>
+            @endif
             @if ($isActiveAnimal)
             <form class="event-form" method="POST" action="{{ route('animals.events.store', $animal) }}" data-offline-form="animal-event" data-offline-animal-id="{{ $animal->id }}" data-offline-animal-label="{{ $animal->ear_tag }}{{ $animal->name ? ' · '.$animal->name : '' }}">
                 @csrf
                 <div class="field">
                     <label for="event_type">Tipo</label>
                     <select class="control" id="event_type" name="event_type" required>
-                        @foreach (\App\Http\Controllers\AnimalEventController::TYPES as $value => $label)
+                        @foreach (\App\Http\Controllers\AnimalEventController::fieldLogTypes() as $value => $label)
                             <option value="{{ $value }}" @selected(old('event_type') === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -149,15 +162,29 @@
             @endif
 
             @forelse ($events as $event)
-                <article class="event-item">
-                    <div class="event-date">{{ $event->event_date->format('d/m/Y') }} · {{ \App\Http\Controllers\AnimalEventController::TYPES[$event->event_type] ?? 'Evento' }}{{ $event->due_date ? ' · Proximo control: ' . $event->due_date->format('d/m/Y') : '' }}</div>
-                    <h3 class="event-title">{{ $event->title }}</h3>
-                    @if ($event->description)<p class="event-description">{{ $event->description }}</p>@endif
-                    @if ($event->weight_kg || $event->cost)
-                        <div class="event-meta">{{ $event->weight_kg ? $event->weight_kg . ' kg' : '' }}<x-arrobas :kg="$event->weight_kg" />{{ $event->weight_kg && $event->cost ? ' · ' : '' }}{{ $event->cost ? '$' . number_format((float) $event->cost, 2) : '' }}</div>
+                <article class="event-item {{ $event['source'] === 'reproduction' ? 'event-item-reproduction' : '' }}">
+                    <div class="event-date">
+                        {{ $event['event_date']->format('d/m/Y') }} · {{ $event['type_label'] }}
+                        @if ($event['source'] === 'reproduction')
+                            <span class="field-log-badge">Reproducción</span>
+                            {{ $event['due_date'] ? ' · Parto probable: '.$event['due_date']->format('d/m/Y') : '' }}
+                        @else
+                            {{ $event['due_date'] ? ' · Proximo control: '.$event['due_date']->format('d/m/Y') : '' }}
+                        @endif
+                    </div>
+                    <h3 class="event-title">
+                        @if ($event['source'] === 'reproduction')
+                            <a href="{{ route('reproduction.show', $event['id']) }}">{{ $event['title'] }}</a>
+                        @else
+                            {{ $event['title'] }}
+                        @endif
+                    </h3>
+                    @if ($event['description'])<p class="event-description">{{ $event['description'] }}</p>@endif
+                    @if ($event['weight_kg'] || $event['cost'])
+                        <div class="event-meta">{{ $event['weight_kg'] ? $event['weight_kg'] . ' kg' : '' }}<x-arrobas :kg="$event['weight_kg']" />{{ $event['weight_kg'] && $event['cost'] ? ' · ' : '' }}{{ $event['cost'] ? '$' . number_format((float) $event['cost'], 2) : '' }}</div>
                     @endif
-                    @if ($isActiveAnimal)
-                        <form method="POST" action="{{ route('animals.events.destroy', [$animal, $event]) }}" data-confirm="Eliminar este evento del historial?">
+                    @if ($isActiveAnimal && $event['source'] === 'field')
+                        <form method="POST" action="{{ route('animals.events.destroy', [$animal, $event['id']]) }}" data-confirm="Eliminar este evento del historial?">
                             @csrf
                             @method('DELETE')
                             <button class="event-delete" type="submit">Eliminar evento</button>
@@ -180,7 +207,7 @@
                 </div>
                 <div class="detail-actions">
                     <a class="button button-secondary" href="{{ route('animals.production.index', $animal) }}">Ver producción</a>
-                    <a class="button button-secondary" href="{{ route('reproduction.index', ['q' => $animal->ear_tag]) }}">Ver historial</a>
+                    <a class="button button-secondary" href="{{ route('reproduction.index', ['animal_id' => $animal->id]) }}">Ver historial</a>
                     @if ($isActiveAnimal)
                         <a class="button button-primary" href="{{ route('reproduction.create', ['animal_id' => $animal->id]) }}">Registrar evento</a>
                     @endif

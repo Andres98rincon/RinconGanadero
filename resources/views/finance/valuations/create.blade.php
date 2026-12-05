@@ -13,10 +13,6 @@
 
     <section class="form-panel">
         <form class="filter-bar" method="GET" action="{{ route('finance.valuations.create') }}">
-            <div class="field filter-search">
-                <label for="q">Buscar animal activo</label>
-                <input class="control" id="q" type="search" name="q" value="{{ $search }}" placeholder="Arete o nombre" maxlength="100">
-            </div>
             <div class="field">
                 <label for="farm_id">Finca</label>
                 <select class="control" id="farm_id" name="farm_id" data-placeholder="Todas las fincas" data-allow-clear="true">
@@ -26,27 +22,27 @@
                     @endforeach
                 </select>
             </div>
-            <button class="button button-secondary" type="submit">Buscar</button>
+            <button class="button button-secondary" type="submit">Filtrar por finca</button>
         </form>
 
         @if ($animals->isEmpty())
             <div class="empty-state">
-                <strong>{{ $search || $selectedAnimalId ? 'No encontramos animales activos.' : 'Busca un animal para valorar.' }}</strong>
-                {{ $search || $selectedAnimalId ? 'Prueba con otro arete o nombre.' : 'Las valoraciones se registran individualmente para conservar el historial.' }}
+                <strong>No hay animales activos para valorar.</strong>
+                {{ $selectedFarmId ? 'Esta finca no tiene animales activos.' : 'Registra animales en el inventario para valorarlos.' }}
             </div>
         @else
-            <p class="page-subtitle">Se muestran hasta 50 animales activos. La valoración no modifica ingresos ni flujo de caja.</p>
+            <p class="page-subtitle">Elige el animal en la lista (puedes escribir para filtrar). La valoración no modifica ingresos ni flujo de caja.</p>
             <form method="POST" action="{{ route('finance.valuations.store') }}">
                 @csrf
                 @if ($selectedFarmId)<input type="hidden" name="farm_id" value="{{ $selectedFarmId }}">@endif
                 <div class="field-grid">
                     <div class="field field-full">
                         <label for="animal_id">Animal *</label>
-                        <select class="control" id="animal_id" name="animal_id" required>
+                        <select class="control" id="animal_id" name="animal_id" required data-searchable-select data-placeholder="Elige o escribe el nombre o arete">
                             <option value="">Selecciona un animal</option>
                             @foreach ($animals as $animal)
                                 <option value="{{ $animal->id }}" @selected((string) old('animal_id', $selectedAnimalId) === (string) $animal->id)>
-                                    {{ $animal->ear_tag }}{{ $animal->name ? ' · ' . $animal->name : '' }}{{ $animal->farm ? ' · ' . $animal->farm->name : '' }}{{ $latestValuations->get($animal->id) ? ' · Último: $' . number_format((float) $latestValuations->get($animal->id)->amount, 2, ',', '.') : ' · Sin valoración previa' }}
+                                    {{ $animal->name ? $animal->name . ' · ' : '' }}{{ $animal->ear_tag }}{{ $animal->farm ? ' · ' . $animal->farm->name : '' }}{{ $latestValuations->get($animal->id) ? ' · Último: $' . number_format((float) $latestValuations->get($animal->id)->amount, 2, ',', '.') : ' · Sin valoración previa' }}
                                 </option>
                             @endforeach
                         </select>

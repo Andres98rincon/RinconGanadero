@@ -98,7 +98,12 @@
     </section>
 
     <form class="filter-bar" method="GET" action="{{ route('animals.index') }}">
-        <input class="control filter-search" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Buscar por arete, nombre o microchip" aria-label="Buscar animales">
+        <select class="filter-control" name="animal_id" aria-label="Filtrar por animal" data-searchable-select data-placeholder="Todos los animales" data-allow-clear="true">
+            <option value="">Todos los animales</option>
+            @foreach ($animalOptions as $animalOption)
+                <option value="{{ $animalOption->id }}" @selected((string) ($filters['animal_id'] ?? '') === (string) $animalOption->id)>{{ $animalOption->name ? $animalOption->name.' · ' : '' }}{{ $animalOption->ear_tag }}</option>
+            @endforeach
+        </select>
         <select class="filter-control" name="species" aria-label="Filtrar por especie" data-searchable-select data-placeholder="Todas las especies" data-allow-clear="true">
             <option value="">Todas las especies</option>
             @foreach ($speciesOptions as $value => $label)
@@ -135,12 +140,7 @@
                 @foreach ($animals as $animal)
                     @php
                         $sexLabel = ['female' => 'Hembra', 'male' => 'Macho', 'unknown' => 'Sin definir'][$animal->sex] ?? 'Sin definir';
-                        $age = $animal->birth_date?->diff(today());
-                        $ageLabel = match (true) {
-                            $age === null => null,
-                            $age->y > 0 => $age->y.' '.($age->y === 1 ? 'año' : 'años').($age->m > 0 ? ' y '.$age->m.' '.($age->m === 1 ? 'mes' : 'meses') : ''),
-                            default => max(0, $age->m).' '.($age->m === 1 ? 'mes' : 'meses'),
-                        };
+                        $ageLabel = $animal->short_age;
                     @endphp
                     <a class="animal-card" href="{{ route('animals.show', $animal) }}" style="--card-index: {{ $loop->index }}">
                         <div class="animal-card-media">

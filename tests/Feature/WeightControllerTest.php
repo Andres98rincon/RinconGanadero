@@ -125,7 +125,7 @@ class WeightControllerTest extends TestCase
             ->assertSee('30,00 kg')
             ->assertSee('20,00 kg')
             ->assertSee('0,667 kg/día')
-            ->assertDontSee('PESO-202');
+            ->assertViewHas('records', fn ($records): bool => $records->pluck('animal.ear_tag')->unique()->values()->all() === ['PESO-101']);
     }
 
     public function test_recording_a_weight_updates_the_animal_summary_and_history(): void
@@ -296,7 +296,7 @@ class WeightControllerTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Sin pesajes para los filtros seleccionados.')
-            ->assertDontSee('SEGURO-101');
+            ->assertViewHas('records', fn ($records): bool => $records->isEmpty());
     }
 
     public function test_weight_dashboard_escapes_observation_text(): void

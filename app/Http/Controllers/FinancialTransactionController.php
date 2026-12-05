@@ -7,7 +7,6 @@ use App\Models\Animal;
 use App\Models\Farm;
 use App\Models\FinancialTransaction;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -27,22 +26,11 @@ class FinancialTransactionController extends Controller
         ]);
         $search = trim($filters['q'] ?? '');
         $selectedAnimalId = $request->integer('animal_id') ?: null;
-        $animals = collect();
-
-        if ($search !== '' || $selectedAnimalId !== null) {
-            $animals = Animal::query()
-                ->when($selectedAnimalId, fn (Builder $query, int $animalId) => $query->whereKey($animalId))
-                ->when($search !== '', function (Builder $query) use ($search): void {
-                    $query->where(function (Builder $animalQuery) use ($search): void {
-                        $animalQuery->where('ear_tag', 'like', "%{$search}%")
-                            ->orWhere('name', 'like', "%{$search}%");
-                    });
-                })
-                ->with('farm:id,name')
-                ->orderBy('ear_tag')
-                ->limit(50)
-                ->get(['id', 'ear_tag', 'name', 'farm_id']);
-        }
+        /* Lista completa de animales para el selector con búsqueda (no hace falta saberse el arete). */
+        $animals = Animal::query()
+            ->with('farm:id,name')
+            ->orderByRaw('COALESCE(name, ear_tag)')
+            ->get(['id', 'ear_tag', 'name', 'farm_id']);
 
         return view('finance.transactions.create', [
             'animals' => $animals,

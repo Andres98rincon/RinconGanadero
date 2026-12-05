@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreAnimalValuationRequest;
 use App\AccessControl;
+use App\Http\Requests\StoreAnimalValuationRequest;
 use App\Models\Animal;
 use App\Models\AnimalValuation;
 use App\Models\Farm;
@@ -34,24 +34,13 @@ class AnimalValuationController extends Controller
         $search = trim($filters['q'] ?? '');
         $selectedAnimalId = $request->integer('animal_id') ?: null;
         $selectedFarmId = $request->integer('farm_id') ?: null;
-        $animals = collect();
-
-        if ($search !== '' || $selectedAnimalId !== null) {
-            $animals = Animal::query()
-                ->where('status', 'active')
-                ->when($selectedAnimalId, fn (Builder $query, int $animalId) => $query->whereKey($animalId))
-                ->when($selectedFarmId, fn (Builder $query, int $farmId) => $query->where('farm_id', $farmId))
-                ->when($search !== '', function (Builder $query) use ($search): void {
-                    $query->where(function (Builder $animalQuery) use ($search): void {
-                        $animalQuery->where('ear_tag', 'like', "%{$search}%")
-                            ->orWhere('name', 'like', "%{$search}%");
-                    });
-                })
-                ->with('farm:id,name')
-                ->orderBy('ear_tag')
-                ->limit(50)
-                ->get(['id', 'ear_tag', 'name', 'farm_id']);
-        }
+        /* Lista completa de animales para el selector con búsqueda (no hace falta saberse el arete). */
+        $animals = Animal::query()
+            ->where('status', 'active')
+            ->when($selectedFarmId, fn (Builder $query, int $farmId) => $query->where('farm_id', $farmId))
+            ->with('farm:id,name')
+            ->orderByRaw('COALESCE(name, ear_tag)')
+            ->get(['id', 'ear_tag', 'name', 'farm_id']);
 
         $animalIds = $animals->pluck('id')->all();
         $latestValuations = AnimalValuation::query()

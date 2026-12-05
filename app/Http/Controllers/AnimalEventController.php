@@ -28,6 +28,21 @@ class AnimalEventController extends Controller
         'other' => 'Otro',
     ];
 
+    /**
+     * Tipos que tienen su propio módulo (Reproducción o Movimientos). Se conservan en TYPES
+     * para mostrar registros antiguos, pero ya no se crean desde la bitácora: así un parto o una
+     * venta queda en un solo registro que además actualiza el estado del animal y sus crías.
+     */
+    public const MODULE_TYPES = ['breeding', 'pregnancy', 'calving', 'movement', 'purchase', 'sale'];
+
+    /**
+     * @return array<string, string>
+     */
+    public static function fieldLogTypes(): array
+    {
+        return array_diff_key(self::TYPES, array_flip(self::MODULE_TYPES));
+    }
+
     public function store(Request $request, Animal $animal): RedirectResponse
     {
         if ($animal->status !== 'active') {
@@ -36,7 +51,7 @@ class AnimalEventController extends Controller
         }
 
         $validated = $request->validate([
-            'event_type' => ['required', Rule::in(array_keys(self::TYPES))],
+            'event_type' => ['required', Rule::in(array_keys(self::fieldLogTypes()))],
             'offline_id' => ['nullable', 'uuid'],
             'event_date' => ['required', 'date', 'before_or_equal:today'],
             'title' => ['required', 'string', 'max:150'],
