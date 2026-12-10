@@ -1,5 +1,6 @@
 import Swal from 'sweetalert2';
 import { db, deviceId, getMeta, isTempId, setMeta, uuid } from './offline/db';
+import { hideLoading, resetSubmitting, startSubmitLoading } from './loading';
 
 /**
  * Modo sin conexión de Rincón Ganadero (Offline First).
@@ -712,9 +713,10 @@ const queueForm = async (form) => {
 	updateStorageEstimate();
 };
 
-const handleOfflineFormSubmit = async (form) => {
+const handleOfflineFormSubmit = async (form, submitter = null) => {
 	if (form.dataset.offlineBusy === 'true') return;
 	form.dataset.offlineBusy = 'true';
+	startSubmitLoading(form, submitter);
 
 	try {
 		const isReachable = state.connection !== 'offline' && await checkConnectivity(4000);
@@ -725,7 +727,13 @@ const handleOfflineFormSubmit = async (form) => {
 			return;
 		}
 
+		hideLoading();
+		resetSubmitting(form);
 		await queueForm(form);
+	} catch (error) {
+		hideLoading();
+		resetSubmitting(form);
+		throw error;
 	} finally {
 		window.setTimeout(() => { delete form.dataset.offlineBusy; }, 800);
 	}
@@ -749,6 +757,7 @@ const handleLogoutSubmit = async (form) => {
 		if (!result.isConfirmed) return;
 	}
 
+	startSubmitLoading(form);
 	await window.caches?.delete(PAGES_CACHE).catch(() => {});
 	HTMLFormElement.prototype.submit.call(form);
 };
@@ -760,7 +769,7 @@ document.addEventListener('submit', (event) => {
 
 	if (form.matches('[data-offline-form]')) {
 		event.preventDefault();
-		handleOfflineFormSubmit(form);
+		handleOfflineFormSubmit(form, event.submitter);
 	} else if (form.matches('[data-logout-form]')) {
 		event.preventDefault();
 		handleLogoutSubmit(form);

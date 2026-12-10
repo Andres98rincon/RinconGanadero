@@ -1,0 +1,16 @@
+Fotos reales recortadas (fondo eliminado) a partir de imágenes libres de Wikimedia Commons.
+Las obras derivadas CC BY-SA se comparten bajo la misma licencia.
+
+gir-cabeza.webp       "Cow, breed Gir in Balacan, Mexico.jpg" — Cvmontuy — CC BY-SA 4.0
+ternero.webp          "Ternero cebú (Bos indicus).jpg" — Nathaly 1106 — CC BY 4.0
+novillo-levante.webp  "Gir 02.JPG" — Pavanaja — CC BY-SA 3.0
+novillo-gordo.webp    "Gir 01.JPG" — Pavanaja — CC BY-SA 3.0
+novilla.webp          "Brahman Heifer.jpg" — Hallewigginton — CC BY-SA 4.0
+vaca.webp             "Gir cow.jpg" — Jayan.thanal — CC BY-SA 4.0
+vaca-parida.webp      "Brahman cow & calf.jpg" — Beesboertjie — Dominio público
+vaca-descarte.webp    "Rayastán, animales (2002) 03.jpg" — LBM1948 — CC BY-SA 4.0
+toro.webp             "Bos taurus indicus (cropped).jpg" — Scott Bauer, USDA ARS — Dominio público
+
+../estimator/toro-gyr-perfil.jpg  "BIG FIV CAL.jpg" — Maysa apoiogenetica — CC BY-SA 3.0
+
+Páginas: https://commons.wikimedia.org/wiki/File:<nombre del archivo>

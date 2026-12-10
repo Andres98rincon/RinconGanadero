@@ -2,6 +2,7 @@ import $ from 'jquery';
 import select2 from 'select2';
 import Swal from 'sweetalert2';
 import './offline-sync';
+import { showLoading, startSubmitLoading } from './loading';
 
 select2(window, $);
 
@@ -26,28 +27,6 @@ window.addEventListener('load', hideAppLoading, { once: true });
 (() => {
 	if (!appLoading) return;
 
-	const title = appLoading.querySelector('[data-app-loading-title]');
-	const text = appLoading.querySelector('[data-app-loading-text]');
-	let showTimer = null;
-	let safetyTimer = null;
-
-	const showNavigationLoader = (message) => {
-		window.clearTimeout(showTimer);
-		showTimer = window.setTimeout(() => {
-			if (title) title.textContent = message;
-			if (text) text.textContent = 'Un momento, por favor…';
-			appLoading.classList.add('is-navigating');
-			appLoading.classList.remove('is-ready');
-			safetyTimer = window.setTimeout(hideNavigationLoader, 15000);
-		}, 180);
-	};
-
-	const hideNavigationLoader = () => {
-		window.clearTimeout(showTimer);
-		window.clearTimeout(safetyTimer);
-		appLoading.classList.add('is-ready');
-	};
-
 	document.addEventListener('click', (event) => {
 		const link = event.target.closest?.('a[href]');
 
@@ -62,22 +41,31 @@ window.addEventListener('load', hideAppLoading, { once: true });
 		if (/\.(svg|png|jpe?g|webp|pdf|csv|xlsx|zip|json|geojson)$/i.test(url.pathname)) return;
 
 		window.setTimeout(() => {
-			if (!event.defaultPrevented) showNavigationLoader('Cargando…');
+			if (!event.defaultPrevented) showLoading('Cargando…', 'Un momento, por favor…', 180);
 		}, 0);
 	});
+
+	const skipsLoader = (form) => form.target === '_blank'
+		|| form.hasAttribute('data-no-loader')
+		|| /\/export/i.test(form.getAttribute('action') || '');
+
+	// Un segundo clic mientras el formulario ya se está enviando no lo reenvía.
+	document.addEventListener('submit', (event) => {
+		if (event.target instanceof HTMLFormElement && event.target.dataset.submitting === 'true') {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+		}
+	}, true);
 
 	document.addEventListener('submit', (event) => {
 		const form = event.target;
 
-		if (!(form instanceof HTMLFormElement) || form.target === '_blank' || form.hasAttribute('data-no-loader')) return;
+		if (!(form instanceof HTMLFormElement) || skipsLoader(form)) return;
 
 		window.setTimeout(() => {
-			if (!event.defaultPrevented && navigator.onLine !== false) showNavigationLoader('Guardando…');
+			if (!event.defaultPrevented && navigator.onLine !== false) startSubmitLoading(form, event.submitter);
 		}, 0);
 	});
-
-	window.addEventListener('pageshow', hideNavigationLoader);
-	window.addEventListener('pagehide', () => window.clearTimeout(safetyTimer));
 })();
 
 const mobileMenuToggle = document.querySelector('[data-mobile-menu-toggle]');

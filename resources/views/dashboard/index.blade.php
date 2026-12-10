@@ -62,7 +62,7 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg>
                         <span>{{ __('dashboard.farm_view') }}</span>
                     </label>
-                    <select class="control" id="dashboard-farm" name="farm_id" onchange="this.form.submit()" data-no-select2>
+                    <select class="control" id="dashboard-farm" name="farm_id" onchange="this.form.requestSubmit()" data-no-select2>
                         <option value="">{{ __('dashboard.all_farms') }}</option>
                         @foreach ($farms as $farm)
                             <option value="{{ $farm->id }}" @selected((string) $farmId === (string) $farm->id)>{{ $farm->name }}</option>

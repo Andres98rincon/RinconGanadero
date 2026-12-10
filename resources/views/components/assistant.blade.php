@@ -43,21 +43,7 @@
     </section>
 
     <template data-assistant-mascot>
-        <svg class="hx-cow" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-            <path d="M21 12c-4-2-7-6-6-10 3 2 6 5 9 7zM43 12c4-2 7-6 6-10-3 2-6 5-9 7z" fill="#efe0bf" stroke="#3b2018" stroke-width="1.5" stroke-linejoin="round"/>
-            <g class="hx-cow-ear-left"><path d="M19 21c-9 0-14 8-13 19 1 8 5 12 8 10 2-2 0-6 1-12 1-6 3-10 6-13z" fill="#a84d2a" stroke="#3b2018" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 25c-4 2-6 7-5.5 13 .4 4 1.8 6.5 3 6 .6-2-.3-5 .5-10 .6-4 1.6-7 2-9z" fill="#e2a07c"/></g>
-            <g class="hx-cow-ear-right"><path d="M45 21c9 0 14 8 13 19-1 8-5 12-8 10-2-2 0-6-1-12-1-6-3-10-6-13z" fill="#a84d2a" stroke="#3b2018" stroke-width="1.6" stroke-linejoin="round"/><path d="M49 25c4 2 6 7 5.5 13-.4 4-1.8 6.5-3 6-.6-2 .3-5-.5-10-.6-4-1.6-7-2-9z" fill="#e2a07c"/></g>
-            <path d="M18 20c0-9 6-14 14-14s14 5 14 14v14c0 9-6 15-14 15s-14-6-14-15z" fill="#b5562f" stroke="#3b2018" stroke-width="1.8"/>
-            <ellipse cx="32" cy="14.5" rx="9.5" ry="5.5" fill="#cf7448" opacity=".75"/>
-            <circle cx="24" cy="19" r="1.8" fill="#e4a072"/><circle cx="41" cy="35" r="2.1" fill="#e4a072"/><circle cx="22.5" cy="36.5" r="1.5" fill="#e4a072"/><circle cx="39" cy="18" r="1.3" fill="#e4a072"/>
-            <g class="hx-cow-eyes"><circle cx="25" cy="27.5" r="3.2" fill="#1d1712"/><circle cx="39" cy="27.5" r="3.2" fill="#1d1712"/><circle cx="26.1" cy="28" r="1" fill="#fff"/><circle cx="40.1" cy="28" r="1" fill="#fff"/></g>
-            <path d="M21.2 26.6Q25 23.2 28.8 26.6V23H21.2zM35.2 26.6Q39 23.2 42.8 26.6V23H35.2z" fill="#b5562f"/>
-            <path d="M21.2 26.6Q25 23.2 28.8 26.6M35.2 26.6Q39 23.2 42.8 26.6" fill="none" stroke="#3b2018" stroke-width="1.3" stroke-linecap="round"/>
-            <ellipse cx="32" cy="42.5" rx="11" ry="7.5" fill="#4a3530" stroke="#2a1a15" stroke-width="1.6"/>
-            <ellipse cx="27.6" cy="41.8" rx="1.8" ry="2.3" fill="#1e1310"/>
-            <ellipse cx="36.4" cy="41.8" rx="1.8" ry="2.3" fill="#1e1310"/>
-            <path d="M28.6 46.6q3.4 2.2 6.8 0" fill="none" stroke="#c98c74" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
+        <img class="hx-cow" src="{{ asset('images/cattle/gir-cabeza.webp') }}" alt="" decoding="async">
     </template>
 </div>
 
@@ -139,10 +125,7 @@
     .hx-foot { margin: 0; padding: 8px 16px 12px; color: var(--hx-muted); font-size: 10.5px; text-align: center; }
 
     /* Mascota y bienvenida */
-    .hx-cow { display: block; width: 100%; height: 100%; overflow: visible; }
-    .hx-cow-eyes { transform-box: fill-box; transform-origin: center; animation: hx-blink 4.5s ease-in-out infinite; }
-    .hx-cow-ear-left { transform-box: fill-box; transform-origin: right top; animation: hx-ear-left 3.2s ease-in-out infinite; }
-    .hx-cow-ear-right { transform-box: fill-box; transform-origin: left top; animation: hx-ear-right 3.2s ease-in-out infinite .4s; }
+    .hx-cow { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 40%; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 25%)); }
     .hx-avatar { width: 46px; height: 46px; padding: 4px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #fff, #eaf4ec); box-shadow: 0 0 0 2px var(--hx-gold), 0 6px 14px -6px rgb(0 0 0 / 45%); }
     .hx-head { position: relative; overflow: hidden; padding-top: 16px; padding-bottom: 16px; background: radial-gradient(120% 160% at 100% 0%, #357a5c 0%, transparent 55%), linear-gradient(135deg, #1f4d3d, var(--hx-forest)); }
     .hx-head::after { position: absolute; right: -30px; bottom: -50px; width: 140px; height: 140px; border: 1px solid rgb(255 255 255 / 10%); border-radius: 50%; box-shadow: 0 0 0 22px rgb(255 255 255 / 3%); content: ""; pointer-events: none; }
@@ -172,9 +155,6 @@
     .hx-topic.tone-pink { --tone: #b44a7d; }
     html[data-theme="dark"] .hx-log { background: radial-gradient(rgb(159 220 177 / 6%) 1px, transparent 1px) 0 0 / 18px 18px, var(--hx-bg); }
     html[data-theme="dark"] .hx-welcome { background: linear-gradient(180deg, #24382c, var(--hx-paper) 45%); }
-    @keyframes hx-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
-    @keyframes hx-ear-left { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
-    @keyframes hx-ear-right { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
     @keyframes hx-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
     @keyframes hx-pop { from { transform: translateY(20px) scale(.8); } }

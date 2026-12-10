@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rincon-ganadero-static-v5';
+const CACHE_NAME = 'rincon-ganadero-static-v6';
 // Páginas autenticadas para abrir formularios sin conexión. Se borra al cerrar sesión.
 const PAGES_CACHE = 'rincon-ganadero-pages-v1';
 // Teselas Sentinel-2 2016 (CC BY 4.0) de las fincas descargadas y fotos de los animales.
@@ -17,6 +17,7 @@ const PRECACHE_URLS = [
 	new URL('./images/pwa/apple-touch-icon.png', self.location).href,
 	new URL('./images/pwa/icon-192.png', self.location).href,
 	new URL('./images/pwa/icon-512.png', self.location).href,
+	new URL('./images/cattle/gir-cabeza.webp', self.location).href,
 ];
 const CDN_ASSET = /^https:\/\/unpkg\.com\/(leaflet@|@geoman-io\/leaflet-geoman-free@)/;
 const SATELLITE_TILE = /^https:\/\/tiles\.maps\.eox\.at\/wmts\/1\.0\.0\/s2cloudless_3857\//;

@@ -3,6 +3,11 @@
 @section('title', 'Estimador de peso bovino')
 
 @section('content')
+    @php
+        $girthValue = old('heart_girth_cm', $measurements['heart_girth_cm'] ?? '');
+        $lengthValue = old('body_length_cm', $measurements['body_length_cm'] ?? '');
+    @endphp
+
     <div class="page-head">
         <div>
             <div class="eyebrow"><a href="{{ route('weights.index') }}">Pesajes y crecimiento</a> / Estimador</div>
@@ -11,40 +16,199 @@
         </div>
     </div>
 
-    <section class="form-panel">
-        <div class="empty-state">
-            <strong>Cómo tomar las medidas</strong>
-            Mide el perímetro torácico justo detrás de las patas delanteras y el largo corporal desde la punta del hombro hasta el isquion. Ingresa ambas medidas en centímetros, por ejemplo 180 cm de perímetro y 150 cm de largo.
-        </div>
+    <div class="wx-est" data-weight-estimator data-divisor="{{ \App\Http\Controllers\WeightController::TAPE_ESTIMATE_DIVISOR }}" data-active="">
+        <section class="wx-est-stage" aria-label="Guía de medidas sobre un toro Gyr">
+            <header class="wx-est-stage-head">
+                <span class="wx-est-chip"><i></i> Vista lateral · Toro Gyr</span>
+                <span class="wx-est-legend">
+                    <span class="is-girth"><i></i> Perímetro torácico</span>
+                    <span class="is-length"><i></i> Largo corporal</span>
+                </span>
+            </header>
 
-        <form method="POST" action="{{ route('weights.estimate.calculate') }}">
-            @csrf
-            <div class="field-grid">
-                <div class="field">
-                    <label for="heart_girth_cm">Perímetro torácico (cm) *</label>
-                    <input class="control" id="heart_girth_cm" name="heart_girth_cm" type="number" step="0.1" min="50" max="350" inputmode="decimal" placeholder="Ej.: 180" value="{{ old('heart_girth_cm', $measurements['heart_girth_cm'] ?? '') }}" required>
+            <figure class="wx-est-figure">
+                <svg class="wx-est-svg" viewBox="0 0 600 450" role="img" aria-labelledby="wx-est-title">
+                    <title id="wx-est-title">Toro Gyr de perfil con las líneas de medición del perímetro torácico y el largo corporal</title>
+                    <defs>
+                        <linearGradient id="wxVeil" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#0d2219" stop-opacity=".45"/>
+                            <stop offset=".22" stop-color="#0d2219" stop-opacity="0"/>
+                            <stop offset=".78" stop-color="#0d2219" stop-opacity="0"/>
+                            <stop offset="1" stop-color="#0d2219" stop-opacity=".55"/>
+                        </linearGradient>
+                        <marker id="wxArrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M0 1L9 5L0 9Z" fill="var(--wx-length)"/>
+                        </marker>
+                    </defs>
+
+                    <image href="{{ asset('images/estimator/toro-gyr-perfil.jpg') }}" width="600" height="450" preserveAspectRatio="xMidYMid slice"/>
+                    <rect width="600" height="450" fill="url(#wxVeil)"/>
+
+                    {{-- Guía: perímetro torácico, justo detrás de las patas delanteras --}}
+                    <g class="wx-est-girth" data-guide="girth">
+                        <ellipse cx="322" cy="190" rx="20" ry="108" class="wx-est-girth-back"/>
+                        <path d="M322 82a20 108 0 0 1 0 216" class="wx-est-girth-front" pathLength="100" data-draw/>
+                        <circle cx="322" cy="82" r="5" class="wx-est-dot"/>
+                        <circle cx="322" cy="298" r="5" class="wx-est-dot"/>
+                    </g>
+
+                    {{-- Guía: largo corporal (punta del hombro → isquion) --}}
+                    <g class="wx-est-length" data-guide="length">
+                        <line x1="436" y1="244" x2="436" y2="40" class="wx-est-ext"/>
+                        <line x1="50" y1="186" x2="50" y2="40" class="wx-est-ext"/>
+                        <line x1="50" y1="40" x2="436" y2="40" class="wx-est-dim" marker-start="url(#wxArrow)" marker-end="url(#wxArrow)"/>
+                        <line x1="436" y1="244" x2="50" y2="186" class="wx-est-axis" pathLength="100" data-draw/>
+                        <circle cx="436" cy="244" r="6" class="wx-est-dot"/>
+                        <circle cx="50" cy="186" r="6" class="wx-est-dot"/>
+                    </g>
+
+                    <g class="wx-est-tag is-length" transform="translate(243 40)">
+                        <rect x="-60" y="-15" width="120" height="30" rx="15"/>
+                        <text y="5" text-anchor="middle" data-label="length">— cm</text>
+                    </g>
+                    <g class="wx-est-tag is-girth" transform="translate(322 326)">
+                        <rect x="-60" y="-15" width="120" height="30" rx="15"/>
+                        <text y="5" text-anchor="middle" data-label="girth">— cm</text>
+                    </g>
+                    <text x="470" y="276" class="wx-est-note" text-anchor="middle">Punta del hombro</text>
+                    <text x="62" y="214" class="wx-est-note" text-anchor="start">Isquion</text>
+                </svg>
+                <figcaption class="wx-est-credit">Foto: Maysa apoiogenetica · <a href="https://commons.wikimedia.org/wiki/File:BIG_FIV_CAL.jpg" target="_blank" rel="noopener">Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA 3.0</a></figcaption>
+            </figure>
+
+            <ol class="wx-est-steps">
+                <li class="is-girth"><strong>Perímetro torácico</strong> Pasa la cinta justo detrás de las patas delanteras y por detrás de la giba, ajustada sin apretar.</li>
+                <li class="is-length"><strong>Largo corporal</strong> Desde la punta del hombro hasta el isquion (punta de la nalga), con el animal parado derecho.</li>
+            </ol>
+        </section>
+
+        <section class="wx-est-panel form-panel">
+            <form method="POST" action="{{ route('weights.estimate.calculate') }}" data-loading-message="Calculando…">
+                @csrf
+                <div class="wx-est-measure is-girth" data-measure="girth">
+                    <div class="wx-est-measure-head">
+                        <label for="heart_girth_cm"><i></i> Perímetro torácico (cm) *</label>
+                        <span class="wx-est-measure-unit" data-meters="girth"></span>
+                    </div>
+                    <input class="control" id="heart_girth_cm" name="heart_girth_cm" type="number" step="0.1" min="50" max="350" inputmode="decimal" placeholder="Ej.: 180" value="{{ $girthValue }}" required>
+                    <input class="wx-est-range" type="range" min="80" max="280" step="1" value="{{ is_numeric($girthValue) ? $girthValue : 180 }}" aria-label="Ajustar perímetro torácico" data-range="girth">
+                    <div class="wx-est-scale"><span>80</span><span>180</span><span>280 cm</span></div>
                     @error('heart_girth_cm')<span class="field-error">{{ $message }}</span>@enderror
                 </div>
-                <div class="field">
-                    <label for="body_length_cm">Largo corporal (cm) *</label>
-                    <input class="control" id="body_length_cm" name="body_length_cm" type="number" step="0.1" min="50" max="350" inputmode="decimal" placeholder="Ej.: 150" value="{{ old('body_length_cm', $measurements['body_length_cm'] ?? '') }}" required>
+
+                <div class="wx-est-measure is-length" data-measure="length">
+                    <div class="wx-est-measure-head">
+                        <label for="body_length_cm"><i></i> Largo corporal (cm) *</label>
+                        <span class="wx-est-measure-unit" data-meters="length"></span>
+                    </div>
+                    <input class="control" id="body_length_cm" name="body_length_cm" type="number" step="0.1" min="50" max="350" inputmode="decimal" placeholder="Ej.: 150" value="{{ $lengthValue }}" required>
+                    <input class="wx-est-range" type="range" min="70" max="240" step="1" value="{{ is_numeric($lengthValue) ? $lengthValue : 150 }}" aria-label="Ajustar largo corporal" data-range="length">
+                    <div class="wx-est-scale"><span>70</span><span>150</span><span>240 cm</span></div>
                     @error('body_length_cm')<span class="field-error">{{ $message }}</span>@enderror
                 </div>
-            </div>
-            <div class="form-actions">
-                <a class="button button-secondary" href="{{ route('weights.index') }}">Volver a pesajes</a>
-                <button class="button button-primary" type="submit">Calcular estimado</button>
-            </div>
-        </form>
 
-        @if ($estimatedWeightKg !== null)
-            <section class="import-report" aria-live="polite">
-                <div class="eyebrow">Resultado aproximado</div>
-                <h2>{{ number_format($estimatedWeightKg, 0, ',', '.') }} kg <x-arrobas :kg="$estimatedWeightKg" /></h2>
-                <p><a href="{{ route('medications.dose', ['weight_kg' => round($estimatedWeightKg)]) }}">Calcular una dosis con este peso →</a></p>
-                <p>Estimación calculada con perímetro torácico de {{ number_format((float) $measurements['heart_girth_cm'], 1, ',', '.') }} cm y largo corporal de {{ number_format((float) $measurements['body_length_cm'], 1, ',', '.') }} cm.</p>
-                <p>Es una referencia, no sustituye el pesaje en báscula. La raza, condición corporal, llenado digestivo y estado de gestación pueden cambiar el resultado. Este cálculo no se guarda en el historial como un pesaje medido.</p>
-            </section>
-        @endif
-    </section>
+                <div class="wx-est-live" aria-live="polite">
+                    <svg class="wx-est-gauge" viewBox="0 0 200 116" aria-hidden="true">
+                        <path d="M18 104a82 82 0 0 1 164 0" class="wx-est-gauge-track"/>
+                        <path d="M18 104a82 82 0 0 1 164 0" class="wx-est-gauge-fill" pathLength="100" data-gauge/>
+                        <text x="18" y="114" text-anchor="middle">0</text>
+                        <text x="182" y="114" text-anchor="middle">1.000</text>
+                    </svg>
+                    <div class="wx-est-live-value">
+                        <span class="wx-est-live-label">Peso estimado en vivo</span>
+                        <strong><span data-live-kg>—</span> <small>kg</small></strong>
+                        <span class="wx-est-live-meta"><span data-live-arrobas>— @</span> · <span data-live-range>rango ±8 %</span></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a class="button button-secondary" href="{{ route('weights.index') }}">Volver a pesajes</a>
+                    <button class="button button-primary" type="submit">Calcular estimado</button>
+                </div>
+            </form>
+
+            @if ($estimatedWeightKg !== null)
+                <section class="import-report wx-est-result" aria-live="polite">
+                    <div class="eyebrow">Resultado aproximado</div>
+                    <h2>{{ number_format($estimatedWeightKg, 0, ',', '.') }} kg <x-arrobas :kg="$estimatedWeightKg" /></h2>
+                    <p><a href="{{ route('medications.dose', ['weight_kg' => round($estimatedWeightKg)]) }}">Calcular una dosis con este peso →</a></p>
+                    <p>Estimación calculada con perímetro torácico de {{ number_format((float) $measurements['heart_girth_cm'], 1, ',', '.') }} cm y largo corporal de {{ number_format((float) $measurements['body_length_cm'], 1, ',', '.') }} cm.</p>
+                    <p>Es una referencia, no sustituye el pesaje en báscula. La raza, condición corporal, llenado digestivo y estado de gestación pueden cambiar el resultado. Este cálculo no se guarda en el historial como un pesaje medido.</p>
+                </section>
+            @endif
+        </section>
+    </div>
+
+    <script>
+        (() => {
+            const root = document.querySelector('[data-weight-estimator]');
+            if (!root) return;
+
+            const divisor = Number(root.dataset.divisor) || 10840;
+            const gauge = root.querySelector('[data-gauge]');
+            const fields = {
+                girth: { input: root.querySelector('#heart_girth_cm') },
+                length: { input: root.querySelector('#body_length_cm') },
+            };
+
+            /** Resalta la guía de la medida que cambió, como si se tendiera la cinta otra vez. */
+            const pulse = (key) => {
+                const guide = root.querySelector(`[data-guide="${key}"]`);
+                guide.classList.remove('is-pulse');
+                void guide.getBoundingClientRect();
+                guide.classList.add('is-pulse');
+            };
+            const number = (value, digits = 0) => value.toLocaleString('es-CO', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+            const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+            /** Acepta coma decimal y metros (1,80 → 180 cm), igual que el servidor. */
+            const centimeters = (raw) => {
+                const value = Number(String(raw ?? '').trim().replace(',', '.'));
+                if (!Number.isFinite(value) || value <= 0) return null;
+                return value >= 0.5 && value <= 3.5 ? value * 100 : value;
+            };
+
+            const render = () => {
+                const girth = centimeters(fields.girth.input.value);
+                const length = centimeters(fields.length.input.value);
+
+                ['girth', 'length'].forEach((key) => {
+                    const value = key === 'girth' ? girth : length;
+                    root.querySelector(`[data-label="${key}"]`).textContent = value ? `${number(value, value % 1 ? 1 : 0)} cm` : '— cm';
+                    root.querySelector(`[data-meters="${key}"]`).textContent = value ? `${number(value / 100, 2)} m` : '';
+                    const range = root.querySelector(`[data-range="${key}"]`);
+                    if (value && document.activeElement !== range) range.value = value;
+                });
+
+
+                const valid = girth >= 50 && girth <= 350 && length >= 50 && length <= 350;
+                const kg = valid ? Math.round((girth * girth * length) / divisor) : null;
+                root.querySelector('[data-live-kg]').textContent = kg ? number(kg) : '—';
+                root.querySelector('[data-live-arrobas]').textContent = kg ? `${number(kg / 12.5, 1)} @` : '— @';
+                root.querySelector('[data-live-range]').textContent = kg ? `${number(kg * 0.92)}–${number(kg * 1.08)} kg` : 'rango ±8 %';
+                gauge.style.strokeDashoffset = String(100 - clamp(kg ? kg / 10 : 0, 0, 100));
+                root.classList.toggle('has-value', Boolean(kg));
+            };
+
+            const activate = (key) => { root.dataset.active = key; };
+
+            Object.entries(fields).forEach(([key, field]) => {
+                const range = root.querySelector(`[data-range="${key}"]`);
+                field.input.addEventListener('input', () => { render(); pulse(key); });
+                range.addEventListener('input', () => { field.input.value = range.value; render(); pulse(key); });
+                [field.input, range].forEach((element) => {
+                    element.addEventListener('focus', () => activate(key));
+                    element.addEventListener('pointerenter', () => activate(key));
+                    element.addEventListener('blur', () => activate(''));
+                });
+            });
+
+            root.querySelectorAll('[data-measure]').forEach((card) => {
+                card.addEventListener('pointerenter', () => activate(card.dataset.measure));
+                card.addEventListener('pointerleave', () => { if (!card.contains(document.activeElement)) activate(''); });
+            });
+
+            render();
+        })();
+    </script>
 @endsection

@@ -18,6 +18,11 @@ use Illuminate\Validation\Rule;
 
 class WeightController extends Controller
 {
+    /**
+     * Divisor de la fórmula de cinta: kg = perímetro torácico² × largo corporal / divisor (medidas en cm).
+     */
+    public const TAPE_ESTIMATE_DIVISOR = 10840;
+
     public function estimateForm(): View
     {
         return view('weights.estimate', [
@@ -57,7 +62,7 @@ class WeightController extends Controller
         ]);
 
         $estimatedWeightKg = (int) round(
-            (pow((float) $measurements['heart_girth_cm'], 2) * (float) $measurements['body_length_cm']) / 10840,
+            (pow((float) $measurements['heart_girth_cm'], 2) * (float) $measurements['body_length_cm']) / self::TAPE_ESTIMATE_DIVISOR,
         );
 
         return view('weights.estimate', [
