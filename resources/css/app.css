@@ -5334,3 +5334,97 @@ html[data-theme="dark"] .gn-tag { border-color: rgb(224 166 64 / 40%); backgroun
     /* Indicadores con cifras largas ocupan toda la fila para que el número se lea completo */
     .stats-grid > .stat.is-long { grid-column: 1 / -1; }
 }
+
+/* =====================================================================
+   Panel inicial en el computador: columna principal + columna lateral
+   ===================================================================== */
+.db-layout { display: grid; gap: 22px; min-width: 0; }
+.db-main, .db-rail { display: grid; align-content: start; gap: 22px; min-width: 0; }
+
+/* Tableta y celular: las dos columnas se apilan en el orden de siempre */
+@media (max-width: 1179px) {
+    .db-main, .db-rail { display: contents; }
+    .db-layout > * > .db-insights { order: 1; }
+    .db-layout > * > .db-grid-charts { order: 2; }
+    .db-layout > * > .db-grid-content { order: 3; }
+    .db-layout > * > .db-calving { order: 4; }
+    .db-layout > * > .db-activity { order: 5; }
+    .db-layout > * > .db-news { order: 6; }
+    .db-layout > * > .db-actions { order: 7; }
+}
+
+@media (min-width: 1180px) {
+    .db-layout { grid-template-columns: minmax(0, 1fr) clamp(330px, 26vw, 400px); align-items: start; }
+    .db-grid-charts, .db-grid-content { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); }
+
+    /* Accesos rápidos en la columna lateral: tarjeta con 4 botones en cuadrícula */
+    .db-rail .db-actions { padding: 18px; border: 1px solid var(--line); border-radius: 22px; background: radial-gradient(120% 90% at 100% 0%, rgb(242 177 120 / 16%), transparent 60%), linear-gradient(160deg, #17402f, #0f2b20); box-shadow: 0 20px 40px -28px rgb(10 35 25 / 80%); }
+    .db-rail .db-section-title { margin: 0 0 12px; color: #fff; font-size: 15px; }
+    .db-rail .db-actions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .db-rail .db-action { min-width: 0; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; border-color: rgb(255 255 255 / 10%); border-radius: 16px; background: rgb(255 255 255 / 7%); box-shadow: none; color: #fff; }
+    .db-rail .db-action:hover { border-color: rgb(255 255 255 / 22%); background: rgb(255 255 255 / 12%); transform: translateY(-2px); }
+    .db-rail .db-action strong { color: #fff; font-size: 13px; line-height: 1.25; }
+    .db-rail .db-action small { color: rgb(255 255 255 / 62%); font-size: 11.5px; }
+    .db-rail .db-action-icon { width: 38px; height: 38px; border-radius: 12px; }
+
+    /* Alertas compactas en la columna lateral */
+    .db-rail .db-insights .db-card-head { flex-wrap: wrap; gap: 6px 12px; }
+    .db-rail .db-insights .db-card-head .db-card-title { flex: 1 1 100%; }
+    .db-rail .ins-list { gap: 8px; }
+    .db-rail .ins-item { grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 10px 12px; }
+    .db-rail .ins-item > .button { grid-column: 2; justify-self: start; min-height: 30px; padding: 0 12px; font-size: 12px; }
+    .db-rail .ins-main p { display: -webkit-box; overflow: hidden; font-size: 12px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .db-rail .ins-item:nth-child(n + 5) { display: none; }
+    .db-rail .db-card { padding: 18px; }
+
+    /* Noticias en cuadrícula ordenada */
+    .db-main .db-news-list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+}
+@media (min-width: 1600px) {
+    .db-main .db-grid-charts { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+}
+@media (min-width: 1180px) {
+    .db-rail .ins-item > .button { min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #2f7a52; font-size: 12.5px; font-weight: 800; }
+    .db-rail .ins-item > .button::after { margin-left: 4px; content: '→'; }
+    .db-rail .ins-item > .button:hover { background: none; color: #1d5a3b; text-decoration: underline; }
+    .db-rail .ins-icon { width: 34px; height: 34px; font-size: 16px; }
+    html[data-theme="dark"] .db-rail .ins-item > .button { color: #8fd3ad; }
+}
+
+/* Inventario en el computador: tarjetas más anchas y datos completos (sin "86,3…") */
+@media (min-width: 761px) {
+    .animal-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+    .animal-card-specs dd { display: -webkit-box; overflow: hidden; white-space: normal; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .animal-card-specs dd small { white-space: normal; }
+}
+
+/* Formularios en el computador: panel de ayuda fijo al lado mientras se llena */
+@media (min-width: 1100px) {
+    .form-layout { grid-template-columns: minmax(0, 1fr) 310px; gap: 22px; }
+    .form-layout > .side-panel { position: sticky; top: 88px; }
+}
+@media (min-width: 761px) {
+    .side-panel ul { gap: 9px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .side-panel li { position: relative; padding-left: 26px; }
+    .side-panel li::before { position: absolute; top: 2px; left: 0; display: grid; width: 17px; height: 17px; place-items: center; border-radius: 50%; background: #dcefe2; color: #2f7a52; font-size: 10px; font-weight: 900; content: '✓'; }
+    html[data-theme="dark"] .side-panel li::before { background: rgb(111 211 165 / 16%); color: #8fd3ad; }
+}
+
+/* Indicadores en el computador: icono al lado de la cifra, tarjetas más compactas */
+@media (min-width: 761px) {
+    .stats-grid { gap: 16px; }
+    .stat { display: flex; flex-direction: column; justify-content: center; min-height: 112px; padding: 20px 18px 20px 88px; }
+    .stat::before, .stat:nth-child(n)::before { inset: 50% auto auto 18px; width: 54px; height: 54px; transform: translateY(-50%); }
+    .stat::after, .stat:nth-child(n)::after { top: 50%; left: 32px; transform: translateY(-50%); }
+    .stat .stat-label { order: 2; margin-top: 4px; }
+    .stat .stat-value { order: 1; line-height: 1.1; }
+    .stat > :not(.stat-label, .stat-value) { order: 3; }
+}
+
+/* Finanzas: las tablas de reporte van una al lado de la otra solo si caben completas */
+@media (max-width: 1599px) {
+    .finance-report-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 761px) {
+    .stat.is-long .stat-value:not(:is(.stat-money .stat-value)) { font-size: min(26px, 9.5cqi); }
+}
