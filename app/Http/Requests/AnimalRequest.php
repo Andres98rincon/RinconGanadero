@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Animal;
 use App\Models\Species;
+use App\Rules\UniqueEarTagInAccount;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -26,7 +27,10 @@ class AnimalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'ear_tag' => ['required', 'string', 'max:40', Rule::unique('animals', 'ear_tag')->ignore($this->route('animal'))],
+            'ear_tag' => ['required', 'string', 'max:40', new UniqueEarTagInAccount(
+                UniqueEarTagInAccount::tenantFor($this->user()->tenant_id, $this->input('farm_id') ?? $this->route('animal')?->farm_id),
+                $this->route('animal')?->getKey(),
+            )],
             'name' => ['nullable', 'string', 'max:100'],
             'species' => ['required', Rule::in(array_keys(Species::options()))],
             'breed_id' => [
@@ -203,7 +207,6 @@ class AnimalRequest extends FormRequest
     {
         return [
             'ear_tag.required' => 'La identificación del animal es obligatoria.',
-            'ear_tag.unique' => 'Esta identificación ya está registrada.',
             'species.required' => 'Selecciona la especie del animal antes de elegir su raza.',
             'species.in' => 'La especie seleccionada no es válida.',
             'breed_id.exists' => 'La raza seleccionada no corresponde a la especie del animal.',

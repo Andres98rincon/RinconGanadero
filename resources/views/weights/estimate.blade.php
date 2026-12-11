@@ -144,13 +144,27 @@
             <div>
                 <span class="eyebrow">Sin cinta a la mano</span>
                 <h2 id="pw-title">📸 Estimar con una foto</h2>
-                <p>Toma una foto del animal de perfil con un objeto de medida conocida al lado (una vara de 1 metro, la manga, una puerta). Marca 6 puntos y calculamos las medidas. La foto se procesa en tu celular y no se sube a ningún lado.</p>
+                <p>Toma una foto del animal de perfil con un objeto de medida conocida al lado (una vara de 1 metro, la manga, una puerta), o sube una que ya tengas. Marca 6 puntos y calculamos las medidas. La foto se procesa en tu equipo y no se sube a ningún lado.</p>
             </div>
-            <label class="button button-primary pw-pick">
-                <input type="file" accept="image/*" capture="environment" data-photo-input hidden>
-                Tomar o elegir foto
-            </label>
+            <div class="pw-pick-actions">
+                <label class="button button-primary pw-pick">
+                    <input type="file" accept="image/*" capture="environment" data-photo-input hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                    Tomar foto
+                </label>
+                <label class="button button-secondary pw-pick">
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-photo-input hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                    Subir una foto
+                </label>
+            </div>
         </header>
+
+        <div class="pw-drop" data-photo-drop>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+            <p><strong>Arrastra aquí la foto del animal</strong> o usa los botones de arriba.</p>
+            <small>JPG, PNG, WEBP o HEIC. Sirve una foto del celular o de la galería.</small>
+        </div>
 
         <div class="pw-body" data-photo-body hidden>
             <div class="pw-stage">

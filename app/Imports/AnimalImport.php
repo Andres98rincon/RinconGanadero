@@ -8,6 +8,7 @@ use App\Models\Farm;
 use App\Models\Paddock;
 use App\Models\Species;
 use App\Models\User;
+use App\Rules\UniqueEarTagInAccount;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -120,7 +121,7 @@ class AnimalImport implements OnEachRow, WithChunkReading, WithHeadingRow
         }
 
         $validator = Validator::make($data, [
-            'ear_tag' => ['required', 'string', 'max:40', 'unique:animals,ear_tag'],
+            'ear_tag' => ['required', 'string', 'max:40'],
             'name' => ['nullable', 'string', 'max:100'],
             'species' => ['required', Rule::in(array_keys(Species::options()))],
             'breed_name' => ['nullable', 'string', 'max:100'],
@@ -150,7 +151,6 @@ class AnimalImport implements OnEachRow, WithChunkReading, WithHeadingRow
             'notes' => ['nullable', 'string', 'max:10000'],
         ], [
             'ear_tag.required' => 'Falta el identificador obligatorio (ear_tag).',
-            'ear_tag.unique' => 'El identificador ya existe.',
             'species.in' => 'La especie debe usar un código válido, por ejemplo bovine.',
             'sex.in' => 'El sexo debe ser female, male o unknown.',
             'microchip.unique' => 'El microchip ya existe.',
@@ -169,6 +169,11 @@ class AnimalImport implements OnEachRow, WithChunkReading, WithHeadingRow
         $species = (string) ($data['species'] ?? '');
         $breed = $this->findBreed($data['breed_name'] ?? null, $species, $errors);
         $farm = $this->findFarm($data['farm_code'] ?? null, $errors);
+
+        if ($earTag !== '' && UniqueEarTagInAccount::isTaken($earTag, UniqueEarTagInAccount::tenantFor($this->actor->tenant_id, $farm?->id))) {
+            $errors[] = 'Ya hay un animal con este número de arete en tu cuenta.';
+        }
+
         $paddock = $this->findPaddock($data['paddock_code'] ?? null, $farm, $errors);
         $dam = $this->findParent($data['dam_ear_tag'] ?? null, $earTag, $species, 'female', $errors);
         $sire = $this->findParent($data['sire_ear_tag'] ?? null, $earTag, $species, 'male', $errors);
@@ -297,6 +302,7 @@ class AnimalImport implements OnEachRow, WithChunkReading, WithHeadingRow
 
         $farm = Farm::query()
             ->where('status', 'active')
+            ->when($this->actor->tenant_id, fn ($query, int $tenantId) => $query->where('tenant_id', $tenantId))
             ->where('code', trim((string) $code))
             ->first();
 

@@ -123,6 +123,29 @@ class DashboardControllerTest extends TestCase
             ->assertSee('Cuando registres ordeños');
     }
 
+    public function test_home_banners_follow_what_needs_attention_today(): void
+    {
+        $farm = Farm::factory()->create();
+        $cow = Animal::factory()->create([
+            'farm_id' => $farm->id,
+            'sex' => 'female',
+            'species' => 'bovine',
+            'status' => 'active',
+            'reproductive_status' => 'pregnant',
+            'expected_calving_date' => today()->addDays(5)->toDateString(),
+        ]);
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('1 parto por atender')
+            ->assertSee('Aún no registras el ordeño')
+            ->assertSee('Pesa tu ganado con una foto');
+
+        $cow->milkProductionRecords()->create(['record_date' => today()->toDateString(), 'morning_liters' => 9, 'evening_liters' => 7]);
+
+        $this->get(route('dashboard'))->assertDontSee('Aún no registras el ordeño');
+    }
+
     public function test_dashboard_rejects_an_archived_farm_filter(): void
     {
         $farm = Farm::factory()->create();

@@ -18,3 +18,9 @@ Schedule::command('weather:record')->hourly()->withoutOverlapping();
 Schedule::command('billing:send-reminders')->dailyAt('08:00')->withoutOverlapping();
 Schedule::command('summary:send-weekly')->weeklyOn(1, '07:00')->withoutOverlapping();
 Schedule::command('accounts:prune-unverified')->dailyAt('03:00')->withoutOverlapping();
+
+/*
+ * En el hosting compartido no hay un proceso de cola corriendo siempre: cada minuto el programador atiende los
+ * trabajos pendientes (como las notificaciones del hato) y se detiene cuando la cola queda vacía.
+ */
+Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping();

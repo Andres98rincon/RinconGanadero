@@ -6,6 +6,8 @@ use App\Models\Animal;
 use App\Models\AnimalMovement;
 use App\Models\FinancialTransaction;
 use App\Models\Paddock;
+use App\Models\Species;
+use App\Rules\UniqueEarTagInAccount;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -42,13 +44,16 @@ class StoreAnimalMovementRequest extends FormRequest
                 Rule::prohibitedIf(! $purchase),
                 'string',
                 'max:40',
-                Rule::unique('animals', 'ear_tag')->whereNull('deleted_at'),
+                new UniqueEarTagInAccount(
+                    UniqueEarTagInAccount::tenantFor($this->user()->tenant_id, $this->input('to_farm_id')),
+                    includeArchived: false,
+                ),
             ],
             'name' => [Rule::prohibitedIf(! $purchase), 'nullable', 'string', 'max:100'],
             'species' => [
                 Rule::requiredIf($purchase),
                 Rule::prohibitedIf(! $purchase),
-                Rule::in(array_keys(\App\Models\Species::options())),
+                Rule::in(array_keys(Species::options())),
             ],
             'breed_id' => [
                 Rule::prohibitedIf(! $purchase),

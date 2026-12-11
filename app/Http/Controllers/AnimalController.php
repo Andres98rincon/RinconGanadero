@@ -12,6 +12,7 @@ use App\Models\Farm;
 use App\Models\Paddock;
 use App\Models\ReproductiveEvent;
 use App\Models\Species;
+use App\Services\AnimalGenealogy;
 use App\Services\HeatCycleForecast;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
@@ -269,7 +270,11 @@ class AnimalController extends Controller
             ? app(HeatCycleForecast::class)->forecast($reproductiveEvents->first(), $animal->reproductive_status)
             : null;
 
-        return view('animals.show', compact('animal', 'events', 'movements', 'reproductiveEvents', 'productionStats', 'heatForecast'));
+        $genealogy = app(AnimalGenealogy::class);
+        $pedigree = $genealogy->pedigree($animal);
+        $offspring = $genealogy->offspring($animal);
+
+        return view('animals.show', compact('animal', 'events', 'movements', 'reproductiveEvents', 'productionStats', 'heatForecast', 'pedigree', 'offspring'));
     }
 
     /**

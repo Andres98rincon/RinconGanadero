@@ -6,6 +6,8 @@ import './demo-player';
 import './voice';
 import './workday';
 import './photo-weight';
+import './input-masks';
+import './dashboard-banners';
 import { showLoading, startSubmitLoading } from './loading';
 
 select2(window, $);
@@ -89,6 +91,73 @@ document.addEventListener('keydown', (event) => {
 window.matchMedia('(min-width: 761px)').addEventListener('change', (event) => {
 	if (event.matches) setMobileMenu(false);
 });
+
+// Botón "volver" de la barra superior: regresa a la pantalla anterior de la app, o al inicio si se entró directo.
+document.querySelector('[data-topbar-back]')?.addEventListener('click', (event) => {
+	const cameFromApp = document.referrer && new URL(document.referrer).origin === window.location.origin && document.referrer !== window.location.href;
+	if (cameFromApp && window.history.length > 1) {
+		event.preventDefault();
+		window.history.back();
+	}
+});
+
+// Buscador del menú: filtra los módulos por nombre, sin importar tildes ni mayúsculas.
+const navSearch = document.querySelector('[data-nav-search]');
+if (navSearch) {
+	const normalize = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+	const navGroups = [...document.querySelectorAll('#app-sidebar .nav-group')];
+	const emptyMessage = document.querySelector('[data-nav-search-empty]');
+	navSearch.addEventListener('input', () => {
+		const query = normalize(navSearch.value);
+		let visibleLinks = 0;
+		navGroups.forEach((group) => {
+			let visibleInGroup = 0;
+			group.querySelectorAll('.nav-link').forEach((link) => {
+				const matches = query === '' || normalize(link.textContent).includes(query);
+				link.hidden = !matches;
+				if (matches) visibleInGroup += 1;
+			});
+			group.hidden = visibleInGroup === 0;
+			visibleLinks += visibleInGroup;
+		});
+		document.body.classList.toggle('nav-is-searching', query !== '');
+		if (emptyMessage) emptyMessage.hidden = visibleLinks > 0;
+	});
+	navSearch.addEventListener('keydown', (event) => {
+		if (event.key !== 'Enter') return;
+		event.preventDefault();
+		document.querySelector('#app-sidebar .nav-link:not([hidden])')?.click();
+	});
+}
+
+// En el celular el menú "Más" es una hoja que sube desde abajo: se cierra arrastrándola hacia abajo.
+const sheet = document.querySelector('#app-sidebar');
+const sheetHandleArea = sheet?.querySelector('[data-sheet-handle]');
+if (sheet && sheetHandleArea) {
+	let startY = null;
+	let dragDistance = 0;
+	const dragZone = (event) => event.target.closest('[data-sheet-handle], .brand, .sidebar-close') || sheet.scrollTop <= 0;
+	sheet.addEventListener('touchstart', (event) => {
+		if (!document.body.classList.contains('mobile-menu-open') || !dragZone(event)) return;
+		startY = event.touches[0].clientY;
+		dragDistance = 0;
+	}, { passive: true });
+	sheet.addEventListener('touchmove', (event) => {
+		if (startY === null) return;
+		dragDistance = Math.max(0, event.touches[0].clientY - startY);
+		if (dragDistance > 0 && sheet.scrollTop <= 0) {
+			sheet.style.transition = 'none';
+			sheet.style.transform = `translateY(${dragDistance}px)`;
+		}
+	}, { passive: true });
+	sheet.addEventListener('touchend', () => {
+		if (startY === null) return;
+		sheet.style.transition = '';
+		sheet.style.transform = '';
+		if (dragDistance > 90) setMobileMenu(false);
+		startY = null;
+	});
+}
 
 let deferredInstallPrompt = null;
 const installButtons = document.querySelectorAll('[data-pwa-install]');
@@ -1664,3 +1733,8 @@ document.querySelectorAll('[data-magazine]').forEach((magazine) => {
 	categorySelect.addEventListener('change', update);
 	weightInput.addEventListener('input', update);
 })();
+
+// El árbol genealógico (OrgChart) solo se descarga en las fichas que lo muestran.
+if (document.querySelector('[data-genealogy-chart]')) {
+	import('./genealogy');
+}

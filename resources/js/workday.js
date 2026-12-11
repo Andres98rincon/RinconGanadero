@@ -2,6 +2,8 @@
 // El avance vive en este dispositivo (localStorage), así que sobrevive a un corte de señal o a recargar.
 // La lectura de chapetas se hace en el propio celular con Tesseract: la foto nunca sale del equipo.
 
+import { submittedValue } from './input-masks';
+
 const app = document.querySelector('[data-workday-app]');
 
 if (app && app.querySelector('[data-workday-setup]')) {
@@ -61,7 +63,7 @@ if (app && app.querySelector('[data-workday-setup]')) {
 		event_type: setupForm.elements.event_type.value,
 		title: setupForm.elements.title.value.trim(),
 		event_date: setupForm.elements.event_date.value,
-		cost: setupForm.elements.cost.value,
+		cost: submittedValue(setupForm.elements.cost),
 		due_date: setupForm.elements.due_date.value,
 		farm: setupForm.elements.farm.value,
 		paddock: setupForm.elements.paddock.value,

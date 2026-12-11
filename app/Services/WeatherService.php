@@ -23,6 +23,9 @@ class WeatherService
 
     public const FORECAST_DAYS = 7;
 
+    /** Minutos que se espera antes de volver a consultar una ubicación cuyo pronóstico falló. */
+    public const FAILURE_RETRY_MINUTES = 5;
+
     /**
      * Códigos meteorológicos de la Organización Meteorológica Mundial usados por Open-Meteo.
      *
@@ -85,9 +88,16 @@ class WeatherService
         $payload = Cache::get($cacheKey);
 
         if (! is_array($payload)) {
+            // Si el servicio acaba de fallar para esta ubicación no se vuelve a esperar en cada visita.
+            if (Cache::has("{$cacheKey}:failed")) {
+                return null;
+            }
+
             $payload = $this->requestForecast($latitude, $longitude);
 
             if ($payload === null) {
+                Cache::put("{$cacheKey}:failed", true, now()->addMinutes(self::FAILURE_RETRY_MINUTES));
+
                 return null;
             }
 
@@ -129,8 +139,8 @@ class WeatherService
     {
         try {
             $response = Http::acceptJson()
-                ->timeout(8)
-                ->retry(2, 300, throw: false)
+                ->timeout(5)
+                ->retry(1, 300, throw: false)
                 ->get((string) config('services.open_meteo.forecast_url'), [
                     'latitude' => $latitude,
                     'longitude' => $longitude,

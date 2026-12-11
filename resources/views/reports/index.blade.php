@@ -65,7 +65,7 @@
 
     <section class="stats-grid" aria-label="Indicadores del reporte">
         @foreach ($summaryCards as $card)
-            <div class="stat">
+            <div @class(['stat', 'is-long' => mb_strlen((string) $card['value']) > 11])>
                 <span class="stat-label">{{ $card['label'] }}</span>
                 <strong class="stat-value">{{ $card['value'] }}</strong>
                 @if (! empty($card['note']))

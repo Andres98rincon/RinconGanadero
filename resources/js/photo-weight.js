@@ -3,11 +3,14 @@
 // directo y el perímetro torácico se estima desde la profundidad del pecho (sección casi elíptica).
 // El peso usa la misma fórmula de la cinta: perímetro² × largo ÷ divisor.
 
+import Swal from 'sweetalert2';
+
 const root = document.querySelector('[data-photo-estimator]');
 
 if (root) {
 	const divisor = Number(root.dataset.divisor) || 10840;
-	const input = root.querySelector('[data-photo-input]');
+	const inputs = root.querySelectorAll('[data-photo-input]');
+	const dropZone = root.querySelector('[data-photo-drop]');
 	const body = root.querySelector('[data-photo-body]');
 	const stage = root.querySelector('[data-photo-stage]');
 	const image = root.querySelector('[data-photo-image]');
@@ -37,24 +40,53 @@ if (root) {
 	const distance = (first, second) => Math.hypot(first.x - second.x, first.y - second.y);
 	const pair = (index) => (points[index * 2 + 1] ? [points[index * 2], points[index * 2 + 1]] : null);
 
-	input.addEventListener('change', () => {
-		const file = input.files?.[0];
+	const showError = (message) => {
+		Swal.fire({ icon: 'warning', title: 'No pudimos usar esa foto', text: message, confirmButtonText: 'Entendido' });
+	};
+
+	const loadPhoto = (file) => {
 		if (!file) return;
-		if (!file.type.startsWith('image/')) {
-			window.alert('Elige una foto (JPG, PNG o HEIC).');
+		const isImage = file.type.startsWith('image/') || /\.(heic|heif)$/i.test(file.name);
+		if (!isImage) {
+			showError('El archivo no es una imagen. Elige una foto JPG, PNG, WEBP o HEIC.');
 			return;
 		}
 		if (objectUrl) URL.revokeObjectURL(objectUrl);
 		objectUrl = URL.createObjectURL(file);
+		image.onerror = () => showError('Este navegador no puede abrir ese formato. Prueba con una foto JPG o PNG.');
 		image.onload = () => {
 			overlay.setAttribute('viewBox', `0 0 ${image.naturalWidth} ${image.naturalHeight}`);
 			points = [];
 			body.hidden = false;
+			dropZone?.classList.add('has-photo');
 			draw();
 			stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
 		};
 		image.src = objectUrl;
-	});
+	};
+
+	inputs.forEach((input) => input.addEventListener('change', () => {
+		loadPhoto(input.files?.[0]);
+		input.value = '';
+	}));
+
+	if (dropZone) {
+		['dragenter', 'dragover'].forEach((type) => root.addEventListener(type, (event) => {
+			if (![...(event.dataTransfer?.types || [])].includes('Files')) return;
+			event.preventDefault();
+			dropZone.classList.add('is-dragging');
+		}));
+		['dragleave', 'drop'].forEach((type) => root.addEventListener(type, (event) => {
+			if (type === 'dragleave' && root.contains(event.relatedTarget)) return;
+			dropZone.classList.remove('is-dragging');
+		}));
+		root.addEventListener('drop', (event) => {
+			if (!event.dataTransfer?.files?.length) return;
+			event.preventDefault();
+			loadPhoto(event.dataTransfer.files[0]);
+		});
+		dropZone.addEventListener('click', () => inputs[inputs.length - 1]?.click());
+	}
 
 	const toImagePoint = (event) => {
 		const rect = image.getBoundingClientRect();

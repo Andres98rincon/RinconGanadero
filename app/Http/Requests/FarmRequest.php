@@ -17,7 +17,9 @@ class FarmRequest extends FormRequest
                 'required',
                 'string',
                 'max:30',
-                Rule::unique('farms', 'code')->ignore($this->route('farm')),
+                Rule::unique('farms', 'code')
+                    ->where(fn ($query) => $query->where('tenant_id', $this->route('farm')?->tenant_id ?? $this->user()->tenant_id))
+                    ->ignore($this->route('farm')),
             ],
             'name' => ['required', 'string', 'max:150'],
             'address' => ['nullable', 'string', 'max:255'],

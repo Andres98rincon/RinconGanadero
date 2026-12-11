@@ -76,6 +76,7 @@
     </div>
     <div class="app-shell">
         <aside class="sidebar" id="app-sidebar" data-mobile-menu>
+            <span class="sheet-handle" data-sheet-handle aria-hidden="true"></span>
             <button type="button" class="sidebar-close" data-mobile-menu-close aria-label="Cerrar menú">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
             </button>
@@ -115,6 +116,12 @@
                 </div>
             </div>
             <nav class="main-nav" aria-label="Navegación principal">
+                <label class="nav-search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <span class="visually-hidden">Buscar módulo</span>
+                    <input type="search" placeholder="Buscar módulo…" autocomplete="off" enterkeyhint="search" data-nav-search>
+                </label>
+                <p class="nav-search-empty" data-nav-search-empty hidden>No hay módulos con ese nombre.</p>
                 <div class="nav-group">
                 <div class="nav-label">Operación</div>
                 @can('dashboard.view')
@@ -328,7 +335,19 @@
 
         <div class="workspace">
             <header class="topbar">
-                <span class="topbar-title">Administración de finca <span aria-hidden="true">/</span> Ganadería</span>
+                <div class="topbar-heading">
+                    @unless (request()->routeIs('dashboard'))
+                        <a class="topbar-back" href="{{ route('dashboard') }}" data-topbar-back aria-label="Volver">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>
+                        </a>
+                    @else
+                        <img class="topbar-logo" src="{{ asset('images/rincon-ganadero.png') }}" alt="">
+                    @endunless
+                    <span class="topbar-titles">
+                        <strong class="topbar-page">@yield('title', 'Inventario ganadero')</strong>
+                        <small class="topbar-context">{{ auth()->user()->tenant?->name ?? config('app.name') }}</small>
+                    </span>
+                </div>
                 <div class="topbar-account">
                     <div class="connection-indicator-wrap">
                         <button type="button" class="connection-indicator" data-offline-indicator data-state="checking" aria-haspopup="true" aria-expanded="false" aria-controls="offline-panel">

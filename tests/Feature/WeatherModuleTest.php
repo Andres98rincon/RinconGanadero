@@ -87,6 +87,18 @@ class WeatherModuleTest extends TestCase
         $this->assertDatabaseCount('weather_readings', 0);
     }
 
+    public function test_service_failure_is_not_retried_on_every_visit(): void
+    {
+        $farm = Farm::factory()->create(['latitude' => 8.75, 'longitude' => -75.88]);
+        Http::fake([self::FORECAST_URL => Http::response(['error' => true], 500)]);
+
+        $this->get(route('weather.index', ['farm_id' => $farm->id]))->assertOk();
+        $sentAfterFirstVisit = count(Http::recorded());
+        $this->get(route('weather.index', ['farm_id' => $farm->id]))->assertOk();
+
+        $this->assertSame($sentAfterFirstVisit, count(Http::recorded()));
+    }
+
     public function test_manual_reading_is_stored_with_its_author(): void
     {
         $farm = Farm::factory()->create();

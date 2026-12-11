@@ -9,6 +9,7 @@ use App\Models\Department;
 use App\Models\Farm;
 use App\Models\Municipality;
 use App\Models\Species;
+use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\ColombiaLocationsSeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -81,6 +82,19 @@ class CatalogsAndLocationsTest extends TestCase
 
         $this->get(route('admin.species.index'))->assertForbidden();
         $this->get(route('admin.breeds.index'))->assertForbidden();
+    }
+
+    public function test_client_account_admin_cannot_change_the_shared_catalogs(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $clientAdmin = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
+        $clientAdmin->assignRole(Role::findByName(AccessControl::ADMIN_ROLE, 'web'));
+        $bovine = Species::query()->where('code', 'bovine')->firstOrFail();
+        $this->actingAs($clientAdmin);
+
+        $this->put(route('admin.species.update', $bovine), ['name' => 'Vacas de mi finca'])->assertForbidden();
+        $this->post(route('admin.breeds.store'), ['species_id' => $bovine->id, 'name' => 'Mi raza'])->assertForbidden();
+        $this->assertSame($bovine->name, $bovine->fresh()->name);
     }
 
     public function test_farm_municipality_must_belong_to_the_selected_department(): void

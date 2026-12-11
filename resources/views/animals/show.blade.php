@@ -237,6 +237,8 @@
             @endforelse
         </section>
     @endif
+    @include('animals.partials.genealogy')
+
     <section class="table-wrap" aria-label="Historial de compras, ventas y traslados">
         <div class="farm-animals-heading p-4">
             <div><h2>Historial de compras, ventas y traslados</h2><p>Los movimientos conservan el precio, motivo y ubicación registrada en cada fecha.</p></div>

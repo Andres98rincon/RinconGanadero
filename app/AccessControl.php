@@ -83,6 +83,10 @@ class AccessControl
         'billing' => ['label' => 'Plan y pagos', 'tone' => 'amber'],
     ];
 
+    /**
+     * Administrador de una cuenta cliente. No incluye catalogs.manage: especies y razas son compartidas por todas
+     * las cuentas y solo las administra el dueño de la plataforma.
+     */
     public const ADMIN_PERMISSIONS = [
         'dashboard.view',
         'animals.view', 'animals.create', 'animals.update', 'animals.delete',
@@ -97,7 +101,6 @@ class AccessControl
         'reports.view', 'reports.export',
         'users.view', 'users.create', 'users.update', 'users.delete',
         'animals.import', 'animals.export', 'activity-log.view',
-        'catalogs.manage',
         'billing.manage',
     ];
 

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Animal;
 use App\Models\ReproductiveEvent;
+use App\Rules\UniqueEarTagInAccount;
 use App\Services\ReproductiveAgePolicy;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -131,7 +132,10 @@ class ReproductiveEventRequest extends FormRequest
                 'string',
                 'max:40',
                 'distinct',
-                Rule::unique('animals', 'ear_tag'),
+                new UniqueEarTagInAccount(UniqueEarTagInAccount::tenantFor(
+                    $this->user()->tenant_id,
+                    Animal::query()->withoutGlobalScopes()->whereKey($this->integer('animal_id'))->value('farm_id'),
+                )),
             ],
             'calves.*.name' => ['exclude_unless:event_type,calving', 'nullable', 'string', 'max:100'],
             'calves.*.sex' => ['exclude_unless:event_type,calving', 'required', Rule::in(['female', 'male'])],

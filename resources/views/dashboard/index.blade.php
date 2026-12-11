@@ -84,7 +84,7 @@
                                 <label class="db-cover-button">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
                                     <span>{{ $coverPhoto ? 'Cambiar foto' : 'Poner mi foto' }}</span>
-                                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" onchange="if (this.files.length) { this.closest('label').classList.add('is-loading'); this.form.requestSubmit(); }">
+                                    <input id="cover-photo-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp" onchange="if (this.files.length) { this.closest('label').classList.add('is-loading'); this.form.requestSubmit(); }">
                                 </label>
                             </form>
                             @if ($coverPhoto)
@@ -102,6 +102,7 @@
     </section>
 
     <div class="db-body">
+    @include('dashboard.partials.app-home')
     <section class="db-kpis" aria-label="Indicadores clave">
         <a class="db-kpi db-tone-green" href="{{ route('animals.index', ['farm_id' => $farmId]) }}">
             <div class="db-kpi-top">
