@@ -15,3 +15,4 @@ Schedule::command('activitylog:clean --force')->dailyAt('02:30')->withoutOverlap
 Schedule::command('notifications:dispatch-livestock')->dailyAt('06:00')->withoutOverlapping();
 Schedule::command('notifications:dispatch-livestock')->dailyAt('18:00')->withoutOverlapping();
 Schedule::command('weather:record')->hourly()->withoutOverlapping();
+Schedule::command('accounts:prune-unverified')->dailyAt('03:00')->withoutOverlapping();

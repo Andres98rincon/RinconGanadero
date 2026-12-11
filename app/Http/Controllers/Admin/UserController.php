@@ -93,6 +93,11 @@ class UserController extends Controller
         $user = User::query()->create($validated);
         $user->syncRoles(Role::query()->whereIn('id', $roleIds)->get());
         $user->farms()->sync($farmIds);
+
+        if ($user->auth_method === 'password') {
+            rescue(fn () => $user->sendEmailVerificationNotification());
+        }
+
         activity('users')
             ->causedBy($request->user())
             ->performedOn($user)

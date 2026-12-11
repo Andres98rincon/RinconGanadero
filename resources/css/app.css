@@ -4098,3 +4098,6 @@ html[data-theme="dark"] .db-badge.is-info { color: #a9cdee; }
     .pl-client-go { display: none; }
     .db-row { flex-wrap: wrap; }
 }
+
+/* Plataforma · cuentas con correo sin confirmar */
+.pl-client-main .pl-unverified { justify-self: start; margin: 2px 0; font-size: 10.5px; }

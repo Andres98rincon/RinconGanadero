@@ -45,11 +45,12 @@ class TenantController extends Controller
         ]);
 
         $plan = Plan::query()->findOrFail($validated['plan_id']);
-        $tenant = $provisioner->provision($validated, $plan, $plan->is_free ? 0 : (int) ($validated['trial_days'] ?? 0))['tenant'];
+        ['tenant' => $tenant, 'user' => $user] = $provisioner->provision($validated, $plan, $plan->is_free ? 0 : (int) ($validated['trial_days'] ?? 0));
+        rescue(fn () => $user->sendEmailVerificationNotification());
 
         activity('platform')->performedOn($tenant)->causedBy($request->user())->event('tenant_created')->log("Creó la cuenta {$tenant->name}");
 
-        return to_route('platform.tenants.show', $tenant)->with('success', 'La cuenta del cliente quedó creada. Comparte el correo y la contraseña con el cliente por un canal privado.');
+        return to_route('platform.tenants.show', $tenant)->with('success', 'La cuenta del cliente quedó creada. Le enviamos un correo para que confirme su dirección. Comparte la contraseña con el cliente por un canal privado.');
     }
 
     /** Acciones rápidas: suspender, reactivar o regalar días de prueba. */

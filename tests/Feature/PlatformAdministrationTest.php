@@ -10,8 +10,10 @@ use App\Models\SubscriptionPayment;
 use App\Models\SupportTicket;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Notifications\VerifyAccountEmail;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -120,6 +122,7 @@ class PlatformAdministrationTest extends TestCase
     public function test_owner_creates_a_client_account_with_trial_days(): void
     {
         $this->freezeSecond();
+        Notification::fake();
         $plan = Plan::query()->where('slug', 'profesional')->firstOrFail();
 
         $this->post(route('platform.tenants.store'), [
@@ -139,6 +142,7 @@ class PlatformAdministrationTest extends TestCase
         $this->assertSame(now()->addDays(20)->toDateTimeString(), $tenant->trial_ends_at->toDateTimeString());
         $this->assertTrue($admin->hasRole(AccessControl::ADMIN_ROLE));
         $this->assertSame(1, $tenant->farms()->count());
+        Notification::assertSentTo($admin, VerifyAccountEmail::class);
     }
 
     public function test_owner_suspends_reactivates_and_grants_trial_days(): void

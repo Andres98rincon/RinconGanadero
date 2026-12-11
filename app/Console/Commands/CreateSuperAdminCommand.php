@@ -62,6 +62,7 @@ class CreateSuperAdminCommand extends Command
             'email' => $email,
             'password' => Hash::make($password),
         ]);
+        $user->forceFill(['email_verified_at' => now()])->save();
         $user->assignRole($role);
 
         $this->components->info("Superadministrador {$user->email} creado.");

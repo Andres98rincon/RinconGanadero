@@ -137,4 +137,58 @@ class GooglePreregistrationTest extends TestCase
             'account_status' => 'active',
         ]);
     }
+
+    public function test_client_with_a_confirmed_email_and_password_can_also_sign_in_with_google(): void
+    {
+        $this->logOutTestUser();
+        $user = User::factory()->create(['email' => 'cliente@hatosoft.test', 'password' => 'ClaveSegura2026']);
+        Socialite::fake('google', GoogleUser::fake([
+            'id' => 'google-sub-client',
+            'email' => 'Cliente@hatosoft.test',
+            'email_verified' => true,
+        ]));
+
+        $this->get(route('google.callback'))->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'google_id' => 'google-sub-client', 'auth_method' => 'password']);
+
+        auth()->guard('web')->logout();
+        $this->get(route('google.callback'))->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_password_account_with_an_unconfirmed_email_is_not_linked_to_google(): void
+    {
+        $this->logOutTestUser();
+        $user = User::factory()->unverified()->create(['email' => 'sinconfirmar@hatosoft.test', 'password' => 'ClaveSegura2026']);
+        Socialite::fake('google', GoogleUser::fake([
+            'id' => 'google-sub-owner',
+            'email' => 'sinconfirmar@hatosoft.test',
+            'email_verified' => true,
+        ]));
+
+        $this->get(route('google.callback'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error', 'Antes de entrar con Google, confirma tu correo con el enlace que te enviamos o entra con tu contraseña.');
+
+        $this->assertGuest();
+        $this->assertNull($user->fresh()->google_id);
+    }
+
+    public function test_inactive_password_account_cannot_sign_in_with_google(): void
+    {
+        $this->logOutTestUser();
+        $user = User::factory()->create(['email' => 'inactivo@hatosoft.test', 'account_status' => 'inactive']);
+        Socialite::fake('google', GoogleUser::fake([
+            'id' => 'google-sub-inactive',
+            'email' => 'inactivo@hatosoft.test',
+            'email_verified' => true,
+        ]));
+
+        $this->get(route('google.callback'))->assertRedirect(route('login'));
+
+        $this->assertGuest();
+        $this->assertNull($user->fresh()->google_id);
+    }
 }

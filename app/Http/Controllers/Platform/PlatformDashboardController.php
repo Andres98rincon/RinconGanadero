@@ -27,6 +27,9 @@ class PlatformDashboardController extends Controller
         $tenants = Tenant::query()
             ->with('plan')
             ->withCount(['users', 'farms'])
+            ->withExists(['users as owner_email_unverified' => fn ($query) => $query
+                ->whereColumn('users.email', 'tenants.contact_email')
+                ->whereNull('users.email_verified_at')])
             ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('contact_email', 'like', "%{$search}%")))

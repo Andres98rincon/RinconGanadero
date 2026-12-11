@@ -225,6 +225,9 @@
                                 <span class="db-avatar pl-client-avatar" aria-hidden="true">{{ $initials($tenant->name) ?: '?' }}</span>
                                 <div class="pl-client-main">
                                     <strong>{{ $tenant->name }}</strong>
+                                    @if ($tenant->owner_email_unverified)
+                                        <span class="db-badge is-warning pl-unverified" title="El cliente aún no abre el enlace del correo de confirmación">Correo sin verificar</span>
+                                    @endif
                                     <small>{{ $tenant->contact_email ?: 'Sin correo' }}{{ $tenant->contact_phone ? ' · '.$tenant->contact_phone : '' }}</small>
                                 </div>
                                 <div class="pl-client-plan">

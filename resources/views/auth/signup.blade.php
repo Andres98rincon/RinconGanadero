@@ -55,6 +55,11 @@
             <label for="password_confirmation">Confirmar contraseña</label>
             <input class="control" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
         </div>
+        <div aria-hidden="true" style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;">
+            <label for="website">No llenes este campo</label>
+            <input id="website" name="website" type="text" value="" tabindex="-1" autocomplete="off">
+        </div>
+        <p class="field-hint">Te enviaremos un correo para confirmar que es tuyo antes de entrar.</p>
         <label class="auth-remember"><input type="checkbox" name="terms" value="1" @checked(old('terms')) required> <span>Autorizo el tratamiento de mis datos para usar la plataforma.</span></label>
         <button class="button button-primary auth-submit" type="submit">Crear mi cuenta <span aria-hidden="true">→</span></button>
     </form>

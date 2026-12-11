@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\AccessControl;
+use App\Notifications\VerifyAccountEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -25,7 +26,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'account_status', 'auth_method'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements HasMedia
+class User extends Authenticatable implements HasMedia, MustVerifyEmail
 {
     protected $attributes = [
         'account_status' => 'active',
@@ -54,6 +55,12 @@ class User extends Authenticatable implements HasMedia
         static::creating(function (User $user): void {
             $user->tenant_id ??= auth()->user()?->tenant_id;
         });
+    }
+
+    /** Envía el correo de Rincón Ganadero para confirmar el correo de la cuenta. */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify((new VerifyAccountEmail)->locale('es'));
     }
 
     public function isActive(): bool

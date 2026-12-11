@@ -68,7 +68,7 @@ Route::middleware(['guest', 'throttle:10,1'])->group(function (): void {
     Route::post('crear-cuenta', [TenantRegistrationController::class, 'store'])->name('signup.store');
 });
 
-Route::middleware(['auth', EnsureAccountIsActive::class, EnforceSubscription::class])->group(function (): void {
+Route::middleware(['auth', EnsureAccountIsActive::class, 'verified', EnforceSubscription::class])->group(function (): void {
     Route::prefix('mi-plan')->name('billing.')->group(function (): void {
         Route::get('/', [BillingController::class, 'index'])->middleware('can:billing.manage')->name('index');
         Route::post('cotizar', [BillingController::class, 'quote'])->middleware(['can:billing.manage', 'throttle:30,1'])->name('quote');

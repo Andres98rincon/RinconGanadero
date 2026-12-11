@@ -45,7 +45,7 @@ class GoogleAuthController extends Controller
                 if (
                     mb_strtolower($linkedUser->email) !== $email
                     || ! $linkedUser->isActive()
-                    || $linkedUser->auth_method !== 'google'
+                    || ! in_array($linkedUser->auth_method, ['google', 'password'], true)
                 ) {
                     return null;
                 }
@@ -59,6 +59,15 @@ class GoogleAuthController extends Controller
             }
 
             $preregisteredUser = User::query()->whereRaw('LOWER(email) = ?', [$email])->lockForUpdate()->first();
+
+            if ($preregisteredUser && $this->canLinkPasswordAccount($preregisteredUser)) {
+                $preregisteredUser->forceFill([
+                    'google_id' => $googleId,
+                    'first_login_at' => $preregisteredUser->first_login_at ?? now(),
+                ])->save();
+
+                return $preregisteredUser;
+            }
 
             if (
                 ! $preregisteredUser
@@ -81,6 +90,12 @@ class GoogleAuthController extends Controller
         });
 
         if (! $user) {
+            $passwordAccount = User::query()->whereRaw('LOWER(email) = ?', [$email])->where('auth_method', 'password')->first();
+
+            if ($passwordAccount && $passwordAccount->isActive() && ! $passwordAccount->hasVerifiedEmail()) {
+                return $this->reject('Antes de entrar con Google, confirma tu correo con el enlace que te enviamos o entra con tu contraseña.', $email);
+            }
+
             return $this->reject('Esta cuenta no está autorizada para ingresar. Solicita acceso al administrador.', $email);
         }
 
@@ -94,6 +109,19 @@ class GoogleAuthController extends Controller
             ->log('Inicio de sesión mediante Google');
 
         return to_route('dashboard')->with('success', 'Sesión iniciada correctamente.');
+    }
+
+    /**
+     * Una cuenta con contraseña puede empezar a entrar también con Google si está activa, aún no tiene Google
+     * vinculado y ya confirmó su correo. Sin esa confirmación, quien creó la cuenta pudo usar un correo ajeno y
+     * seguiría entrando con su contraseña a la cuenta del verdadero dueño del correo. La contraseña sigue sirviendo.
+     */
+    private function canLinkPasswordAccount(User $user): bool
+    {
+        return $user->auth_method === 'password'
+            && $user->isActive()
+            && $user->google_id === null
+            && $user->hasVerifiedEmail();
     }
 
     private function isConfigured(): bool

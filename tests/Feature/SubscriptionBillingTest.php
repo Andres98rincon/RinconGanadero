@@ -10,9 +10,11 @@ use App\Models\SubscriptionPayment;
 use App\Models\SupportTicket;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Notifications\VerifyAccountEmail;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -87,6 +89,7 @@ class SubscriptionBillingTest extends TestCase
     public function test_signup_creates_the_account_its_administrator_and_first_farm(): void
     {
         $this->logOutTestUser();
+        Notification::fake();
 
         $this->post(route('signup.store'), [
             'account_name' => 'Ganadería La Esperanza',
@@ -98,7 +101,7 @@ class SubscriptionBillingTest extends TestCase
             'password' => 'ClaveSegura2026',
             'password_confirmation' => 'ClaveSegura2026',
             'terms' => '1',
-        ])->assertSessionHasNoErrors()->assertRedirect(route('dashboard'));
+        ])->assertSessionHasNoErrors()->assertRedirect(route('verification.notice'));
 
         $user = User::query()->where('email', 'laura@example.test')->firstOrFail();
         $tenant = $user->tenant;
@@ -109,6 +112,8 @@ class SubscriptionBillingTest extends TestCase
         $this->assertSame('free', $tenant->subscriptionState());
         $this->assertSame(['La Esperanza'], $tenant->farms()->pluck('name')->all());
         $this->assertTrue($user->farms()->whereKey($tenant->farms()->value('id'))->exists());
+        $this->assertFalse($user->hasVerifiedEmail());
+        Notification::assertSentTo($user, VerifyAccountEmail::class);
     }
 
     public function test_signup_starts_a_trial_when_the_registration_plan_has_trial_days(): void
@@ -126,7 +131,7 @@ class SubscriptionBillingTest extends TestCase
             'password' => 'ClaveSegura2026',
             'password_confirmation' => 'ClaveSegura2026',
             'terms' => '1',
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('verification.notice'));
 
         $tenant = User::query()->where('email', 'pedro@example.test')->firstOrFail()->tenant;
         $this->assertSame('trial', $tenant->subscriptionState());
