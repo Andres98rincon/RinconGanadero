@@ -52,6 +52,7 @@ class PlatformDashboardController extends Controller
 
         return view('platform.index', [
             'expiringSoon' => $expiringSoon,
+            'stateCounts' => $allTenants->countBy(fn (Tenant $tenant): string => $tenant->subscriptionState()),
             'usageStats' => [
                 'farms' => Farm::query()->withoutGlobalScopes()->whereNull('deleted_at')->count(),
                 'animals' => Animal::query()->withoutGlobalScopes()->whereNull('deleted_at')->where('status', 'active')->count(),

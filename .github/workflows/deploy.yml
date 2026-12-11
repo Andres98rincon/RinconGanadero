@@ -70,13 +70,19 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          printf 'Host hostinger\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  StrictHostKeyChecking accept-new\n  ConnectTimeout 20\n' \
+          printf 'Host hostinger\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  StrictHostKeyChecking accept-new\n  ConnectTimeout 30\n  ServerAliveInterval 15\n  ServerAliveCountMax 8\n' \
             "$SSH_HOST" "$SSH_PORT" "$SSH_USER" > ~/.ssh/config
           chmod 600 ~/.ssh/config
-          ssh hostinger 'echo "Conexión SSH correcta con $(hostname)"' || {
-            echo "::error::No se pudo conectar por SSH. Revisa SSH_HOST (IP), SSH_PORT (65002), SSH_USER y que la llave pública esté agregada en Hostinger."
-            exit 1
-          }
+          # Hostinger a veces rechaza o demora la primera conexión: se reintenta antes de fallar.
+          for attempt in 1 2 3 4 5 6; do
+            if ssh hostinger 'echo "Conexión SSH correcta con $(hostname)"'; then
+              exit 0
+            fi
+            echo "Intento $attempt de conexión SSH falló; se reintenta en $((attempt * 15)) s."
+            sleep $((attempt * 15))
+          done
+          echo "::error::No se pudo conectar por SSH tras 6 intentos. Revisa SSH_HOST (IP), SSH_PORT (65002), SSH_USER y que la llave pública esté agregada en Hostinger."
+          exit 1
 
       # El build se copia a public_html (lo que sirve el dominio) y a laravel/public, que es
       # donde Laravel lee manifest.json. Si solo se copiara a uno, las páginas apuntarían a
@@ -86,12 +92,22 @@ jobs:
       # copiado quedaría como cambio local y git pull se negaría a continuar. La copia del
       # manifest que pudiera quedar en git se descarta, porque el build siempre llega de aquí.
       - name: Actualizar el código en el servidor
-        run: ssh hostinger "cd '${{ secrets.DEPLOY_PATH }}' && (git checkout -- public/build 2>/dev/null || true) && git pull --ff-only origin main"
+        run: |
+          for attempt in 1 2 3; do
+            ssh hostinger "cd '${{ secrets.DEPLOY_PATH }}' && (git checkout -- public/build 2>/dev/null || true) && git pull --ff-only origin main" && exit 0
+            echo "Reintentando la actualización del código ($attempt)…"; sleep 20
+          done
+          exit 1
 
       - name: Subir public/build
         run: |
-          rsync -az public/build/ "hostinger:${{ secrets.PUBLIC_PATH }}/build/"
-          rsync -az public/build/ "hostinger:${{ secrets.DEPLOY_PATH }}/public/build/"
+          for target in "${{ secrets.PUBLIC_PATH }}/build/" "${{ secrets.DEPLOY_PATH }}/public/build/"; do
+            for attempt in 1 2 3; do
+              rsync -az public/build/ "hostinger:$target" && break
+              [ "$attempt" = 3 ] && exit 1
+              echo "Reintentando la subida a $target ($attempt)…"; sleep 20
+            done
+          done
 
       - name: Ejecutar deploy.sh en el servidor
         run: ssh hostinger "cd '${{ secrets.DEPLOY_PATH }}' && bash deploy.sh"
