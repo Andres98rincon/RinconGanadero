@@ -3,8 +3,9 @@
 namespace Tests\Unit;
 
 use App\Models\Animal;
-use App\Models\NotificationPreference;
 use App\Models\Farm;
+use App\Models\NotificationPreference;
+use App\Models\ReproductiveEvent;
 use App\Services\LivestockNotificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -35,6 +36,29 @@ class LivestockNotificationServiceTest extends TestCase
         $this->assertDatabaseHas('notification_deliveries', ['user_id' => $user->id, 'farm_id' => $farm->id]);
         $this->assertCount(1, $user->fresh()->notifications);
         $this->assertSame('Vacuna de prueba', $user->fresh()->notifications->first()->data['title']);
+    }
+
+    public function test_data_insight_is_notified_once_per_period_instead_of_every_day(): void
+    {
+        $this->travelTo(now()->startOfDay());
+        $user = auth()->user();
+        $farm = Farm::factory()->create();
+        $user->farms()->attach($farm);
+        $cow = Animal::factory()->create(['farm_id' => $farm->id, 'ear_tag' => '214', 'name' => 'Canela', 'sex' => 'female', 'reproductive_status' => 'lactating']);
+        ReproductiveEvent::factory()->create(['animal_id' => $cow->id, 'event_type' => 'calving', 'event_date' => today()->subDays(100)->toDateString()]);
+        $cow->forceFill(['reproductive_status' => 'lactating'])->save();
+        NotificationPreference::query()->create(['user_id' => $user->id, 'enabled' => true, 'lead_days' => 1]);
+        $service = app(LivestockNotificationService::class);
+
+        $this->assertSame(1, $service->dispatchUpcoming());
+        $this->assertSame('214 Canela lleva 100 días sin preñez', $user->fresh()->notifications->first()->data['title']);
+        $this->assertSame('insight', $user->fresh()->notifications->first()->data['kind']);
+
+        $this->travel(1)->days();
+        $this->assertSame(0, app(LivestockNotificationService::class)->dispatchUpcoming());
+
+        $this->travel(30)->days();
+        $this->assertSame(1, app(LivestockNotificationService::class)->dispatchUpcoming());
     }
 
     public function test_disabled_preferences_prevent_dispatch(): void

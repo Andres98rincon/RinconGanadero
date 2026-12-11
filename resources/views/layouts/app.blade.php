@@ -122,6 +122,26 @@
                 </a>
                 @endcan
                 @can('animals.view')
+                <a class="nav-link {{ request()->routeIs('workday.*') ? 'active' : '' }}" href="{{ route('workday.index') }}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg> Modo jornada
+                </a>
+                @endcan
+                @can('animals.view')
+                <a class="nav-link {{ request()->routeIs('voice.*') ? 'active' : '' }}" href="{{ route('voice.index') }}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg> Registro por voz
+                </a>
+                @endcan
+                @can('dashboard.view')
+                <a class="nav-link {{ request()->routeIs('weekly-summary.*') ? 'active' : '' }}" href="{{ route('weekly-summary.show') }}" @navLock('weekly-summary.show')>
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h3M8 17h8"/></svg> Resumen semanal
+                </a>
+                @endcan
+                @can('animals.view')
+                <a class="nav-link {{ request()->routeIs('insights.*') ? 'active' : '' }}" href="{{ route('insights.index') }}" @navLock('insights.index')>
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/><path d="M9 21h6M12 6v4M12 13h.01"/></svg> Alertas del hato
+                </a>
+                @endcan
+                @can('animals.view')
                 <a class="nav-link {{ request()->routeIs('animals.*') ? 'active' : '' }}" href="{{ route('animals.index') }}" @navLock('animals.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8 4 5 2 7l2 5v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4l2-5-2-2-3 3z"/><path d="M9 12h.01M15 12h.01M9 16h6"/></svg> {{ __('ui.menu.animals') }}
                 </a>

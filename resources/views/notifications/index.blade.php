@@ -19,6 +19,8 @@
         'announcement' => ['icon' => '📣', 'tone' => 'amber', 'label' => 'Aviso de la plataforma'],
         'support' => ['icon' => '💬', 'tone' => 'blue', 'label' => 'Soporte'],
         'billing' => ['icon' => '💳', 'tone' => 'amber', 'label' => 'Mi plan'],
+        'insight' => ['icon' => '🧠', 'tone' => 'violet', 'label' => 'Alerta inteligente'],
+        'summary' => ['icon' => '📊', 'tone' => 'green', 'label' => 'Resumen semanal'],
     ];
     $leadOptions = [0 => 'El mismo día', 1 => '1 día antes', 3 => '3 días antes', 7 => '1 semana antes', 14 => '2 semanas antes'];
     $today = \Carbon\CarbonImmutable::today();

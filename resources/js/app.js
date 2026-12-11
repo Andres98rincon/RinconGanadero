@@ -3,6 +3,9 @@ import select2 from 'select2';
 import Swal from 'sweetalert2';
 import './offline-sync';
 import './demo-player';
+import './voice';
+import './workday';
+import './photo-weight';
 import { showLoading, startSubmitLoading } from './loading';
 
 select2(window, $);
@@ -796,6 +799,14 @@ importFile?.addEventListener('change', () => {
 
 const authMethodSelect = document.querySelector('[data-auth-method-select]');
 const passwordField = document.querySelector('#password');
+
+const syncInvitationFields = () => {
+	const isInvitation = authMethodSelect?.value === 'invitation';
+	document.querySelectorAll('[data-hide-on-invitation]').forEach((field) => { field.hidden = isInvitation; });
+	document.querySelectorAll('[data-show-on-invitation]').forEach((field) => { field.hidden = ! isInvitation; });
+};
+syncInvitationFields();
+$(authMethodSelect).on('change', syncInvitationFields);
 
 authMethodSelect?.addEventListener('change', () => {
 	const userForm = authMethodSelect.closest('form');

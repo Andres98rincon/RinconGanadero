@@ -16,4 +16,5 @@ Schedule::command('notifications:dispatch-livestock')->dailyAt('06:00')->without
 Schedule::command('notifications:dispatch-livestock')->dailyAt('18:00')->withoutOverlapping();
 Schedule::command('weather:record')->hourly()->withoutOverlapping();
 Schedule::command('billing:send-reminders')->dailyAt('08:00')->withoutOverlapping();
+Schedule::command('summary:send-weekly')->weeklyOn(1, '07:00')->withoutOverlapping();
 Schedule::command('accounts:prune-unverified')->dailyAt('03:00')->withoutOverlapping();

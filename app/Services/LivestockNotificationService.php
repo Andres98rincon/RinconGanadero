@@ -24,8 +24,11 @@ class LivestockNotificationService
         'vaccination' => 'Vacunaciones', 'calving' => 'Partos', 'treatment' => 'Tratamientos',
         'deworming' => 'Desparasitaciones', 'weighing' => 'Pesajes', 'health_check' => 'Controles veterinarios',
         'medication_expiry' => 'Vencimiento de medicamentos', 'supply_expiry' => 'Vencimiento de insumos', 'reminder' => 'Calendario',
-        'weather' => 'Alertas de lluvia fuerte', 'pasture' => 'Rotación de potreros',
+        'weather' => 'Alertas de lluvia fuerte', 'pasture' => 'Rotación de potreros', 'insight' => 'Alertas inteligentes del hato',
     ];
+
+    /** @var array<string, Collection<int, array<string, mixed>>> Alertas ya calculadas por grupo de fincas durante este envío. */
+    private array $insightsByFarms = [];
 
     /** Días hacia adelante en los que se avisa de lluvias fuertes. */
     private const WEATHER_ALERT_MAX_DAYS = 3;
@@ -33,6 +36,7 @@ class LivestockNotificationService
     public function __construct(
         private readonly WeatherService $weather,
         private readonly WeatherAdvisor $weatherAdvisor,
+        private readonly HerdInsightService $insights,
     ) {}
 
     public function dispatchUpcoming(?CarbonImmutable $today = null): int
@@ -67,12 +71,15 @@ class LivestockNotificationService
             if (in_array('pasture', $allowed, true)) {
                 $this->pastureEvents($farmIds->all(), $today)->each(fn (array $event) => $events->push($event));
             }
+            if (in_array('insight', $allowed, true) || ! $preferences->categories) {
+                $this->insightEvents($farmIds->all(), $today)->each(fn (array $event) => $events->push($event));
+            }
             if (in_array('weather', $allowed, true)) {
                 $this->weatherEvents($farmIds->all(), $today, $preferences->lead_days)->each(fn (array $event) => $events->push($event));
             }
 
             foreach ($events as $event) {
-                $key = $event['kind'].':'.$event['source_id'].':'.$event['date'];
+                $key = $event['dedupe_key'] ?? $event['kind'].':'.$event['source_id'].':'.$event['date'];
                 $delivery = NotificationDelivery::firstOrCreate(
                     ['user_id' => $user->id, 'reminder_key' => $key],
                     ['farm_id' => $event['farm_id'], 'sent_at' => now()],
@@ -203,6 +210,32 @@ class LivestockNotificationService
     private function animalEvent(AnimalEvent $event): array
     {
         return ['kind' => $event->event_type, 'source_id' => $event->id, 'title' => $event->title ?: (AnimalEventController::TYPES[$event->event_type] ?? 'Evento ganadero'), 'body' => $event->description, 'date' => $event->due_date->toDateString(), 'farm_id' => $event->animal->farm_id, 'animal_id' => $event->animal_id, 'animal_name' => $event->animal->name ?: $event->animal->ear_tag, 'url' => route('animals.show', $event->animal_id)];
+    }
+
+    /**
+     * Alertas detectadas en los datos. Se avisa una vez por alerta y periodo (por ejemplo, cada 30 días
+     * mientras una vaca siga abierta), no todos los días.
+     *
+     * @param  list<int>  $farmIds
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function insightEvents(array $farmIds, CarbonImmutable $today): Collection
+    {
+        sort($farmIds);
+        $cacheKey = implode(',', $farmIds);
+        $this->insightsByFarms[$cacheKey] ??= $this->insights->forFarms($farmIds, $today);
+
+        return $this->insightsByFarms[$cacheKey]->map(fn (array $insight): array => [
+            'kind' => 'insight',
+            'source_id' => $insight['key'],
+            'dedupe_key' => 'insight:'.$insight['key'].':'.$insight['bucket'],
+            'severity' => $insight['severity'],
+            'title' => $insight['title'],
+            'body' => $insight['body'],
+            'date' => $today->toDateString(),
+            'farm_id' => $insight['farm_id'],
+            'url' => $insight['url'],
+        ]);
     }
 
     /** @return array<string, mixed> */

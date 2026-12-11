@@ -8,6 +8,7 @@ use App\Models\Farm;
 use App\Models\FinancialTransaction;
 use App\Models\ReproductiveEvent;
 use App\Models\Species;
+use App\Services\HerdInsightService;
 use App\Services\LivestockNewsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder;
@@ -86,7 +87,13 @@ class DashboardController extends Controller
         $recentActivity = $this->recentActivity($farmId);
         $financeTrend = $this->financeTrend($farmId);
 
+        $insights = $request->user()->can('animals.view')
+            ? app(HerdInsightService::class)->forFarms($farmId ? [(int) $farmId] : $request->user()->accessibleFarmIds())
+            : collect();
+
         return view('dashboard.index', [
+            'insights' => $insights->take(4),
+            'insightCount' => $insights->count(),
             'news' => app(LivestockNewsService::class)->latest(),
             'filters' => $filters,
             'farms' => Farm::query()->orderBy('name')->get(['id', 'name', 'code']),

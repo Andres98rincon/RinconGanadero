@@ -17,6 +17,8 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\MediaLibrary\HasMedia;
@@ -25,7 +27,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'account_status', 'auth_method'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements HasMedia, MustVerifyEmail
 {
     protected $attributes = [
@@ -34,7 +36,7 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     ];
 
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, InteractsWithMedia, LogsActivity, Notifiable;
+    use HasFactory, HasRoles, InteractsWithMedia, LogsActivity, Notifiable, TwoFactorAuthenticatable;
 
     /**
      * Get the attributes that should be cast.
@@ -46,6 +48,7 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'first_login_at' => 'datetime',
+            'invited_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -69,6 +72,33 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     }
 
     /** Cuenta (cliente) a la que pertenece. Nulo solo para usuarios anteriores a la venta por suscripción. */
+    /**
+     * Días que dura vigente el enlace de una invitación por correo.
+     */
+    public const INVITATION_DAYS = 7;
+
+    public function hasPendingInvitation(): bool
+    {
+        return $this->account_status === 'pending' && $this->invited_at !== null;
+    }
+
+    /**
+     * Enlace firmado de la invitación. Lleva la fecha del envío: al reenviarla, los enlaces anteriores dejan de servir.
+     */
+    public function invitationUrl(): string
+    {
+        return URL::temporarySignedRoute(
+            'invitations.show',
+            $this->invited_at->copy()->addDays(self::INVITATION_DAYS),
+            ['user' => $this->getKey(), 'sent' => $this->invited_at->getTimestamp()],
+        );
+    }
+
+    public function inviter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'invited_by');
+    }
+
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
@@ -122,6 +152,16 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
             ->where('farm_user.user_id', $this->getKey())
             ->when($this->tenant_id, fn (QueryBuilder $query, int $tenantId) => $query->where('farms.tenant_id', $tenantId))
             ->select('farm_user.farm_id');
+    }
+
+    /**
+     * Ids de las fincas que la persona puede ver.
+     *
+     * @return list<int>
+     */
+    public function accessibleFarmIds(): array
+    {
+        return Farm::query()->withoutGlobalScopes()->whereIn('id', $this->accessibleFarmIdsQuery())->orderBy('id')->pluck('id')->map(fn ($id): int => (int) $id)->all();
     }
 
     public function canAccessFarm(?int $farmId): bool

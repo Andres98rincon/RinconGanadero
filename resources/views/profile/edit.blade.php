@@ -161,10 +161,17 @@
                     </footer>
                 </form>
             </section>
+
+            @include('profile.partials.two-factor')
         </div>
     </div>
 
     <script>
+        document.querySelector('[data-copy-codes]')?.addEventListener('click', async (event) => {
+            await navigator.clipboard?.writeText(event.currentTarget.dataset.copyCodes);
+            event.currentTarget.textContent = 'Copiados ✓';
+        });
+
         document.querySelectorAll('[data-toggle-password]').forEach((button) => {
             button.addEventListener('click', () => {
                 const input = button.parentElement.querySelector('input');

@@ -37,7 +37,13 @@
                                 <span class="tag {{ $user->account_status === 'active' ? 'tag-active' : 'tag-muted' }}">
                                     {{ ['pending' => 'Pendiente', 'active' => 'Activa', 'inactive' => 'Inactiva'][$user->account_status] ?? $user->account_status }}
                                 </span>
-                                <small class="animal-sub">{{ $user->auth_method === 'google' ? 'Google' : 'Contraseña' }}</small>
+                                @if ($user->hasPendingInvitation())
+                                    <small class="animal-sub">Invitación enviada {{ $user->invited_at->diffForHumans() }}
+                                        @if ($user->invited_at->copy()->addDays(App\Models\User::INVITATION_DAYS)->isPast()) · <strong class="invitation-expired">vencida</strong> @endif
+                                    </small>
+                                @else
+                                    <small class="animal-sub">{{ $user->auth_method === 'google' ? 'Google' : 'Contraseña' }}</small>
+                                @endif
                             </td>
                             <td>
                                 @foreach ($user->roles as $role)
@@ -48,6 +54,12 @@
                             <td>
                                 <div class="admin-actions">
                                     @can('update', $user)
+                                        @if ($user->hasPendingInvitation())
+                                            <form method="POST" action="{{ route('admin.users.invitation.resend', $user) }}">
+                                                @csrf
+                                                <button class="button button-secondary button-small" type="submit">Reenviar invitación</button>
+                                            </form>
+                                        @endif
                                         <a class="button button-secondary button-small" href="{{ route('admin.users.edit', $user) }}">Editar</a>
                                     @endcan
                                     @can('delete', $user)

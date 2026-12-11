@@ -139,6 +139,70 @@
         </section>
     </div>
 
+    <section class="pw" data-photo-estimator data-divisor="{{ \App\Http\Controllers\WeightController::TAPE_ESTIMATE_DIVISOR }}" aria-labelledby="pw-title">
+        <header class="pw-head">
+            <div>
+                <span class="eyebrow">Sin cinta a la mano</span>
+                <h2 id="pw-title">📸 Estimar con una foto</h2>
+                <p>Toma una foto del animal de perfil con un objeto de medida conocida al lado (una vara de 1 metro, la manga, una puerta). Marca 6 puntos y calculamos las medidas. La foto se procesa en tu celular y no se sube a ningún lado.</p>
+            </div>
+            <label class="button button-primary pw-pick">
+                <input type="file" accept="image/*" capture="environment" data-photo-input hidden>
+                Tomar o elegir foto
+            </label>
+        </header>
+
+        <div class="pw-body" data-photo-body hidden>
+            <div class="pw-stage">
+                <div class="pw-canvas" data-photo-stage>
+                    <img alt="Foto del animal para estimar el peso" data-photo-image>
+                    <svg data-photo-overlay aria-hidden="true"></svg>
+                </div>
+                <p class="pw-tip">Toca la foto para poner cada punto; arrástralos para ajustarlos. Usa dos dedos para hacer zoom en el celular.</p>
+            </div>
+
+            <div class="pw-panel">
+                <ol class="pw-steps" data-photo-steps>
+                    <li data-step="ref" class="is-ref"><strong>1. Referencia</strong> Toca los dos extremos del objeto de medida conocida.</li>
+                    <li data-step="length" class="is-length"><strong>2. Largo corporal</strong> Punta del hombro y punta de la nalga (isquion).</li>
+                    <li data-step="depth" class="is-depth"><strong>3. Profundidad del pecho</strong> Lomo detrás de la cruz y el piso del pecho, justo detrás de las patas delanteras.</li>
+                </ol>
+
+                <div class="pw-fields">
+                    <div class="field">
+                        <label for="pw-ref">Medida de la referencia *</label>
+                        <span class="vc-input-suffix"><input class="control" id="pw-ref" type="number" inputmode="decimal" min="20" max="500" step="0.5" value="100" data-photo-ref><b>cm</b></span>
+                    </div>
+                    <div class="field">
+                        <label for="pw-condition">Condición corporal</label>
+                        <select class="control" id="pw-condition" data-photo-condition data-no-select2>
+                            <option value="2.55">Flaca</option>
+                            <option value="2.7" selected>Normal</option>
+                            <option value="2.85">Gorda / preñez avanzada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pw-result" aria-live="polite">
+                    <dl>
+                        <div><dt>Largo corporal</dt><dd data-photo-length>—</dd></div>
+                        <div><dt>Profundidad del pecho</dt><dd data-photo-depth>—</dd></div>
+                        <div><dt>Perímetro torácico estimado</dt><dd data-photo-girth>—</dd></div>
+                    </dl>
+                    <p class="pw-weight"><span>Peso aproximado</span><strong data-photo-weight>—</strong><small data-photo-range></small></p>
+                    <p class="pw-warning" data-photo-warning hidden></p>
+                </div>
+
+                <div class="pw-actions">
+                    <button type="button" class="button button-secondary" data-photo-undo>Deshacer punto</button>
+                    <button type="button" class="button button-secondary" data-photo-reset>Empezar de nuevo</button>
+                    <button type="button" class="button button-primary" data-photo-use disabled>Usar estas medidas ↑</button>
+                </div>
+                <p class="pw-disclaimer">La foto da una referencia menos exacta que la cinta (±15 %): el animal debe estar de lado y derecho, y la referencia junto a él, a la misma distancia de la cámara.</p>
+            </div>
+        </div>
+    </section>
+
     <script>
         (() => {
             const root = document.querySelector('[data-weight-estimator]');

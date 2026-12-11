@@ -27,6 +27,8 @@ use App\Http\Controllers\GeocodingController;
 use App\Http\Controllers\GeospatialLookupController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\GoogleSignupController;
+use App\Http\Controllers\HerdInsightController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MedicationDoseController;
 use App\Http\Controllers\MilkProductionController;
@@ -48,8 +50,12 @@ use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\ReproductiveEventController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\TenantRegistrationController;
+use App\Http\Controllers\TwoFactorAuthenticationController;
+use App\Http\Controllers\VoiceCommandController;
 use App\Http\Controllers\WeatherController;
+use App\Http\Controllers\WeeklySummaryController;
 use App\Http\Controllers\WeightController;
+use App\Http\Controllers\WorkdayController;
 use App\Http\Middleware\EnforceSubscription;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Models\Animal;
@@ -68,6 +74,8 @@ Route::middleware(['guest', 'throttle:10,1'])->group(function (): void {
     Route::get('crear-cuenta', [TenantRegistrationController::class, 'create'])->name('signup');
     Route::post('crear-cuenta', [TenantRegistrationController::class, 'store'])->name('signup.store');
     Route::get('crear-cuenta/google', [GoogleSignupController::class, 'create'])->name('signup.google');
+    Route::get('invitacion/{user}', [InvitationController::class, 'show'])->name('invitations.show');
+    Route::post('invitacion/{user}', [InvitationController::class, 'accept'])->name('invitations.accept');
     Route::post('crear-cuenta/google', [GoogleSignupController::class, 'store'])->name('signup.google.store');
 });
 
@@ -120,6 +128,10 @@ Route::middleware(['auth', EnsureAccountIsActive::class, 'verified', EnforceSubs
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::post('profile/dos-pasos', [TwoFactorAuthenticationController::class, 'store'])->middleware('throttle:10,1')->name('profile.two-factor.store');
+    Route::post('profile/dos-pasos/confirmar', [TwoFactorAuthenticationController::class, 'confirm'])->middleware('throttle:6,1')->name('profile.two-factor.confirm');
+    Route::post('profile/dos-pasos/codigos', [TwoFactorAuthenticationController::class, 'recoveryCodes'])->middleware('throttle:6,1')->name('profile.two-factor.recovery-codes');
+    Route::delete('profile/dos-pasos', [TwoFactorAuthenticationController::class, 'destroy'])->middleware('throttle:6,1')->name('profile.two-factor.destroy');
     Route::get('admin/activity-log', [ActivityLogController::class, 'index'])
         ->middleware('can:activity-log.view')
         ->name('admin.activity-log.index');
@@ -137,6 +149,18 @@ Route::middleware(['auth', EnsureAccountIsActive::class, 'verified', EnforceSubs
     Route::get('dashboard', [DashboardController::class, 'index'])
         ->middleware('can:dashboard.view')
         ->name('dashboard');
+    Route::get('voz', [VoiceCommandController::class, 'index'])->middleware('can:animals.view')->name('voice.index');
+    Route::post('voz/interpretar', [VoiceCommandController::class, 'interpret'])->middleware(['can:animals.view', 'throttle:60,1'])->name('voice.interpret');
+    Route::get('voz/lote', [VoiceCommandController::class, 'lotAnimals'])->middleware('can:weights.create')->name('voice.lot.animals');
+    Route::post('voz/lote/linea', [VoiceCommandController::class, 'lotEntry'])->middleware(['can:weights.create', 'throttle:120,1'])->name('voice.lot.entry');
+    Route::get('jornada', [WorkdayController::class, 'index'])->middleware('can:animals.view')->name('workday.index');
+    Route::post('jornada', [WorkdayController::class, 'store'])->middleware('throttle:30,1')->name('workday.store');
+    Route::get('alertas', [HerdInsightController::class, 'index'])
+        ->middleware('can:animals.view')
+        ->name('insights.index');
+    Route::get('resumen-semanal', [WeeklySummaryController::class, 'show'])
+        ->middleware('can:dashboard.view')
+        ->name('weekly-summary.show');
 
     Route::get('calendar', [CalendarController::class, 'index'])
         ->middleware('can:animals.view')
@@ -359,6 +383,9 @@ Route::middleware(['auth', EnsureAccountIsActive::class, 'verified', EnforceSubs
         ->names('admin.breeds')
         ->middleware('can:catalogs.manage');
 
+    Route::post('admin/users/{user}/invitation', [InvitationController::class, 'resend'])
+        ->middleware(['can:update,user', 'throttle:6,1'])
+        ->name('admin.users.invitation.resend');
     Route::resource('admin/users', UserController::class)
         ->except(['show'])
         ->parameters(['users' => 'user'])

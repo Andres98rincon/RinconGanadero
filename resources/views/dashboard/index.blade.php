@@ -126,6 +126,28 @@
         </a>
     </section>
 
+    @if ($insightCount > 0)
+        <section class="db-card db-insights" aria-labelledby="insights-title">
+            <div class="db-card-head">
+                <div class="db-card-title">
+                    <span class="db-card-icon db-tone-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/><path d="M9 21h6M12 6v4M12 13h.01"/></svg></span>
+                    <div><h3 id="insights-title">Alertas del hato</h3><p>{{ $insightCount }} {{ $insightCount === 1 ? 'cosa por revisar' : 'cosas por revisar' }}, detectadas en tus datos</p></div>
+                </div>
+                <a class="db-link" href="{{ route('insights.index') }}">Ver todas →</a>
+                <a class="db-link" href="{{ route('weekly-summary.show') }}">Resumen semanal →</a>
+            </div>
+            <ol class="ins-list">
+                @foreach ($insights as $insight)
+                    <li @class(['ins-item', 'is-high' => $insight['severity'] === 'high'])>
+                        <span class="ins-icon" aria-hidden="true">{{ ['Reproducción' => '❤️', 'Partos' => '🐄', 'Ganancia de peso' => '⚖️', 'Leche' => '🥛'][App\Http\Controllers\HerdInsightController::TYPE_LABELS[$insight['type']]] ?? '•' }}</span>
+                        <div class="ins-main"><strong>{{ $insight['title'] }}</strong><p>{{ $insight['body'] }}</p></div>
+                        <a class="button button-secondary button-small" href="{{ $insight['url'] }}">Ver</a>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+    @endif
+
     <div class="db-grid db-grid-charts">
         <section class="db-card" aria-labelledby="milk-chart-title">
             <div class="db-card-head">

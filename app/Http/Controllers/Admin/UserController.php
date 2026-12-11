@@ -6,6 +6,7 @@ use App\AccessControl;
 use App\Http\Controllers\Controller;
 use App\Models\Farm;
 use App\Models\User;
+use App\Notifications\UserInvitation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,10 +45,10 @@ class UserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $authMethod = $request->input('auth_method', 'password');
+        $authMethod = $request->input('auth_method', $request->filled('password') ? 'password' : 'invitation');
         $request->merge([
             'auth_method' => $authMethod,
-            'account_status' => $request->input('account_status', $authMethod === 'google' ? 'pending' : 'active'),
+            'account_status' => $authMethod === 'invitation' ? 'pending' : $request->input('account_status', $authMethod === 'google' ? 'pending' : 'active'),
         ]);
 
         $validated = $request->validate([
@@ -59,7 +60,7 @@ class UserController extends Controller
                 'confirmed',
                 Password::min(12)->letters()->mixedCase()->numbers(),
             ],
-            'auth_method' => ['required', Rule::in(['password', 'google'])],
+            'auth_method' => ['required', Rule::in(['invitation', 'password', 'google'])],
             'account_status' => ['required', Rule::in(['pending', 'active', 'inactive'])],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['required', 'integer', 'distinct', Rule::in($this->assignableRoleIds($request->user()))],
@@ -89,10 +90,25 @@ class UserController extends Controller
             unset($validated['password']);
         }
 
+        $isInvitation = $validated['auth_method'] === 'invitation';
+
+        if ($isInvitation) {
+            $validated['auth_method'] = 'password';
+            unset($validated['password']);
+        }
+
         $validated['email'] = mb_strtolower($validated['email']);
         $user = User::query()->create($validated);
         $user->syncRoles(Role::query()->whereIn('id', $roleIds)->get());
         $user->farms()->sync($farmIds);
+
+        if ($isInvitation) {
+            $user->forceFill(['invited_at' => now(), 'invited_by' => $request->user()->getKey()])->save();
+            rescue(fn () => $user->notify(new UserInvitation($request->user())));
+            activity('users')->causedBy($request->user())->performedOn($user)->event('invited')->log('Invitó a un usuario por correo');
+
+            return to_route('admin.users.index')->with('success', 'Enviamos la invitación a '.$user->email.'. Tiene '.User::INVITATION_DAYS.' días para aceptarla.');
+        }
 
         if ($user->auth_method === 'password') {
             rescue(fn () => $user->sendEmailVerificationNotification());

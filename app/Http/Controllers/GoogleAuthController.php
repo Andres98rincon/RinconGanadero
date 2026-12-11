@@ -84,7 +84,7 @@ class GoogleAuthController extends Controller
             if (
                 ! $preregisteredUser
                 || $preregisteredUser->account_status !== 'pending'
-                || $preregisteredUser->auth_method !== 'google'
+                || ($preregisteredUser->auth_method !== 'google' && ! $preregisteredUser->hasPendingInvitation())
                 || $preregisteredUser->google_id !== null
             ) {
                 return null;
@@ -94,6 +94,7 @@ class GoogleAuthController extends Controller
                 'google_id' => $googleId,
                 'account_status' => 'active',
                 'auth_method' => 'google',
+                'invited_at' => null,
                 'first_login_at' => $preregisteredUser->first_login_at ?? now(),
                 'email_verified_at' => $preregisteredUser->email_verified_at ?? now(),
             ])->save();
@@ -114,6 +115,14 @@ class GoogleAuthController extends Controller
 
         if (! $user) {
             return $this->reject('Esta cuenta no está autorizada para ingresar. Solicita acceso al administrador.', $email);
+        }
+
+        if ($user->hasEnabledTwoFactorAuthentication()) {
+            $request->session()->regenerate();
+            $request->session()->put(['login.id' => $user->getKey(), 'login.remember' => false]);
+            activity('authentication')->causedBy($user)->event('google_login')->withProperties(['provider' => 'google', 'two_factor' => true])->log('Google confirmó su identidad; falta el código de verificación en dos pasos');
+
+            return to_route('two-factor.login');
         }
 
         Auth::login($user);

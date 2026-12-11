@@ -38,12 +38,15 @@
                     <div class="field">
                         <label for="auth_method">Método de acceso *</label>
                         <select class="control" id="auth_method" name="auth_method" data-auth-method-select required>
-                            <option value="password" @selected(old('auth_method', $managedUser?->auth_method ?? 'password') === 'password')>Correo y contraseña</option>
+                            @unless ($isEditing)
+                                <option value="invitation" @selected(old('auth_method', 'invitation') === 'invitation')>Invitar por correo (la persona crea su contraseña)</option>
+                            @endunless
+                            <option value="password" @selected(old('auth_method', $managedUser?->auth_method ?? 'password') === 'password')>Correo y contraseña (la creas tú)</option>
                             <option value="google" @selected(old('auth_method', $managedUser?->auth_method) === 'google')>Google (prerregistro)</option>
                         </select>
                         @error('auth_method')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
-                    <div class="field">
+                    <div class="field" data-hide-on-invitation>
                         <label for="account_status">Estado de la cuenta *</label>
                         <select class="control" id="account_status" name="account_status" data-account-status-select required>
                             @foreach (['pending' => 'Pendiente', 'active' => 'Activa', 'inactive' => 'Inactiva'] as $statusValue => $statusLabel)
@@ -53,14 +56,17 @@
                         @error('account_status')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
                 @endif
-                <div class="field">
+                @unless ($isEditing)
+                    <p class="field-hint invitation-hint" data-show-on-invitation>Le enviaremos un correo con un enlace (vigente {{ App\Models\User::INVITATION_DAYS }} días) para que cree su propia contraseña o entre con Google. Tú no necesitas conocer su clave.</p>
+                @endunless
+                <div class="field" data-hide-on-invitation>
                     <label for="password">Contraseña {{ $isEditing ? '(dejar en blanco para conservarla)' : '' }}</label>
-                    <input class="control" id="password" name="password" type="password" autocomplete="new-password" @required(! $isEditing && old('auth_method', 'password') === 'password')>
+                    <input class="control" id="password" name="password" type="password" autocomplete="new-password" @required(! $isEditing && old('auth_method', 'invitation') === 'password')>
                     @error('password')<span class="field-error">{{ $message }}</span>@enderror
                 </div>
-                <div class="field">
+                <div class="field" data-hide-on-invitation>
                     <label for="password_confirmation">Confirmar contraseña</label>
-                    <input class="control" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" {{ $isEditing ? '' : 'required' }}>
+                    <input class="control" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password">
                 </div>
             </div>
 

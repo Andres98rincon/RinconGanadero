@@ -16,7 +16,7 @@ class ModuleCatalog
      * @var array<string, array{label: string, description: string, tone: string, routes: list<string>}>
      */
     public const MODULES = [
-        'weights' => ['label' => 'Pesajes y crecimiento', 'description' => 'Registro de pesajes, ganancia diaria y curvas de crecimiento.', 'tone' => 'amber', 'routes' => ['weights.index', 'weights.create', 'weights.store']],
+        'weights' => ['label' => 'Pesajes y crecimiento', 'description' => 'Registro de pesajes, ganancia diaria y curvas de crecimiento.', 'tone' => 'amber', 'routes' => ['weights.index', 'weights.create', 'weights.store', 'voice.lot.*']],
         'weight-estimator' => ['label' => 'Estimador de peso por cinta', 'description' => 'Peso aproximado con perímetro torácico y largo corporal.', 'tone' => 'amber', 'routes' => ['weights.estimate', 'weights.estimate.*']],
         'milk-production' => ['label' => 'Producción de leche', 'description' => 'Ordeños diarios, litros por vaca y por finca.', 'tone' => 'sky', 'routes' => ['milk-production.*', 'animals.production.*']],
         'reproduction' => ['label' => 'Reproducción', 'description' => 'Celos, servicios, preñeces, partos y pronóstico de calor.', 'tone' => 'pink', 'routes' => ['reproduction.*']],
