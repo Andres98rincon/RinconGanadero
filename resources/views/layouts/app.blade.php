@@ -116,12 +116,12 @@
                 <div class="nav-group">
                 <div class="nav-label">Operación</div>
                 @can('dashboard.view')
-                <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}" @navLock('dashboard')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg> {{ __('ui.menu.dashboard') }}
                 </a>
                 @endcan
                 @can('animals.view')
-                <a class="nav-link {{ request()->routeIs('animals.*') ? 'active' : '' }}" href="{{ route('animals.index') }}">
+                <a class="nav-link {{ request()->routeIs('animals.*') ? 'active' : '' }}" href="{{ route('animals.index') }}" @navLock('animals.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8 4 5 2 7l2 5v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4l2-5-2-2-3 3z"/><path d="M9 12h.01M15 12h.01M9 16h6"/></svg> {{ __('ui.menu.animals') }}
                 </a>
                 @endcan
@@ -129,36 +129,36 @@
                 <div class="nav-group">
                 <div class="nav-label">Fincas y movimientos</div>
                 @can('animals.view')
-                <a class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}" href="{{ route('notifications.index') }}">
+                <a class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}" href="{{ route('notifications.index') }}" @navLock('notifications.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> {{ __('ui.menu.notifications') }}@if ($unreadNotificationsCount > 0)<span class="nav-badge" aria-label="{{ $unreadNotificationsCount }} sin leer">{{ $unreadNotificationsCount > 99 ? '99+' : $unreadNotificationsCount }}</span>@endif</a>
                 @endcan
                 @can('animals.view')
-                <a class="nav-link {{ request()->routeIs('calendar.*') ? 'active' : '' }}" href="{{ route('calendar.index') }}">
+                <a class="nav-link {{ request()->routeIs('calendar.*') ? 'active' : '' }}" href="{{ route('calendar.index') }}" @navLock('calendar.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg> {{ __('ui.menu.calendar') }}
                 </a>
                 @endcan
                 @can('farms.view')
-                <a class="nav-link {{ request()->routeIs('weather.*') ? 'active' : '' }}" href="{{ route('weather.index') }}">
+                <a class="nav-link {{ request()->routeIs('weather.*') ? 'active' : '' }}" href="{{ route('weather.index') }}" @navLock('weather.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 10a3.5 3.5 0 0 1 0 7z"/><path d="m9 20-1 2m5-2-1 2m5-2-1 2"/></svg> {{ __('ui.menu.weather') }}
                 </a>
                 @endcan
                 @can('farms.view')
-                <a class="nav-link {{ request()->routeIs('farms.*') && ! request()->routeIs('farms.map*') ? 'active' : '' }}" href="{{ route('farms.index') }}">
+                <a class="nav-link {{ request()->routeIs('farms.*') && ! request()->routeIs('farms.map*') ? 'active' : '' }}" href="{{ route('farms.index') }}" @navLock('farms.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M10 13v3m4-3v3M2 21h20"/></svg> {{ __('ui.menu.farms') }}
                 </a>
                 @endcan
                 @can('farm-maps.view')
-                <a class="nav-link {{ request()->routeIs('farms.map*', 'farm-maps.*') ? 'active' : '' }}" href="{{ route('farm-maps.index') }}">
+                <a class="nav-link {{ request()->routeIs('farms.map*', 'farm-maps.*') ? 'active' : '' }}" href="{{ route('farm-maps.index') }}" @navLock('farm-maps.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/></svg> {{ __('ui.menu.farm_maps') }}
                 </a>
                 @endcan
                 @can('paddocks.view')
-                <a class="nav-link {{ request()->routeIs('paddocks.*') ? 'active' : '' }}" href="{{ route('paddocks.index') }}">
+                <a class="nav-link {{ request()->routeIs('paddocks.*') ? 'active' : '' }}" href="{{ route('paddocks.index') }}" @navLock('paddocks.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></svg> {{ __('ui.menu.paddocks') }}
                 </a>
                 @endcan
                 @can('animal-movements.view')
-                <a class="nav-link {{ request()->routeIs('animal-movements.*') ? 'active' : '' }}" href="{{ route('animal-movements.index') }}">
+                <a class="nav-link {{ request()->routeIs('animal-movements.*') ? 'active' : '' }}" href="{{ route('animal-movements.index') }}" @navLock('animal-movements.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h14m0 0-4-4m4 4-4 4M17 17H3m0 0 4 4m-4-4 4-4"/></svg> {{ __('ui.menu.movements') }}
                 </a>
                 @endcan
@@ -166,35 +166,35 @@
                 <div class="nav-group">
                 <div class="nav-label">Salud y producción</div>
                 @can('reproduction.view')
-                <a class="nav-link {{ request()->routeIs('reproduction.*') ? 'active' : '' }}" href="{{ route('reproduction.index') }}">
+                <a class="nav-link {{ request()->routeIs('reproduction.*') ? 'active' : '' }}" href="{{ route('reproduction.index') }}" @navLock('reproduction.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg> {{ __('ui.menu.reproduction') }}
                 </a>
                 @endcan
                 @can('milk-production.view')
-                <a class="nav-link {{ request()->routeIs('milk-production.*', 'animals.production.*') ? 'active' : '' }}" href="{{ route('milk-production.index') }}">
+                <a class="nav-link {{ request()->routeIs('milk-production.*', 'animals.production.*') ? 'active' : '' }}" href="{{ route('milk-production.index') }}" @navLock('milk-production.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.5-7-12.5Z"/><path d="M9 16a3 3 0 0 0 3 3"/></svg> {{ __('ui.menu.milk') }}
                 </a>
                 @endcan
                 @can('weights.view')
-                <a class="nav-link {{ request()->routeIs('weights.*') ? 'active' : '' }}" href="{{ route('weights.index') }}">
+                <a class="nav-link {{ request()->routeIs('weights.*') ? 'active' : '' }}" href="{{ route('weights.index') }}" @navLock('weights.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17 9 11l4 4 8-9"/><path d="M15 6h6v6M4 21h16"/></svg> {{ __('ui.menu.weights') }}
                 </a>
                 @endcan
                 @can('animals.view')
-                <a class="nav-link {{ request()->routeIs('offline.app') ? 'active' : '' }}" href="{{ route('offline.app') }}">
+                <a class="nav-link {{ request()->routeIs('offline.app') ? 'active' : '' }}" href="{{ route('offline.app') }}" @navLock('offline.app')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20h.01"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2-1.5"/><path d="m2 2 20 20"/></svg> {{ __('ui.menu.field_mode') }}
                 </a>
-                <a class="nav-link {{ request()->routeIs('medications.*') ? 'active' : '' }}" href="{{ route('medications.dose') }}">
+                <a class="nav-link {{ request()->routeIs('medications.*') ? 'active' : '' }}" href="{{ route('medications.dose') }}" @navLock('medications.dose')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3a1 1 0 0 1-1.4 0l-2.6-2.6a1 1 0 0 1 0-1.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg> {{ __('ui.menu.medications') }}
                 </a>
                 @endcan
                 @can('finance.view')
-                <a class="nav-link {{ request()->routeIs('cattle-prices.*') ? 'active' : '' }}" href="{{ route('cattle-prices.index') }}">
+                <a class="nav-link {{ request()->routeIs('cattle-prices.*') ? 'active' : '' }}" href="{{ route('cattle-prices.index') }}" @navLock('cattle-prices.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-6"/><path d="M16 7h4v4"/></svg> {{ __('ui.menu.cattle_prices') }}
                 </a>
                 @endcan
                 @can('finance.view')
-                <a class="nav-link {{ request()->routeIs('finance.*') ? 'active' : '' }}" href="{{ route('finance.index') }}">
+                <a class="nav-link {{ request()->routeIs('finance.*') ? 'active' : '' }}" href="{{ route('finance.index') }}" @navLock('finance.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="12" rx="9" ry="9"/><path d="M15.5 8.5c-.7-.7-1.8-1-3.1-1-1.7 0-2.9.8-2.9 2s1 1.8 2.8 2.2l.8.2c1.8.4 2.9 1 2.9 2.3s-1.3 2.3-3.3 2.3c-1.4 0-2.7-.5-3.5-1.3M12 5.5v13"/></svg> {{ __('ui.menu.finance') }}
                 </a>
                 @endcan
@@ -202,40 +202,56 @@
                 <div class="nav-group">
                 <div class="nav-label">Finanzas y reportes</div>
                 @can('reports.view')
-                <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}">
+                <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}" @navLock('reports.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v5h5M8 13h8m-8 4h8"/></svg> Reportes
                 </a>
                 @endcan
                 </div>
                 <div class="nav-group nav-group-admin">
                 <div class="nav-label">Administración</div>
+                @can('platform.manage')
+                <a class="nav-link {{ request()->routeIs('platform.*') ? 'active' : '' }}" href="{{ route('platform.index') }}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg> Plataforma
+                    @if ($pendingPlatformPayments > 0)<span class="nav-badge" aria-label="{{ $pendingPlatformPayments }} pagos por validar">{{ $pendingPlatformPayments }}</span>@endif
+                </a>
+                @endcan
+                @if (auth()->user()->tenant_id && auth()->user()->can('billing.manage') && ! auth()->user()->isPlatformOwner())
+                <a class="nav-link {{ request()->routeIs('billing.*') ? 'active' : '' }}" href="{{ route('billing.index') }}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg> Mi plan
+                </a>
+                @endif
+                @can('support.use')
+                <a class="nav-link {{ request()->routeIs('support.*') ? 'active' : '' }}" href="{{ route('support.index') }}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 16.5h.01"/></svg> Soporte y PQR
+                </a>
+                @endcan
                 @can('users.view')
-                <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
+                <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}" @navLock('admin.users.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/></svg> Usuarios
                 </a>
                 @endcan
                 @can('roles.view')
-                <a class="nav-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}" href="{{ route('admin.roles.index') }}">
+                <a class="nav-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}" href="{{ route('admin.roles.index') }}" @navLock('admin.roles.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg> Roles
                 </a>
                 @endcan
                 @can('catalogs.manage')
-                <a class="nav-link {{ request()->routeIs('admin.species.*', 'admin.breeds.*') ? 'active' : '' }}" href="{{ route('admin.species.index') }}">
+                <a class="nav-link {{ request()->routeIs('admin.species.*', 'admin.breeds.*') ? 'active' : '' }}" href="{{ route('admin.species.index') }}" @navLock('admin.species.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="19" cy="19" r="2"/></svg> Especies y razas
                 </a>
                 @endcan
                 @can('permissions.manage')
-                <a class="nav-link {{ request()->routeIs('admin.permissions.*') ? 'active' : '' }}" href="{{ route('admin.permissions.index') }}">
+                <a class="nav-link {{ request()->routeIs('admin.permissions.*') ? 'active' : '' }}" href="{{ route('admin.permissions.index') }}" @navLock('admin.permissions.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 14a5 5 0 1 1 4.9-6H22v4h-3v3h-3v-3h-4.1A5 5 0 0 1 7 14Z"/><circle cx="7" cy="9" r="1"/></svg> Permisos
                 </a>
                 @endcan
                 @can('activity-log.view')
-                <a class="nav-link {{ request()->routeIs('admin.activity-log.*') ? 'active' : '' }}" href="{{ route('admin.activity-log.index') }}">
+                <a class="nav-link {{ request()->routeIs('admin.activity-log.*') ? 'active' : '' }}" href="{{ route('admin.activity-log.index') }}" @navLock('admin.activity-log.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4"/><circle cx="12" cy="12" r="10"/></svg> Bitácora
                 </a>
                 @endcan
                 @if (auth()->user()->hasRole(\App\AccessControl::SUPER_ADMIN_ROLE) && auth()->user()->can('backups.manage'))
-                <a class="nav-link {{ request()->routeIs('admin.backups.*') ? 'active' : '' }}" href="{{ route('admin.backups.index') }}">
+                <a class="nav-link {{ request()->routeIs('admin.backups.*') ? 'active' : '' }}" href="{{ route('admin.backups.index') }}" @navLock('admin.backups.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/></svg> Copias de seguridad
                 </a>
                 @endif
@@ -256,19 +272,19 @@
         @endphp
         <nav class="mobile-tabbar" aria-label="Navegación rápida">
             @can('animals.view')
-            <a class="mobile-tab {{ request()->routeIs('animals.*') && ! request()->routeIs('animals.production.*') ? 'active' : '' }}" href="{{ route('animals.index') }}" @if (request()->routeIs('animals.*') && ! request()->routeIs('animals.production.*')) aria-current="page" @endif>
+            <a class="mobile-tab {{ request()->routeIs('animals.*') && ! request()->routeIs('animals.production.*') ? 'active' : '' }}" href="{{ route('animals.index') }}" @navLock('animals.index') @if (request()->routeIs('animals.*') && ! request()->routeIs('animals.production.*')) aria-current="page" @endif>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8 4 5 2 7l2 5v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4l2-5-2-2-3 3z"/><path d="M9 12h.01M15 12h.01M9 16h6"/></svg>
                 <span>Animales</span>
             </a>
             @endcan
             @can('milk-production.view')
-            <a class="mobile-tab {{ request()->routeIs('milk-production.*', 'animals.production.*') ? 'active' : '' }}" href="{{ route('milk-production.index') }}" @if (request()->routeIs('milk-production.*', 'animals.production.*')) aria-current="page" @endif>
+            <a class="mobile-tab {{ request()->routeIs('milk-production.*', 'animals.production.*') ? 'active' : '' }}" href="{{ route('milk-production.index') }}" @navLock('milk-production.index') @if (request()->routeIs('milk-production.*', 'animals.production.*')) aria-current="page" @endif>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.5-7-12.5Z"/><path d="M9 16a3 3 0 0 0 3 3"/></svg>
                 <span>Leche</span>
             </a>
             @endcan
             @can('dashboard.view')
-            <a class="mobile-tab mobile-tab-main {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
+            <a class="mobile-tab mobile-tab-main {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}" @navLock('dashboard') @if (request()->routeIs('dashboard')) aria-current="page" @endif>
                 <span class="mobile-tab-orb" aria-hidden="true">
                     <svg viewBox="0 0 24 24" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
                 </span>
@@ -276,7 +292,7 @@
             </a>
             @endcan
             @can('animals.view')
-            <a class="mobile-tab {{ request()->routeIs('calendar.*') ? 'active' : '' }}" href="{{ route('calendar.index') }}" @if (request()->routeIs('calendar.*')) aria-current="page" @endif>
+            <a class="mobile-tab {{ request()->routeIs('calendar.*') ? 'active' : '' }}" href="{{ route('calendar.index') }}" @navLock('calendar.index') @if (request()->routeIs('calendar.*')) aria-current="page" @endif>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"/></svg>
                 <span>Calendario</span>
             </a>
@@ -361,6 +377,25 @@
                             <div data-validation-error>{{ $error }}</div>
                         @endforeach
                     </div>
+                @endif
+                @if ($subscriptionTenant && ! request()->routeIs('billing.*'))
+                    @php
+                        $subscriptionState = $subscriptionTenant->subscriptionState();
+                        $daysLeft = $subscriptionTenant->daysUntilRenewal();
+                    @endphp
+                    @if ($subscriptionState === 'trial' || $subscriptionState === 'grace' || $subscriptionState === 'expired' || ($subscriptionState === 'active' && $daysLeft !== null && $daysLeft <= 5))
+                        <div class="plan-banner plan-banner-{{ $subscriptionState }}" role="status">
+                            <span>
+                                @switch($subscriptionState)
+                                    @case('trial') Estás probando el plan <strong>{{ $subscriptionTenant->plan?->name }}</strong>: te quedan {{ max(0, $daysLeft) }} días. @break
+                                    @case('grace') Tu plan <strong>{{ $subscriptionTenant->plan?->name }}</strong> venció. Renueva pronto para no perder los módulos pagos. @break
+                                    @case('expired') Tu plan pago venció y pasaste al plan gratuito. Tus datos están seguros: renueva para recuperar todos los módulos. @break
+                                    @default Tu plan <strong>{{ $subscriptionTenant->plan?->name }}</strong> vence en {{ max(0, $daysLeft) }} días.
+                                @endswitch
+                            </span>
+                            @can('billing.manage')<a class="button button-primary" href="{{ route('billing.index') }}">Ver mi plan</a>@endcan
+                        </div>
+                    @endif
                 @endif
                 @yield('content')
             </main>

@@ -8,10 +8,12 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\LogOptions;
@@ -47,9 +49,40 @@ class User extends Authenticatable implements HasMedia
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::creating(function (User $user): void {
+            $user->tenant_id ??= auth()->user()?->tenant_id;
+        });
+    }
+
     public function isActive(): bool
     {
         return $this->account_status === 'active';
+    }
+
+    /** Cuenta (cliente) a la que pertenece. Nulo solo para usuarios anteriores a la venta por suscripción. */
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
+    /** Dueño de la plataforma: administra clientes, planes, cupones y pagos. */
+    public function isPlatformOwner(): bool
+    {
+        return $this->hasRole(AccessControl::SUPER_ADMIN_ROLE);
+    }
+
+    /** Si el plan de su cuenta incluye el módulo. Sin cuenta, o siendo el dueño de la plataforma, tiene todos. */
+    public function hasModule(string $module): bool
+    {
+        return $this->tenant_id === null || $this->isPlatformOwner() || (bool) $this->tenant?->hasModule($module);
+    }
+
+    /** Superadministrador sin cuenta asignada: ve los datos de todas las fincas, como antes de la venta por suscripción. */
+    public function seesEveryFarm(): bool
+    {
+        return $this->tenant_id === null && $this->isPlatformOwner();
     }
 
     public function farms(): BelongsToMany
@@ -57,7 +90,7 @@ class User extends Authenticatable implements HasMedia
         return $this->belongsToMany(Farm::class)->withTimestamps();
     }
 
-    public function notificationPreference(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function notificationPreference(): HasOne
     {
         return $this->hasOne(NotificationPreference::class);
     }
@@ -69,22 +102,39 @@ class User extends Authenticatable implements HasMedia
 
     public function accessibleFarmIdsQuery(): QueryBuilder
     {
-        return $this->hasRole(AccessControl::SUPER_ADMIN_ROLE)
-            ? DB::table('farms')->whereNull('deleted_at')->select('id')
-            : DB::table('farm_user')
-                ->join('farms', 'farm_user.farm_id', '=', 'farms.id')
-                ->whereNull('farms.deleted_at')
-                ->where('farm_user.user_id', $this->getKey())
-                ->select('farm_user.farm_id');
+        if ($this->hasRole(AccessControl::SUPER_ADMIN_ROLE)) {
+            return DB::table('farms')
+                ->whereNull('deleted_at')
+                ->when($this->tenant_id, fn (QueryBuilder $query, int $tenantId) => $query->where('tenant_id', $tenantId))
+                ->select('id');
+        }
+
+        return DB::table('farm_user')
+            ->join('farms', 'farm_user.farm_id', '=', 'farms.id')
+            ->whereNull('farms.deleted_at')
+            ->where('farm_user.user_id', $this->getKey())
+            ->when($this->tenant_id, fn (QueryBuilder $query, int $tenantId) => $query->where('farms.tenant_id', $tenantId))
+            ->select('farm_user.farm_id');
     }
 
     public function canAccessFarm(?int $farmId): bool
     {
-        if ($this->hasRole(AccessControl::SUPER_ADMIN_ROLE)) {
+        if ($farmId === null) {
+            return false;
+        }
+
+        if ($this->seesEveryFarm()) {
             return true;
         }
 
-        return $farmId !== null && $this->farms()->whereKey($farmId)->exists();
+        if ($this->hasRole(AccessControl::SUPER_ADMIN_ROLE)) {
+            return DB::table('farms')->where('id', $farmId)->where('tenant_id', $this->tenant_id)->exists();
+        }
+
+        return $this->farms()
+            ->whereKey($farmId)
+            ->when($this->tenant_id, fn ($query, int $tenantId) => $query->where('farms.tenant_id', $tenantId))
+            ->exists();
     }
 
     public function canAccessUser(User $user): bool
@@ -94,7 +144,8 @@ class User extends Authenticatable implements HasMedia
         }
 
         if ($this->hasRole(AccessControl::SUPER_ADMIN_ROLE)) {
-            return ! $user->hasRole(AccessControl::SUPER_ADMIN_ROLE);
+            return ! $user->hasRole(AccessControl::SUPER_ADMIN_ROLE)
+                && ($this->tenant_id === null || $user->tenant_id === $this->tenant_id);
         }
 
         return ! $user->hasRole(AccessControl::SUPER_ADMIN_ROLE)

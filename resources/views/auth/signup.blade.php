@@ -1,0 +1,63 @@
+@extends('layouts.auth')
+
+@section('title', 'Crear cuenta')
+
+@section('content')
+    <div class="auth-heading">
+        <span class="auth-icon" aria-hidden="true">🐄</span>
+        <span class="eyebrow">Empieza gratis</span>
+        <h2>Crea la cuenta de tu ganadería</h2>
+        <p>
+            @if ($plan && ! $plan->is_free && $plan->trial_days > 0)
+                Tienes {{ $plan->trial_days }} días de prueba del plan {{ $plan->name }}, sin tarjeta.
+            @else
+                Empiezas en el plan {{ $plan?->name ?? 'gratuito' }}. Puedes mejorar tu plan cuando quieras.
+            @endif
+        </p>
+    </div>
+
+    @if ($errors->any())
+        <div class="auth-error" data-validation-error role="alert">{{ $errors->first() }}</div>
+    @endif
+
+    <form class="auth-form" method="POST" action="{{ route('signup.store') }}">
+        @csrf
+        <div class="field">
+            <label for="account_name">Nombre de tu ganadería o empresa</label>
+            <input class="control" id="account_name" name="account_name" value="{{ old('account_name') }}" maxlength="120" required autofocus>
+        </div>
+        <div class="field">
+            <label for="farm_name">Nombre de tu finca</label>
+            <input class="control" id="farm_name" name="farm_name" value="{{ old('farm_name') }}" maxlength="120" required>
+        </div>
+        <div class="field">
+            <label for="municipality">Municipio (opcional)</label>
+            <input class="control" id="municipality" name="municipality" value="{{ old('municipality') }}" maxlength="120">
+        </div>
+        <div class="field">
+            <label for="name">Tu nombre completo</label>
+            <input class="control" id="name" name="name" value="{{ old('name') }}" autocomplete="name" maxlength="255" required>
+        </div>
+        <div class="field">
+            <label for="email">Correo electrónico</label>
+            <input class="control" id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" maxlength="255" required>
+        </div>
+        <div class="field">
+            <label for="phone">Celular o WhatsApp (opcional)</label>
+            <input class="control" id="phone" name="phone" type="tel" value="{{ old('phone') }}" autocomplete="tel" maxlength="40">
+        </div>
+        <div class="field">
+            <label for="password">Contraseña</label>
+            <input class="control" id="password" name="password" type="password" autocomplete="new-password" required>
+            <small class="field-hint">Mínimo 12 caracteres, con mayúsculas, minúsculas y números.</small>
+        </div>
+        <div class="field">
+            <label for="password_confirmation">Confirmar contraseña</label>
+            <input class="control" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
+        </div>
+        <label class="auth-remember"><input type="checkbox" name="terms" value="1" @checked(old('terms')) required> <span>Autorizo el tratamiento de mis datos para usar la plataforma.</span></label>
+        <button class="button button-primary auth-submit" type="submit">Crear mi cuenta <span aria-hidden="true">→</span></button>
+    </form>
+
+    <p class="auth-switch">¿Ya tienes cuenta? <a href="{{ route('login') }}">Inicia sesión</a></p>
+@endsection

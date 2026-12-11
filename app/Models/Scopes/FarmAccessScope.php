@@ -2,7 +2,6 @@
 
 namespace App\Models\Scopes;
 
-use App\AccessControl;
 use App\Models\Animal;
 use App\Models\AnimalEvent;
 use App\Models\AnimalMovement;
@@ -27,7 +26,7 @@ class FarmAccessScope implements Scope
     {
         $user = Auth::user();
 
-        if (! $user instanceof User || $user->hasRole(AccessControl::SUPER_ADMIN_ROLE)) {
+        if (! $user instanceof User || $user->seesEveryFarm()) {
             return;
         }
 

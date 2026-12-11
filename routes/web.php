@@ -13,6 +13,7 @@ use App\Http\Controllers\AnimalEventController;
 use App\Http\Controllers\AnimalMovementController;
 use App\Http\Controllers\AnimalValuationController;
 use App\Http\Controllers\AssistantController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CattlePriceController;
 use App\Http\Controllers\DashboardController;
@@ -32,11 +33,23 @@ use App\Http\Controllers\MilkProductionRecordController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfflineSyncController;
 use App\Http\Controllers\PaddockController;
+use App\Http\Controllers\Platform\AnnouncementController;
+use App\Http\Controllers\Platform\CouponController;
+use App\Http\Controllers\Platform\PaymentReviewController;
+use App\Http\Controllers\Platform\PlanController;
+use App\Http\Controllers\Platform\PlatformDashboardController;
+use App\Http\Controllers\Platform\PlatformSettingsController;
+use App\Http\Controllers\Platform\SubscriptionReportController;
+use App\Http\Controllers\Platform\SupportTicketController;
+use App\Http\Controllers\Platform\TenantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\ReproductiveEventController;
+use App\Http\Controllers\SupportController;
+use App\Http\Controllers\TenantRegistrationController;
 use App\Http\Controllers\WeatherController;
 use App\Http\Controllers\WeightController;
+use App\Http\Middleware\EnforceSubscription;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Models\Animal;
 use App\Models\Farm;
@@ -51,9 +64,55 @@ Route::redirect('/', '/dashboard');
 Route::middleware(['guest', 'throttle:10,1'])->group(function (): void {
     Route::get('auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
     Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
+    Route::get('crear-cuenta', [TenantRegistrationController::class, 'create'])->name('signup');
+    Route::post('crear-cuenta', [TenantRegistrationController::class, 'store'])->name('signup.store');
 });
 
-Route::middleware(['auth', EnsureAccountIsActive::class])->group(function (): void {
+Route::middleware(['auth', EnsureAccountIsActive::class, EnforceSubscription::class])->group(function (): void {
+    Route::prefix('mi-plan')->name('billing.')->group(function (): void {
+        Route::get('/', [BillingController::class, 'index'])->middleware('can:billing.manage')->name('index');
+        Route::post('cotizar', [BillingController::class, 'quote'])->middleware(['can:billing.manage', 'throttle:30,1'])->name('quote');
+        Route::post('pagos', [BillingController::class, 'storePayment'])->middleware(['can:billing.manage', 'throttle:10,1'])->name('payments.store');
+        Route::get('pagos/{payment}/comprobante', [BillingController::class, 'proof'])->middleware('can:billing.manage')->name('payments.proof');
+        Route::get('facturas/{payment}', [BillingController::class, 'invoice'])->middleware('can:billing.manage')->name('invoices.show');
+        Route::get('modulo/{module}', [BillingController::class, 'locked'])->name('locked');
+    });
+
+    Route::prefix('soporte')->name('support.')->middleware('can:support.use')->group(function (): void {
+        Route::get('/', [SupportController::class, 'index'])->name('index');
+        Route::get('nueva', [SupportController::class, 'create'])->name('create');
+        Route::post('/', [SupportController::class, 'store'])->middleware('throttle:10,1')->name('store');
+        Route::get('{ticket}', [SupportController::class, 'show'])->name('show');
+        Route::post('{ticket}/responder', [SupportController::class, 'reply'])->middleware('throttle:20,1')->name('reply');
+        Route::post('{ticket}/cerrar', [SupportController::class, 'close'])->name('close');
+    });
+
+    Route::prefix('plataforma')->name('platform.')->middleware('can:platform.manage')->group(function (): void {
+        Route::get('/', [PlatformDashboardController::class, 'index'])->name('index');
+        Route::get('clientes/nuevo', [TenantController::class, 'create'])->name('tenants.create');
+        Route::post('clientes', [TenantController::class, 'store'])->name('tenants.store');
+        Route::get('clientes/{tenant}', [TenantController::class, 'show'])->name('tenants.show');
+        Route::put('clientes/{tenant}', [TenantController::class, 'update'])->name('tenants.update');
+        Route::post('clientes/{tenant}/acciones', [TenantController::class, 'action'])->name('tenants.action');
+        Route::get('avisos', [AnnouncementController::class, 'create'])->name('announcements.create');
+        Route::post('avisos', [AnnouncementController::class, 'store'])->middleware('throttle:10,1')->name('announcements.store');
+        Route::resource('planes', PlanController::class)->except(['show', 'destroy'])->parameters(['planes' => 'plan'])->names('plans');
+        Route::resource('cupones', CouponController::class)->except(['show'])->parameters(['cupones' => 'coupon'])->names('coupons');
+        Route::get('pagos', [PaymentReviewController::class, 'index'])->name('payments.index');
+        Route::get('pagos/{payment}/comprobante', [PaymentReviewController::class, 'proof'])->name('payments.proof');
+        Route::post('pagos/{payment}/aprobar', [PaymentReviewController::class, 'approve'])->name('payments.approve');
+        Route::post('pagos/{payment}/rechazar', [PaymentReviewController::class, 'reject'])->name('payments.reject');
+        Route::get('facturas/{payment}', [PaymentReviewController::class, 'invoice'])->name('invoices.show');
+        Route::get('pqr', [SupportTicketController::class, 'index'])->name('support.index');
+        Route::get('pqr/{ticket}', [SupportTicketController::class, 'show'])->name('support.show');
+        Route::post('pqr/{ticket}/responder', [SupportTicketController::class, 'reply'])->name('support.reply');
+        Route::post('pqr/{ticket}/cerrar', [SupportTicketController::class, 'close'])->name('support.close');
+        Route::get('reportes', [SubscriptionReportController::class, 'index'])->name('reports.index');
+        Route::get('reportes/exportar', [SubscriptionReportController::class, 'export'])->name('reports.export');
+        Route::get('configuracion', [PlatformSettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('configuracion', [PlatformSettingsController::class, 'update'])->name('settings.update');
+    });
+
     Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');

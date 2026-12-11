@@ -15,6 +15,7 @@ use App\Models\Paddock;
 use App\Models\ReproductiveEvent;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Spatie\Activitylog\Models\Activity;
@@ -44,7 +45,7 @@ class ActivityLogController extends Controller
 
         $activityQuery = Activity::query();
 
-        if (! $request->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE)) {
+        if (! $request->user()->seesEveryFarm()) {
             $activityQuery->where(function ($query) use ($request): void {
                 foreach ($this->visibleSubjects($request->user()) as [$model, $subjects]) {
                     $query->orWhere(function ($subjectQuery) use ($model, $subjects): void {
@@ -73,7 +74,7 @@ class ActivityLogController extends Controller
             'filters' => $filters,
             'users' => User::query()
                 ->when(
-                    ! $request->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE),
+                    ! $request->user()->seesEveryFarm(),
                     fn ($query) => $query->whereHas('farms', fn ($farmQuery) => $farmQuery
                         ->whereIn('farms.id', $request->user()->accessibleFarmIdsQuery())),
                 )
@@ -83,7 +84,7 @@ class ActivityLogController extends Controller
     }
 
     /**
-     * @return list<array{0: class-string, 1: \Illuminate\Database\Eloquent\Builder}>
+     * @return list<array{0: class-string, 1: Builder}>
      */
     private function visibleSubjects(User $user): array
     {

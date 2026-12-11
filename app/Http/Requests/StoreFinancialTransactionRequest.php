@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\AccessControl;
 use App\Models\Animal;
 use App\Models\FinancialTransaction;
 use Illuminate\Foundation\Http\FormRequest;
@@ -38,7 +37,7 @@ class StoreFinancialTransactionRequest extends FormRequest
             'animal_id' => ['nullable', 'integer', Rule::exists('animals', 'id')->where(fn ($query) => $query
                 ->whereNull('deleted_at')
                 ->when(
-                    ! $this->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE),
+                    ! $this->user()->seesEveryFarm(),
                     fn ($query) => $query->whereIn('farm_id', $this->user()->accessibleFarmIdsQuery()),
                 ))],
             'payment_method' => ['nullable', Rule::in(array_keys(FinancialTransaction::PAYMENT_METHODS))],
@@ -58,7 +57,7 @@ class StoreFinancialTransactionRequest extends FormRequest
             function (Validator $validator): void {
                 if ($validator->errors()->hasAny(['farm_id', 'animal_id']) || ! $this->filled('animal_id') || ! $this->filled('farm_id')) {
                     if (
-                        ! $this->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE)
+                        ! $this->user()->seesEveryFarm()
                         && ! $this->filled('animal_id')
                         && ! $this->filled('farm_id')
                     ) {

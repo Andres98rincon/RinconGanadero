@@ -296,6 +296,17 @@
                 lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
                 eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
                 eyeOff: '<path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10 10 0 0 0 3-.5"/>',
+                user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+                farm: '<path d="M3 21V10l9-6 9 6v11"/><path d="M9 21v-6h6v6"/>',
+                place: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+                phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"/>',
+            };
+            const iconFor = (input) => {
+                if (input.type === 'password') return icons.lock;
+                if (input.type === 'tel') return icons.phone;
+                if (input.type === 'email') return icons.email;
+
+                return { name: icons.user, account_name: icons.farm, farm_name: icons.farm, municipality: icons.place }[input.name] ?? icons.email;
             };
             const svg = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
 
@@ -305,7 +316,7 @@
                 wrapper.className = 'ga-input';
                 input.before(wrapper);
                 wrapper.append(input);
-                wrapper.insertAdjacentHTML('afterbegin', svg(input.type === 'password' ? icons.lock : icons.email));
+                wrapper.insertAdjacentHTML('afterbegin', svg(iconFor(input)));
 
                 if (input.type === 'password') {
                     const toggle = document.createElement('button');

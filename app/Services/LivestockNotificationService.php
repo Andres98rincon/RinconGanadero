@@ -47,7 +47,7 @@ class LivestockNotificationService
             }
             $end = $today->addDays($preferences->lead_days);
             $farmIds = $user->hasRole(AccessControl::SUPER_ADMIN_ROLE)
-                ? Farm::query()->pluck('id')
+                ? $user->accessibleFarmIdsQuery()->pluck('id')
                 : $user->farms()->pluck('farms.id');
             if ($farmIds->isEmpty()) {
                 return;

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\AccessControl;
 use App\Http\Requests\StoreAnimalValuationRequest;
 use App\Models\Animal;
 use App\Models\AnimalValuation;
@@ -28,7 +27,7 @@ class AnimalValuationController extends Controller
             ],
             'farm_id' => ['nullable', 'integer', Rule::exists('farms', 'id')->where(fn ($query) => $query
                 ->whereNull('deleted_at')
-                ->when(! $request->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE), fn ($query) => $query
+                ->when(! $request->user()->seesEveryFarm(), fn ($query) => $query
                     ->whereIn('id', $request->user()->accessibleFarmIdsQuery())))],
         ]);
         $search = trim($filters['q'] ?? '');

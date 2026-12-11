@@ -17,6 +17,7 @@
         'activity-log' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
         'backups' => '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
         'catalogs' => '<path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM20 19v2H6"/>',
+        'billing' => '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
         'crown' => '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
         'user-cog' => '<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 11-5.7"/><circle cx="18" cy="17" r="2.5"/><path d="M18 13v1.5M18 19.5V21M14 17h1.5M20.5 17H22"/>',
     ];

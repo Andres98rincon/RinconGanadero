@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\AccessControl;
 use App\Http\Requests\DashboardFilterRequest;
 use App\Models\AnimalMovement;
 use App\Models\Farm;
@@ -123,7 +122,7 @@ class DashboardController extends Controller
             ->where('status', 'active')
             ->when($farmId, fn (Builder $query, int|string $selectedFarmId) => $query->where('farm_id', $selectedFarmId));
 
-        if (! auth()->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE)) {
+        if (! auth()->user()->seesEveryFarm()) {
             $query->whereIn('farm_id', auth()->user()->accessibleFarmIdsQuery());
         }
 
@@ -138,7 +137,7 @@ class DashboardController extends Controller
             ->where('animals.status', 'active')
             ->when($farmId, fn (Builder $query, int|string $selectedFarmId) => $query->where('animals.farm_id', $selectedFarmId));
 
-        if (! auth()->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE)) {
+        if (! auth()->user()->seesEveryFarm()) {
             $query->whereIn('animals.farm_id', auth()->user()->accessibleFarmIdsQuery());
         }
 

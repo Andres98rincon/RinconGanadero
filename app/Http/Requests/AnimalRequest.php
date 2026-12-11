@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\AccessControl;
 use App\Models\Animal;
 use App\Models\Species;
 use Illuminate\Foundation\Http\FormRequest;
@@ -35,7 +34,7 @@ class AnimalRequest extends FormRequest
                 Rule::exists('breeds', 'id')->where(fn ($query) => $query->where('species', $this->input('species'))),
             ],
             'farm_id' => [
-                Rule::requiredIf(fn (): bool => ! $this->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE)),
+                Rule::requiredIf(fn (): bool => ! $this->user()->seesEveryFarm()),
                 'nullable',
                 'integer',
                 Rule::exists('farms', 'id')->where(fn ($query) => $query
@@ -72,7 +71,7 @@ class AnimalRequest extends FormRequest
                 Rule::exists('animals', 'id')->where(fn ($query) => $query
                     ->whereNull('deleted_at')
                     ->when(
-                        ! $this->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE),
+                        ! $this->user()->seesEveryFarm(),
                         fn ($query) => $query->whereIn('farm_id', $this->user()->accessibleFarmIdsQuery()),
                     )),
                 'different:sire_id',
@@ -83,7 +82,7 @@ class AnimalRequest extends FormRequest
                 Rule::exists('animals', 'id')->where(fn ($query) => $query
                     ->whereNull('deleted_at')
                     ->when(
-                        ! $this->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE),
+                        ! $this->user()->seesEveryFarm(),
                         fn ($query) => $query->whereIn('farm_id', $this->user()->accessibleFarmIdsQuery()),
                     )),
                 'different:dam_id',

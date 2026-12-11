@@ -2,9 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\AccessControl;
-use App\Models\Animal;
-use App\Models\Farm;
 use App\Models\FinancialTransaction;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -38,7 +35,7 @@ class FinancialFilterRequest extends FormRequest
             'animal_id' => ['nullable', 'integer', Rule::exists('animals', 'id')->where(fn ($query) => $query
                 ->whereNull('deleted_at')
                 ->when(
-                    ! $this->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE),
+                    ! $this->user()->seesEveryFarm(),
                     fn ($query) => $query->whereIn('farm_id', $this->user()->accessibleFarmIdsQuery()),
                 ))],
             'type' => ['nullable', Rule::in(array_keys(FinancialTransaction::TYPES))],

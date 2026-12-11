@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\AccessControl;
 use App\Http\Requests\ReportFilterRequest;
-use App\Models\Animal;
 use App\Models\AnimalMovement;
 use App\Models\AnimalValuation;
 use App\Models\Farm;
 use App\Models\FinancialTransaction;
 use App\Models\ReproductiveEvent;
+use App\Models\Species;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -242,7 +241,7 @@ class ReportsController extends Controller
             ->selectRaw("COALESCE(NULLIF(animal_movements.from_farm_name, ''), from_farms.name, '—') as from_farm_name")
             ->selectRaw("COALESCE(NULLIF(animal_movements.to_farm_name, ''), to_farms.name, '—') as to_farm_name");
 
-        if (! auth()->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE)) {
+        if (! auth()->user()->seesEveryFarm()) {
             $query->whereIn('animal_movements.id', AnimalMovement::query()->select('animal_movements.id'));
         }
 
@@ -268,7 +267,7 @@ class ReportsController extends Controller
             ->selectRaw('SUM(financial_transactions.amount) as total_amount')
             ->groupBy('financial_transactions.type', 'financial_transactions.category', 'farms.id', 'farms.name');
 
-        if (! auth()->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE)) {
+        if (! auth()->user()->seesEveryFarm()) {
             $query->whereIn(
                 'financial_transactions.id',
                 FinancialTransaction::query()->select('financial_transactions.id'),
@@ -280,7 +279,7 @@ class ReportsController extends Controller
 
     private function applyFarmScope(Builder $query, string $column): Builder
     {
-        if (! auth()->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE)) {
+        if (! auth()->user()->seesEveryFarm()) {
             $query->whereIn($column, auth()->user()->accessibleFarmIdsQuery());
         }
 
@@ -488,7 +487,7 @@ class ReportsController extends Controller
             'inventory' => [
                 'ear_tag' => (string) $row->ear_tag,
                 'name' => $row->name ?: 'Sin nombre',
-                'species' => \App\Models\Species::label($row->species),
+                'species' => Species::label($row->species),
                 'sex' => ['female' => 'Hembra', 'male' => 'Macho'][$row->sex] ?? 'Sin especificar',
                 'farm_name' => $row->farm_name,
                 'current_weight_kg' => $row->current_weight_kg !== null ? $this->formatNumber($row->current_weight_kg) : '—',

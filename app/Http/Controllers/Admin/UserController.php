@@ -25,6 +25,7 @@ class UserController extends Controller
                 fn ($query) => $query->whereHas('farms', fn ($farmQuery) => $farmQuery
                     ->whereIn('farms.id', $request->user()->accessibleFarmIdsQuery())),
             )
+            ->when($request->user()->tenant_id, fn ($query, int $tenantId) => $query->where('tenant_id', $tenantId))
             ->with(['roles', 'media'])
             ->orderBy('name')
             ->paginate(15);

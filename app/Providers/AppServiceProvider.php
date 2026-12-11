@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Animal;
 use App\Models\Farm;
 use App\Models\Paddock;
+use App\Models\SubscriptionPayment;
 use App\Models\User;
 use App\Policies\AnimalPolicy;
 use App\Policies\FarmPolicy;
@@ -16,6 +17,7 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -48,9 +50,18 @@ class AppServiceProvider extends ServiceProvider
             $view->with('unreadNotificationsCount', $user instanceof User && $user->can('animals.view')
                 ? $user->unreadNotifications()->count()
                 : 0);
+            $view->with('subscriptionTenant', $user instanceof User && ! $user->isPlatformOwner() ? $user->tenant : null);
+            $view->with('pendingPlatformPayments', $user instanceof User && $user->isPlatformOwner()
+                ? SubscriptionPayment::query()->where('status', 'pending')->count()
+                : 0);
         });
 
+        Blade::if('module', fn (string $module): bool => (bool) auth()->user()?->hasModule($module));
+        Blade::directive('navLock', fn (string $routeName): string => "<?php echo \\App\\Services\\Billing\\ModuleCatalog::navLockAttribute({$routeName}); ?>");
+
         Gate::before(fn (User $user): ?bool => $user->hasRole('superadministrador') ? true : null);
+        Gate::define('platform.manage', fn (User $user): bool => $user->isPlatformOwner());
+        Gate::define('support.use', fn (User $user): bool => $user->tenant_id !== null && ! $user->isPlatformOwner());
         Event::listen(Logout::class, function (Logout $event): void {
             if ($event->user instanceof User) {
                 activity('authentication')

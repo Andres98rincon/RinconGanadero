@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\AccessControl;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -45,7 +44,7 @@ class MilkProductionFilterRequest extends FormRequest
                     ->where('sex', 'female')
                     ->whereNull('deleted_at')
                     ->when(
-                        ! $this->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE),
+                        ! $this->user()->seesEveryFarm(),
                         fn ($query) => $query->whereIn('farm_id', $this->user()->accessibleFarmIdsQuery()),
                     )),
             ],

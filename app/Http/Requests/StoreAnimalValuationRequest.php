@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Validation\Rule;
-use App\AccessControl;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreAnimalValuationRequest extends FormRequest
 {
@@ -22,13 +21,13 @@ class StoreAnimalValuationRequest extends FormRequest
                 Rule::exists('animals', 'id')->where(fn ($query) => $query
                     ->where('status', 'active')
                     ->whereNull('deleted_at')
-                    ->when(! $this->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE), fn ($query) => $query
+                    ->when(! $this->user()->seesEveryFarm(), fn ($query) => $query
                         ->whereIn('farm_id', $this->user()->accessibleFarmIdsQuery()))
                     ->when($this->filled('farm_id'), fn ($query) => $query->where('farm_id', $this->input('farm_id')))),
             ],
             'farm_id' => ['nullable', 'integer', Rule::exists('farms', 'id')->where(fn ($query) => $query
                 ->whereNull('deleted_at')
-                ->when(! $this->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE), fn ($query) => $query
+                ->when(! $this->user()->seesEveryFarm(), fn ($query) => $query
                     ->whereIn('id', $this->user()->accessibleFarmIdsQuery())))],
             'valuation_date' => ['required', 'date', 'before_or_equal:today'],
             'amount' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],

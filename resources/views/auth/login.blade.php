@@ -49,6 +49,10 @@
         <button class="button button-primary auth-submit" type="submit" @if (session('login_lockout_seconds')) disabled @endif>Entrar al panel <span aria-hidden="true">→</span></button>
     </form>
 
+    @if (Route::has('signup'))
+        <p class="auth-switch">¿Aún no tienes cuenta? <a href="{{ route('signup') }}">Crea tu cuenta gratis</a></p>
+    @endif
+
     @if (session('login_lockout_seconds'))
         <script>
             (() => {

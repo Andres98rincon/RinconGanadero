@@ -894,7 +894,8 @@ if (speciesSelect) {
 }
 
 document.querySelectorAll('form').forEach((form) => {
-	if (form.method.toLowerCase() === 'get') {
+	// getAttribute: un campo llamado "method" (p. ej. medio de pago) taparía la propiedad form.method.
+	if ((form.getAttribute('method') ?? 'get').toLowerCase() === 'get') {
 		return;
 	}
 

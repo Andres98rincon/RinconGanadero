@@ -6,6 +6,7 @@ use App\Models\Concerns\ScopesToAccessibleFarms;
 use Database\Factories\FarmFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -30,6 +31,19 @@ class Farm extends Model
         'drawn' => 'Dibujado en el mapa',
         'imported' => 'Importado desde GeoJSON',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Farm $farm): void {
+            $farm->tenant_id ??= auth()->user()?->tenant_id;
+        });
+    }
+
+    /** Cuenta (cliente) dueña de la finca. */
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
 
     protected $fillable = [
         'code',

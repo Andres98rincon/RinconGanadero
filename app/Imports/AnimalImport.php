@@ -2,11 +2,11 @@
 
 namespace App\Imports;
 
-use App\AccessControl;
 use App\Models\Animal;
 use App\Models\Breed;
 use App\Models\Farm;
 use App\Models\Paddock;
+use App\Models\Species;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -122,7 +122,7 @@ class AnimalImport implements OnEachRow, WithChunkReading, WithHeadingRow
         $validator = Validator::make($data, [
             'ear_tag' => ['required', 'string', 'max:40', 'unique:animals,ear_tag'],
             'name' => ['nullable', 'string', 'max:100'],
-            'species' => ['required', Rule::in(array_keys(\App\Models\Species::options()))],
+            'species' => ['required', Rule::in(array_keys(Species::options()))],
             'breed_name' => ['nullable', 'string', 'max:100'],
             'sex' => ['required', Rule::in(['female', 'male', 'unknown'])],
             'identification_method' => ['required', Rule::in(['visual', 'rfid', 'tattoo', 'brand', 'other'])],
@@ -288,7 +288,7 @@ class AnimalImport implements OnEachRow, WithChunkReading, WithHeadingRow
     private function findFarm(mixed $code, array &$errors): ?Farm
     {
         if (blank($code)) {
-            if (! $this->actor->hasRole(AccessControl::SUPER_ADMIN_ROLE)) {
+            if (! $this->actor->seesEveryFarm()) {
                 $errors[] = 'Indica el código de una finca asignada en la columna farm_code.';
             }
 

@@ -54,6 +54,7 @@ class AccessControl
         'activity-log.view' => 'Consultar bitácora de auditoría',
         'backups.manage' => 'Administrar copias de seguridad',
         'catalogs.manage' => 'Administrar especies y razas',
+        'billing.manage' => 'Consultar el plan de la cuenta y reportar pagos',
     ];
 
     /**
@@ -79,6 +80,7 @@ class AccessControl
         'activity-log' => ['label' => 'Bitácora de auditoría', 'tone' => 'gray'],
         'backups' => ['label' => 'Copias de seguridad', 'tone' => 'teal'],
         'catalogs' => ['label' => 'Especies y razas', 'tone' => 'amber'],
+        'billing' => ['label' => 'Plan y pagos', 'tone' => 'amber'],
     ];
 
     public const ADMIN_PERMISSIONS = [
@@ -96,6 +98,7 @@ class AccessControl
         'users.view', 'users.create', 'users.update', 'users.delete',
         'animals.import', 'animals.export', 'activity-log.view',
         'catalogs.manage',
+        'billing.manage',
     ];
 
     public const OPERATOR_PERMISSIONS = [

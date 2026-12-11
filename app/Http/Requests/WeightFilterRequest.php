@@ -2,8 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\AccessControl;
-use App\Models\Animal;
+use App\Models\Species;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -39,11 +38,11 @@ class WeightFilterRequest extends FormRequest
                 Rule::exists('animals', 'id')->where(fn ($query) => $query
                     ->whereNull('deleted_at')
                     ->when(
-                        ! $this->user()->hasRole(AccessControl::SUPER_ADMIN_ROLE),
+                        ! $this->user()->seesEveryFarm(),
                         fn ($query) => $query->whereIn('farm_id', $this->user()->accessibleFarmIdsQuery()),
                     )),
             ],
-            'species' => ['nullable', Rule::in(array_keys(\App\Models\Species::options()))],
+            'species' => ['nullable', Rule::in(array_keys(Species::options()))],
             'q' => ['nullable', 'string', 'max:100'],
         ];
     }
