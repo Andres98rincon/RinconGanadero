@@ -17,7 +17,7 @@ use Spatie\Permission\Models\Role;
 class TenantProvisioner
 {
     /**
-     * @param  array{name: string, email: string, phone?: ?string, account_name: string, farm_name: string, municipality?: ?string, password: string}  $data
+     * @param  array{name: string, email: string, phone?: ?string, account_name: string, farm_name: string, municipality?: ?string, password: ?string}  $data
      * @return array{tenant: Tenant, user: User, farm: Farm}
      */
     public function provision(array $data, Plan $plan, ?int $trialDays = null): array

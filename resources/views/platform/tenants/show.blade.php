@@ -5,7 +5,7 @@
 @section('content')
     @php
         $money = fn ($value) => '$'.number_format((float) $value, 0, ',', '.');
-        $stateTones = ['free' => 'tag-muted', 'trial' => 'tag-info', 'active' => 'tag-active', 'grace' => 'tag-warning', 'expired' => 'tag-danger', 'suspended' => 'tag-danger'];
+        $stateTones = ['free' => 'tag-muted', 'trial' => 'tag-info', 'active' => 'tag-active', 'grace' => 'tag-warning', 'read_only' => 'tag-danger', 'expired' => 'tag-danger', 'suspended' => 'tag-danger'];
         $paymentTones = ['pending' => 'tag-warning', 'approved' => 'tag-active', 'rejected' => 'tag-danger'];
     @endphp
 

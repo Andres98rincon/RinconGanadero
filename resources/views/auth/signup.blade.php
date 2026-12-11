@@ -20,6 +20,12 @@
         <div class="auth-error" data-validation-error role="alert">{{ $errors->first() }}</div>
     @endif
 
+    @if (filled(config('services.google.client_id')) && filled(config('services.google.client_secret')))
+        @include('auth.partials.google-button', ['label' => 'Crear cuenta con Google'])
+        <p class="field-hint auth-google-hint">La forma más rápida: sin contraseña y sin esperar el correo de confirmación.</p>
+        <div class="auth-divider"><span>o con tu correo</span></div>
+    @endif
+
     <form class="auth-form" method="POST" action="{{ route('signup.store') }}">
         @csrf
         <div class="field">

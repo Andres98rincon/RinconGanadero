@@ -12,6 +12,7 @@
     <meta name="offline-snapshot-url" content="{{ route('offline.snapshot') }}">
     <meta name="offline-operations-url" content="{{ url('offline/operations') }}">
     @can('animals.view')<meta name="offline-app-url" content="{{ route('offline.app') }}">@endcan
+    <meta name="install-guide-url" content="{{ route('install.guide') }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
@@ -383,12 +384,13 @@
                         $subscriptionState = $subscriptionTenant->subscriptionState();
                         $daysLeft = $subscriptionTenant->daysUntilRenewal();
                     @endphp
-                    @if ($subscriptionState === 'trial' || $subscriptionState === 'grace' || $subscriptionState === 'expired' || ($subscriptionState === 'active' && $daysLeft !== null && $daysLeft <= 5))
+                    @if (in_array($subscriptionState, ['trial', 'grace', 'read_only', 'expired'], true) || ($subscriptionState === 'active' && $daysLeft !== null && $daysLeft <= 5))
                         <div class="plan-banner plan-banner-{{ $subscriptionState }}" role="status">
                             <span>
                                 @switch($subscriptionState)
                                     @case('trial') Estás probando el plan <strong>{{ $subscriptionTenant->plan?->name }}</strong>: te quedan {{ max(0, $daysLeft) }} días. @break
                                     @case('grace') Tu plan <strong>{{ $subscriptionTenant->plan?->name }}</strong> venció. Renueva pronto para no perder los módulos pagos. @break
+                                    @case('read_only') Tu plan <strong>{{ $subscriptionTenant->plan?->name }}</strong> venció y tu cuenta está en <strong>solo lectura</strong>: puedes consultar todo, pero no registrar ni cambiar información. Renueva para seguir trabajando. @break
                                     @case('expired') Tu plan pago venció y pasaste al plan gratuito. Tus datos están seguros: renueva para recuperar todos los módulos. @break
                                     @default Tu plan <strong>{{ $subscriptionTenant->plan?->name }}</strong> vence en {{ max(0, $daysLeft) }} días.
                                 @endswitch

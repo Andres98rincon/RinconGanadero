@@ -36,7 +36,7 @@ class SubscriptionPayment extends Model implements HasMedia
     public const STATUSES = ['pending' => 'Por validar', 'approved' => 'Aprobado', 'rejected' => 'Rechazado'];
 
     protected $fillable = [
-        'tenant_id', 'plan_id', 'coupon_id', 'billing_cycle', 'months', 'base_amount', 'discount_amount', 'amount',
+        'tenant_id', 'plan_id', 'coupon_id', 'billing_cycle', 'months', 'base_amount', 'discount_amount', 'credit_amount', 'amount',
         'method', 'reference', 'paid_on', 'submitted_by',
     ];
 
@@ -49,6 +49,7 @@ class SubscriptionPayment extends Model implements HasMedia
         return [
             'base_amount' => 'decimal:2',
             'discount_amount' => 'decimal:2',
+            'credit_amount' => 'decimal:2',
             'amount' => 'decimal:2',
             'months' => 'integer',
             'paid_on' => 'date',

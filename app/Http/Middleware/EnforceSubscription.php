@@ -10,7 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Aplica el plan de la cuenta: bloquea los módulos que el plan no incluye, impide superar los límites de fincas,
- * animales y usuarios, y deja a las cuentas suspendidas solo en la página de su plan.
+ * animales y usuarios, deja a las cuentas suspendidas solo en la página de su plan y no deja registrar ni cambiar
+ * nada a las cuentas en solo lectura por pago vencido.
  */
 class EnforceSubscription
 {
@@ -25,7 +26,7 @@ class EnforceSubscription
     private const LIMIT_LABELS = ['farms' => 'fincas', 'animals' => 'animales activos', 'users' => 'usuarios'];
 
     /** Rutas disponibles aunque la cuenta esté suspendida. */
-    private const ALWAYS_ALLOWED = ['billing.*', 'support.*', 'logout', 'profile.*', 'locale.update', 'offline.status'];
+    private const ALWAYS_ALLOWED = ['billing.*', 'support.*', 'logout', 'profile.*', 'locale.update', 'offline.status', 'install.guide'];
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -44,6 +45,10 @@ class EnforceSubscription
 
         if ($tenant->subscriptionState() === 'suspended') {
             return $this->deny($request, 'Tu cuenta está suspendida. Revisa tu plan o comunícate con soporte.', route('billing.index'));
+        }
+
+        if ($tenant->isReadOnly() && ! $request->isMethodSafe()) {
+            return $this->deny($request, 'Tu cuenta está en solo lectura porque el pago de tu plan está vencido. Puedes consultar todo, pero para registrar o cambiar información debes renovar tu plan.', url()->previous(route('dashboard')));
         }
 
         $module = ModuleCatalog::moduleForRoute($routeName);

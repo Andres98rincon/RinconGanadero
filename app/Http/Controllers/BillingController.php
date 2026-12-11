@@ -10,6 +10,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\PlatformNotification;
 use App\Services\Billing\ModuleCatalog;
+use App\Services\Billing\ModuleDemos;
 use App\Services\Billing\SubscriptionQuote;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -38,6 +39,7 @@ class BillingController extends Controller
             'payments' => $tenant->payments()->with(['plan', 'coupon', 'media'])->latest()->limit(20)->get(),
             'hasPendingPayment' => $tenant->payments()->where('status', 'pending')->exists(),
             'paymentInstructions' => PlatformSetting::get('payment_instructions'),
+            'preselectedPlanId' => $request->integer('plan') ?: null,
         ]);
     }
 
@@ -50,6 +52,7 @@ class BillingController extends Controller
         return response()->json([
             'base' => $quote['base'],
             'discount' => $quote['discount'],
+            'credit' => $quote['credit'],
             'amount' => $quote['amount'],
             'coupon_error' => $quote['coupon_error'],
             'coupon_summary' => $quote['coupon']?->summary(),
@@ -93,6 +96,7 @@ class BillingController extends Controller
             'months' => $quote['months'],
             'base_amount' => $quote['base'],
             'discount_amount' => $quote['discount'],
+            'credit_amount' => $quote['credit'],
             'amount' => $quote['amount'],
             'method' => $validated['method'],
             'reference' => $validated['reference'],
@@ -141,7 +145,26 @@ class BillingController extends Controller
             'details' => ModuleCatalog::MODULES[$module],
             'plansWithModule' => Plan::query()->where('is_active', true)->orderBy('sort_order')->get()->filter->includesModule($module)->values(),
             'canManageBilling' => $request->user()->can('billing.manage'),
+            'demoVideo' => static::demoVideoUrl($module),
+            'demo' => ModuleDemos::for($module),
         ]);
+    }
+
+    /**
+     * Video de demostración del módulo, si existe: public/videos/modulos/{módulo}.mp4 o .webm.
+     * Así se agregan o cambian videos sin tocar el código.
+     */
+    public static function demoVideoUrl(string $module): ?string
+    {
+        foreach (['webm', 'mp4'] as $extension) {
+            $path = "videos/modulos/{$module}.{$extension}";
+
+            if (is_file(public_path($path))) {
+                return asset($path);
+            }
+        }
+
+        return null;
     }
 
     public static function downloadProof(SubscriptionPayment $payment): BinaryFileResponse

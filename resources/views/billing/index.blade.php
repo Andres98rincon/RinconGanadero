@@ -5,7 +5,7 @@
 @section('content')
     @php
         $money = fn ($value) => '$'.number_format((float) $value, 0, ',', '.');
-        $stateTones = ['free' => 'tag-muted', 'trial' => 'tag-info', 'active' => 'tag-active', 'grace' => 'tag-warning', 'expired' => 'tag-danger', 'suspended' => 'tag-danger'];
+        $stateTones = ['free' => 'tag-muted', 'trial' => 'tag-info', 'active' => 'tag-active', 'grace' => 'tag-warning', 'read_only' => 'tag-danger', 'expired' => 'tag-danger', 'suspended' => 'tag-danger'];
         $paymentTones = ['pending' => 'tag-warning', 'approved' => 'tag-active', 'rejected' => 'tag-danger'];
         $renewal = $state === 'trial' ? $tenant->trial_ends_at : $tenant->current_period_ends_at;
         $paidPlans = $plans->where('is_free', false);
@@ -31,7 +31,11 @@
             @if (in_array($state, ['expired', 'suspended'], true))
                 <p>Mientras tanto usas el plan <strong>{{ $effectivePlan?->name ?? 'gratuito' }}</strong>. Tus datos se conservan completos.</p>
             @elseif ($renewal)
-                <p>{{ $state === 'trial' ? 'La prueba termina' : 'Vence' }} el <strong>{{ $renewal->format('d/m/Y') }}</strong>@if ($state === 'grace') · estás en días de gracia, renueva para no perder los módulos de pago @endif.</p>
+                @if ($state === 'read_only')
+                    <p>Venció el <strong>{{ $renewal->format('d/m/Y') }}</strong>. Tu cuenta está en <strong>solo lectura</strong> hasta el {{ $tenant->readOnlyEndsAt()?->format('d/m/Y') }}: consultas todo, pero no puedes registrar ni cambiar información. Si no renuevas, pasarás al plan gratuito sin perder tus datos.</p>
+                @else
+                    <p>{{ $state === 'trial' ? 'La prueba termina' : 'Vence' }} el <strong>{{ $renewal->format('d/m/Y') }}</strong>@if ($state === 'grace') · estás en días de gracia, renueva para no perder los módulos de pago @endif.</p>
+                @endif
             @elseif ($state === 'active')
                 <p>Tu plan no tiene fecha de vencimiento.</p>
             @else
@@ -102,7 +106,7 @@
                             <label for="plan_id">Plan *</label>
                             <select class="control" id="plan_id" name="plan_id" required data-quote-input>
                                 @foreach ($paidPlans as $plan)
-                                    <option value="{{ $plan->id }}" @selected((string) old('plan_id', $tenant->plan?->is_free ? $paidPlans->first()->id : $tenant->plan_id) === (string) $plan->id)>{{ $plan->name }}</option>
+                                    <option value="{{ $plan->id }}" @selected((string) old('plan_id', $preselectedPlanId ?? ($tenant->plan?->is_free ? $paidPlans->first()->id : $tenant->plan_id)) === (string) $plan->id)>{{ $plan->name }}</option>
                                 @endforeach
                             </select>
                             @error('plan_id')<span class="field-error">{{ $message }}</span>@enderror
@@ -149,6 +153,7 @@
                     <div class="billing-quote" data-quote-box aria-live="polite">
                         <span>Valor <strong data-quote-base>—</strong></span>
                         <span>Descuento <strong data-quote-discount>—</strong></span>
+                        <span data-quote-credit-row hidden title="Valor de los días que ya pagaste en tu plan actual y no alcanzarás a usar">Saldo a favor <strong data-quote-credit>—</strong></span>
                         <span class="billing-quote-total">Total a pagar <strong data-quote-amount>—</strong></span>
                     </div>
 
@@ -212,6 +217,8 @@
                     const quote = await response.json();
                     form.querySelector('[data-quote-base]').textContent = money(quote.base);
                     form.querySelector('[data-quote-discount]').textContent = quote.discount > 0 ? '− ' + money(quote.discount) : '—';
+                    form.querySelector('[data-quote-credit]').textContent = '− ' + money(quote.credit);
+                    form.querySelector('[data-quote-credit-row]').hidden = !(quote.credit > 0);
                     form.querySelector('[data-quote-amount]').textContent = money(quote.amount);
                     feedback.textContent = quote.coupon_error ?? quote.coupon_summary ?? '';
                     feedback.classList.toggle('is-error', Boolean(quote.coupon_error));

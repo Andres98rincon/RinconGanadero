@@ -83,12 +83,20 @@
                         <td class="num">− {{ $money($payment->discount_amount) }}</td>
                     </tr>
                 @endif
+                @if ((float) $payment->credit_amount > 0)
+                    <tr>
+                        <td>Saldo a favor por cambio de plan (días no usados del plan anterior)</td>
+                        <td></td>
+                        <td class="num">− {{ $money($payment->credit_amount) }}</td>
+                    </tr>
+                @endif
             </tbody>
         </table>
 
         <div class="totals">
             <div><span>Subtotal</span><span>{{ $money($payment->base_amount) }}</span></div>
             <div><span>Descuento</span><span>{{ $money($payment->discount_amount) }}</span></div>
+            @if ((float) $payment->credit_amount > 0)<div><span>Saldo a favor</span><span>{{ $money($payment->credit_amount) }}</span></div>@endif
             <div class="grand"><span>Total pagado</span><span>{{ $money($payment->amount) }}</span></div>
         </div>
 

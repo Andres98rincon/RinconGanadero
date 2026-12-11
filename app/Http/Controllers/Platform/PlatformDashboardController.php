@@ -48,7 +48,7 @@ class PlatformDashboardController extends Controller
             ->filter(function (Tenant $tenant): bool {
                 $days = $tenant->daysUntilRenewal();
 
-                return in_array($tenant->subscriptionState(), ['active', 'trial', 'grace'], true) && $days !== null && $days <= 15;
+                return in_array($tenant->subscriptionState(), ['active', 'trial', 'grace', 'read_only'], true) && $days !== null && $days <= 15;
             })
             ->sortBy(fn (Tenant $tenant): int => $tenant->daysUntilRenewal())
             ->values();

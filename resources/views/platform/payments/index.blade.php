@@ -37,7 +37,7 @@
                 </header>
                 <dl class="pl-payment-facts">
                     <div><dt>Plan</dt><dd>{{ $payment->plan?->name }} · {{ \App\Models\Plan::CYCLE_LABELS[$payment->billing_cycle] ?? $payment->billing_cycle }}</dd></div>
-                    <div><dt>Valor</dt><dd><strong>{{ $money($payment->amount) }}</strong>@if ((float) $payment->discount_amount > 0) <small>(base {{ $money($payment->base_amount) }}, cupón {{ $payment->coupon?->code }} −{{ $money($payment->discount_amount) }})</small>@endif</dd></div>
+                    <div><dt>Valor</dt><dd><strong>{{ $money($payment->amount) }}</strong>@if ((float) $payment->discount_amount > 0) <small>(base {{ $money($payment->base_amount) }}, cupón {{ $payment->coupon?->code }} −{{ $money($payment->discount_amount) }})</small>@endif @if ((float) $payment->credit_amount > 0) <small>(saldo a favor por cambio de plan −{{ $money($payment->credit_amount) }})</small>@endif</dd></div>
                     <div><dt>Medio</dt><dd>{{ \App\Models\SubscriptionPayment::METHODS[$payment->method] ?? $payment->method }}</dd></div>
                     <div><dt>Referencia</dt><dd>{{ $payment->reference }}</dd></div>
                     <div><dt>Fecha del pago</dt><dd>{{ $payment->paid_on?->format('d/m/Y') }}</dd></div>

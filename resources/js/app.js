@@ -2,6 +2,7 @@ import $ from 'jquery';
 import select2 from 'select2';
 import Swal from 'sweetalert2';
 import './offline-sync';
+import './demo-player';
 import { showLoading, startSubmitLoading } from './loading';
 
 select2(window, $);
@@ -320,6 +321,17 @@ installButtons.forEach((button) => {
 			deferredInstallPrompt.prompt();
 			await deferredInstallPrompt.userChoice;
 			deferredInstallPrompt = null;
+			return;
+		}
+
+		const guideUrl = document.querySelector('meta[name="install-guide-url"]')?.content;
+		if (guideUrl) {
+			const guide = document.querySelector('[data-install-guide]');
+			if (guide) {
+				guide.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			} else {
+				window.location.href = guideUrl;
+			}
 			return;
 		}
 

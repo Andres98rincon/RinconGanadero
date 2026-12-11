@@ -26,6 +26,7 @@ use App\Http\Controllers\FinancialTransactionController;
 use App\Http\Controllers\GeocodingController;
 use App\Http\Controllers\GeospatialLookupController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\GoogleSignupController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MedicationDoseController;
 use App\Http\Controllers\MilkProductionController;
@@ -66,6 +67,8 @@ Route::middleware(['guest', 'throttle:10,1'])->group(function (): void {
     Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
     Route::get('crear-cuenta', [TenantRegistrationController::class, 'create'])->name('signup');
     Route::post('crear-cuenta', [TenantRegistrationController::class, 'store'])->name('signup.store');
+    Route::get('crear-cuenta/google', [GoogleSignupController::class, 'create'])->name('signup.google');
+    Route::post('crear-cuenta/google', [GoogleSignupController::class, 'store'])->name('signup.google.store');
 });
 
 Route::middleware(['auth', EnsureAccountIsActive::class, 'verified', EnforceSubscription::class])->group(function (): void {
@@ -141,6 +144,7 @@ Route::middleware(['auth', EnsureAccountIsActive::class, 'verified', EnforceSubs
     Route::post('calendar/reminders', [CalendarController::class, 'storeReminder'])
         ->middleware('can:animals.update')
         ->name('calendar.reminders.store');
+    Route::view('instalar-app', 'install.guide')->name('install.guide');
     Route::get('notifications', [NotificationController::class, 'index'])->middleware('can:animals.view')->name('notifications.index');
     Route::put('notifications/preferences', [NotificationController::class, 'updatePreferences'])->middleware('can:animals.view')->name('notifications.preferences.update');
     Route::post('notifications/push-subscriptions', [NotificationController::class, 'subscribe'])->middleware('can:animals.view')->name('notifications.subscribe');

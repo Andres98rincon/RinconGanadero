@@ -7,6 +7,7 @@ use App\Models\Farm;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as GoogleUser;
 use Spatie\Permission\Models\Role;
@@ -110,7 +111,8 @@ class GooglePreregistrationTest extends TestCase
             'email_verified' => true,
         ]));
 
-        $this->get(route('google.callback'))->assertRedirect(route('login'));
+        $this->get(route('google.callback'))->assertRedirect(route('signup.google'));
+        $this->assertGuest();
         $this->assertDatabaseMissing('users', ['email' => 'unknown@hatosoft.test']);
     }
 
@@ -158,22 +160,30 @@ class GooglePreregistrationTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_password_account_with_an_unconfirmed_email_is_not_linked_to_google(): void
+    public function test_email_owner_claims_an_unconfirmed_password_account_and_its_password_stops_working(): void
     {
         $this->logOutTestUser();
         $user = User::factory()->unverified()->create(['email' => 'sinconfirmar@hatosoft.test', 'password' => 'ClaveSegura2026']);
+        config(['session.driver' => 'database']);
+        DB::table('sessions')->insert(['id' => 'squatter-session', 'user_id' => $user->id, 'payload' => '', 'last_activity' => now()->getTimestamp()]);
         Socialite::fake('google', GoogleUser::fake([
             'id' => 'google-sub-owner',
             'email' => 'sinconfirmar@hatosoft.test',
             'email_verified' => true,
         ]));
 
-        $this->get(route('google.callback'))
-            ->assertRedirect(route('login'))
-            ->assertSessionHas('error', 'Antes de entrar con Google, confirma tu correo con el enlace que te enviamos o entra con tu contraseña.');
+        $this->get(route('google.callback'))->assertRedirect(route('dashboard'));
 
+        $user->refresh();
+        $this->assertAuthenticatedAs($user);
+        $this->assertTrue($user->hasVerifiedEmail());
+        $this->assertSame('google-sub-owner', $user->google_id);
+        $this->assertNull($user->password);
+        $this->assertDatabaseMissing('sessions', ['id' => 'squatter-session']);
+
+        auth()->guard('web')->logout();
+        $this->post(route('login.store'), ['email' => 'sinconfirmar@hatosoft.test', 'password' => 'ClaveSegura2026']);
         $this->assertGuest();
-        $this->assertNull($user->fresh()->google_id);
     }
 
     public function test_inactive_password_account_cannot_sign_in_with_google(): void

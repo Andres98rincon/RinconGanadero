@@ -7,8 +7,8 @@
     @php
         $money = fn ($value) => '$'.number_format((float) $value, 0, ',', '.');
         $number = fn ($value) => number_format((float) $value, 0, ',', '.');
-        $stateBadges = ['free' => '', 'trial' => 'is-info', 'active' => 'is-success', 'grace' => 'is-warning', 'expired' => 'is-danger', 'suspended' => 'is-danger'];
-        $stateTones = ['free' => 'teal', 'trial' => 'blue', 'active' => 'green', 'grace' => 'amber', 'expired' => 'rose', 'suspended' => 'rose'];
+        $stateBadges = ['free' => '', 'trial' => 'is-info', 'active' => 'is-success', 'grace' => 'is-warning', 'read_only' => 'is-danger', 'expired' => 'is-danger', 'suspended' => 'is-danger'];
+        $stateTones = ['free' => 'teal', 'trial' => 'blue', 'active' => 'green', 'grace' => 'amber', 'read_only' => 'rose', 'expired' => 'rose', 'suspended' => 'rose'];
         $initials = fn (string $name) => \Illuminate\Support\Str::of($name)->squish()->explode(' ')->take(2)->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('');
         $maxPlanTenants = max(1, (int) $plans->max('tenants_count'));
         $attention = $stats['pendingPayments'] + $usageStats['openTickets'] + $expiringSoon->count();
@@ -116,7 +116,7 @@
                     </div>
                     <strong class="db-kpi-value"><span data-count="{{ $stats['pendingPayments'] }}">{{ $stats['pendingPayments'] }}</span></strong>
                     <span class="db-kpi-label">Pagos por validar</span>
-                    <span class="db-kpi-foot">{{ ($stateCounts['grace'] ?? 0) + ($stateCounts['expired'] ?? 0) }} cuentas vencidas o en gracia</span>
+                    <span class="db-kpi-foot">{{ ($stateCounts['grace'] ?? 0) + ($stateCounts['read_only'] ?? 0) + ($stateCounts['expired'] ?? 0) }} cuentas vencidas o en gracia</span>
                 </a>
             </section>
 

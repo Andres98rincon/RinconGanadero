@@ -8,11 +8,19 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
 
+/**
+ * Entrada con Google. Quien ya tiene cuenta (invitado por un administrador, vinculado o con contraseña) entra directo;
+ * quien no tiene cuenta pasa a completar su registro (GoogleSignupController) con los datos que Google confirmó.
+ */
 class GoogleAuthController extends Controller
 {
+    /** Minutos que se guardan los datos de Google mientras la persona completa su registro. */
+    public const SIGNUP_MINUTES = 15;
+
     public function redirect(): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         abort_unless($this->isConfigured(), 404);
@@ -69,6 +77,10 @@ class GoogleAuthController extends Controller
                 return $preregisteredUser;
             }
 
+            if ($preregisteredUser && $this->isUnconfirmedPasswordAccount($preregisteredUser)) {
+                return $this->claimUnconfirmedAccount($preregisteredUser, $googleId);
+            }
+
             if (
                 ! $preregisteredUser
                 || $preregisteredUser->account_status !== 'pending'
@@ -89,13 +101,18 @@ class GoogleAuthController extends Controller
             return $preregisteredUser;
         });
 
+        if (! $user && ! User::query()->whereRaw('LOWER(email) = ?', [$email])->exists()) {
+            $request->session()->put('google_signup', [
+                'email' => $email,
+                'google_id' => $googleId,
+                'name' => trim((string) $googleUser->getName()),
+                'expires_at' => now()->addMinutes(self::SIGNUP_MINUTES)->getTimestamp(),
+            ]);
+
+            return to_route('signup.google');
+        }
+
         if (! $user) {
-            $passwordAccount = User::query()->whereRaw('LOWER(email) = ?', [$email])->where('auth_method', 'password')->first();
-
-            if ($passwordAccount && $passwordAccount->isActive() && ! $passwordAccount->hasVerifiedEmail()) {
-                return $this->reject('Antes de entrar con Google, confirma tu correo con el enlace que te enviamos o entra con tu contraseña.', $email);
-            }
-
             return $this->reject('Esta cuenta no está autorizada para ingresar. Solicita acceso al administrador.', $email);
         }
 
@@ -122,6 +139,38 @@ class GoogleAuthController extends Controller
             && $user->isActive()
             && $user->google_id === null
             && $user->hasVerifiedEmail();
+    }
+
+    private function isUnconfirmedPasswordAccount(User $user): bool
+    {
+        return $user->auth_method === 'password'
+            && $user->isActive()
+            && $user->google_id === null
+            && ! $user->hasVerifiedEmail();
+    }
+
+    /**
+     * Google demuestra que esta persona es la dueña del correo, pero quien creó la cuenta con contraseña pudo usar
+     * un correo ajeno. Por eso la cuenta queda confirmada y vinculada a Google, y se le quita la contraseña y se
+     * cierran sus otras sesiones: solo el dueño del correo puede seguir entrando. Si quiere una contraseña, la crea
+     * con «¿Olvidaste tu contraseña?».
+     */
+    private function claimUnconfirmedAccount(User $user, string $googleId): User
+    {
+        $user->forceFill([
+            'google_id' => $googleId,
+            'auth_method' => 'google',
+            'password' => null,
+            'remember_token' => Str::random(60),
+            'email_verified_at' => now(),
+            'first_login_at' => $user->first_login_at ?? now(),
+        ])->save();
+
+        if (config('session.driver') === 'database') {
+            DB::connection(config('session.connection'))->table(config('session.table', 'sessions'))->where('user_id', $user->getKey())->delete();
+        }
+
+        return $user;
     }
 
     private function isConfigured(): bool

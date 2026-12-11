@@ -29,11 +29,18 @@ class Tenant extends Model
 
     public const STATUSES = ['active' => 'Activa', 'trial' => 'En prueba', 'suspended' => 'Suspendida'];
 
+    /**
+     * Días que una cuenta morosa queda en solo lectura después de la gracia: ve todos sus datos y módulos,
+     * pero no puede registrar ni cambiar nada hasta pagar. Después baja al plan gratuito.
+     */
+    public const READ_ONLY_DAYS = 15;
+
     public const STATE_LABELS = [
         'free' => 'Plan gratuito',
         'trial' => 'En prueba',
         'active' => 'Al día',
         'grace' => 'Pago vencido (en gracia)',
+        'read_only' => 'Pago vencido: solo lectura',
         'expired' => 'Vencido: bajó al plan gratis',
         'suspended' => 'Suspendida',
     ];
@@ -104,7 +111,7 @@ class Tenant extends Model
     }
 
     /**
-     * Estado de la suscripción: free, trial, active, grace, expired o suspended.
+     * Estado de la suscripción: free, trial, active, grace, read_only, expired o suspended.
      */
     public function subscriptionState(): string
     {
@@ -124,10 +131,59 @@ class Tenant extends Model
             return 'active';
         }
 
-        return $this->current_period_ends_at->copy()->addDays($this->grace_days)->isFuture() ? 'grace' : 'expired';
+        $graceEndsAt = $this->current_period_ends_at->copy()->addDays($this->grace_days);
+
+        if ($graceEndsAt->isFuture()) {
+            return 'grace';
+        }
+
+        return $graceEndsAt->addDays(self::READ_ONLY_DAYS)->isFuture() ? 'read_only' : 'expired';
     }
 
-    /** Plan que realmente aplica hoy: el contratado mientras esté al día o en gracia; si no, el gratuito. */
+    /** Si la cuenta solo puede consultar su información porque no pagó a tiempo. */
+    public function isReadOnly(): bool
+    {
+        return $this->subscriptionState() === 'read_only';
+    }
+
+    /**
+     * Valor de los días ya pagados que la cuenta no alcanzará a usar si cambia a otro plan hoy. Al aprobar el pago
+     * del plan nuevo, su periodo empieza ese día, así que ese saldo se descuenta para no cobrar dos veces.
+     * Se calcula con lo que el cliente pagó de verdad en su último pago aprobado (con cupón incluido) o, si no hay
+     * pagos, con el precio de lista del plan.
+     */
+    public function unusedCreditFor(Plan $newPlan): float
+    {
+        if (
+            $this->plan_id === $newPlan->getKey()
+            || $this->subscriptionState() !== 'active'
+            || ! $this->plan
+            || $this->plan->is_free
+            || ! $this->current_period_ends_at?->isFuture()
+        ) {
+            return 0.0;
+        }
+
+        $lastPayment = $this->payments()
+            ->where('status', 'approved')
+            ->where('plan_id', $this->plan_id)
+            ->latest('period_ends_at')
+            ->first();
+        $pricePerMonth = $lastPayment
+            ? (float) $lastPayment->amount / max(1, $lastPayment->months)
+            : $this->plan->priceFor($this->billing_cycle ?? 'monthly') / (Plan::CYCLE_MONTHS[$this->billing_cycle ?? 'monthly'] ?? 1);
+        $remainingDays = now()->diffInSeconds($this->current_period_ends_at) / 86400;
+
+        return round($pricePerMonth * $remainingDays / 30, 0);
+    }
+
+    /** Último día de solo lectura antes de bajar al plan gratuito, o null si el plan no vence. */
+    public function readOnlyEndsAt(): ?Carbon
+    {
+        return $this->current_period_ends_at?->copy()->addDays($this->grace_days + self::READ_ONLY_DAYS);
+    }
+
+    /** Plan que realmente aplica hoy: el contratado mientras esté al día, en gracia o en solo lectura; si no, el gratuito. */
     public function effectivePlan(): ?Plan
     {
         if ($this->effectivePlanCache) {
