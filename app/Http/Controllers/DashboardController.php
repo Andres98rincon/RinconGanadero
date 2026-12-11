@@ -8,6 +8,7 @@ use App\Models\Farm;
 use App\Models\FinancialTransaction;
 use App\Models\ReproductiveEvent;
 use App\Models\Species;
+use App\Services\Billing\ModuleCatalog;
 use App\Services\HerdInsightService;
 use App\Services\LivestockNewsService;
 use Illuminate\Contracts\View\View;
@@ -87,8 +88,8 @@ class DashboardController extends Controller
         $recentActivity = $this->recentActivity($farmId);
         $financeTrend = $this->financeTrend($farmId);
 
-        $insights = $request->user()->can('animals.view')
-            ? app(HerdInsightService::class)->forFarms($farmId ? [(int) $farmId] : $request->user()->accessibleFarmIds())
+        $insights = $request->user()->can('animals.view') && $request->user()->hasModule('herd-insights')
+            ? app(HerdInsightService::class)->forFarms($farmId ? [(int) $farmId] : $request->user()->accessibleFarmIds(), modules: ModuleCatalog::enabledFor($request->user()))
             : collect();
 
         return view('dashboard.index', [

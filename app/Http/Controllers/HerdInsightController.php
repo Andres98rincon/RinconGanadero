@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Farm;
+use App\Services\Billing\ModuleCatalog;
 use App\Services\HerdInsightService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class HerdInsightController extends Controller
             'group' => ['nullable', Rule::in(array_unique(self::TYPE_LABELS))],
         ]);
         $farmIds = isset($filters['farm_id']) ? [(int) $filters['farm_id']] : $accessibleFarmIds;
-        $allInsights = $insights->forFarms($farmIds);
+        $allInsights = $insights->forFarms($farmIds, modules: ModuleCatalog::enabledFor($request->user()));
         $visibleInsights = isset($filters['group'])
             ? $allInsights->filter(fn (array $insight): bool => self::TYPE_LABELS[$insight['type']] === $filters['group'])->values()
             : $allInsights;

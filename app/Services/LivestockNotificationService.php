@@ -13,6 +13,7 @@ use App\Models\NotificationPreference;
 use App\Models\Paddock;
 use App\Models\User;
 use App\Notifications\LivestockReminderNotification;
+use App\Services\Billing\ModuleCatalog;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Minishlink\WebPush\Subscription;
@@ -71,8 +72,8 @@ class LivestockNotificationService
             if (in_array('pasture', $allowed, true)) {
                 $this->pastureEvents($farmIds->all(), $today)->each(fn (array $event) => $events->push($event));
             }
-            if (in_array('insight', $allowed, true) || ! $preferences->categories) {
-                $this->insightEvents($farmIds->all(), $today)->each(fn (array $event) => $events->push($event));
+            if ((in_array('insight', $allowed, true) || ! $preferences->categories) && $user->hasModule('herd-insights')) {
+                $this->insightEvents($farmIds->all(), $today, ModuleCatalog::enabledFor($user))->each(fn (array $event) => $events->push($event));
             }
             if (in_array('weather', $allowed, true)) {
                 $this->weatherEvents($farmIds->all(), $today, $preferences->lead_days)->each(fn (array $event) => $events->push($event));
@@ -219,11 +220,11 @@ class LivestockNotificationService
      * @param  list<int>  $farmIds
      * @return Collection<int, array<string, mixed>>
      */
-    private function insightEvents(array $farmIds, CarbonImmutable $today): Collection
+    private function insightEvents(array $farmIds, CarbonImmutable $today, array $modules): Collection
     {
         sort($farmIds);
-        $cacheKey = implode(',', $farmIds);
-        $this->insightsByFarms[$cacheKey] ??= $this->insights->forFarms($farmIds, $today);
+        $cacheKey = implode(',', $farmIds).'|'.implode(',', $modules);
+        $this->insightsByFarms[$cacheKey] ??= $this->insights->forFarms($farmIds, $today, $modules);
 
         return $this->insightsByFarms[$cacheKey]->map(fn (array $insight): array => [
             'kind' => 'insight',

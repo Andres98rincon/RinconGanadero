@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Animal;
+use App\Services\Billing\ModuleCatalog;
 use App\Services\Voice\VoiceCommandParser;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -30,6 +31,7 @@ class VoiceCommandController extends Controller
 
     public function lotAnimals(Request $request, VoiceCommandParser $parser): JsonResponse
     {
+        $this->ensureLotWeighingIsIncluded($request);
         $validated = $request->validate(['paddock_id' => ['required', 'integer']]);
         $animals = $parser->lotAnimals($request->user(), (int) $validated['paddock_id']);
 
@@ -42,6 +44,7 @@ class VoiceCommandController extends Controller
 
     public function lotEntry(Request $request, VoiceCommandParser $parser): JsonResponse
     {
+        $this->ensureLotWeighingIsIncluded($request);
         $validated = $request->validate([
             'text' => ['required', 'string', 'max:200'],
             'animal_ids' => ['required', 'array', 'max:500'],
@@ -49,6 +52,14 @@ class VoiceCommandController extends Controller
         ]);
 
         return response()->json($parser->parseLotEntry($validated['text'], array_map('intval', $validated['animal_ids']), $request->user()));
+    }
+
+    /** Pesar un lote usa los potreros y guarda pesajes: el plan debe incluir ambos módulos. */
+    private function ensureLotWeighingIsIncluded(Request $request): void
+    {
+        foreach (VoiceCommandParser::LOT_WEIGHING_MODULES as $module) {
+            abort_unless($request->user()->hasModule($module), 403, 'Tu plan no incluye el módulo «'.ModuleCatalog::label($module).'».');
+        }
     }
 
     /**

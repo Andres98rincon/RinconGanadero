@@ -63,23 +63,26 @@ class HerdInsightService
 
     /**
      * @param  list<int>  $farmIds
+     * @param  list<string>|null  $modules  módulos del plan; null = todos
      * @return Collection<int, Insight>
      */
-    public function forFarms(array $farmIds, ?CarbonImmutable $today = null): Collection
+    public function forFarms(array $farmIds, ?CarbonImmutable $today = null, ?array $modules = null): Collection
     {
         $today ??= CarbonImmutable::today();
+        $has = fn (string $module): bool => $modules === null || in_array($module, $modules, true);
 
         if ($farmIds === []) {
             return collect();
         }
 
+        // Cada alerta solo aparece si el plan incluye el módulo de donde salen sus datos.
         return collect()
-            ->merge($this->openCows($farmIds, $today))
-            ->merge($this->unconfirmedServices($farmIds, $today))
-            ->merge($this->lateHeifers($farmIds, $today))
-            ->merge($this->overdueCalvings($farmIds, $today))
-            ->merge($this->weightInsights($farmIds, $today))
-            ->merge($this->milkInsights($farmIds, $today))
+            ->merge($has('reproduction') ? $this->openCows($farmIds, $today) : [])
+            ->merge($has('reproduction') ? $this->unconfirmedServices($farmIds, $today) : [])
+            ->merge($has('reproduction') ? $this->lateHeifers($farmIds, $today) : [])
+            ->merge($has('reproduction') ? $this->overdueCalvings($farmIds, $today) : [])
+            ->merge($has('weights') ? $this->weightInsights($farmIds, $today, withLots: $has('paddocks')) : [])
+            ->merge($has('milk-production') ? $this->milkInsights($farmIds, $today) : [])
             ->sortBy(fn (array $insight): string => self::SEVERITY_ORDER[$insight['severity']].$insight['type'].$insight['title'])
             ->values();
     }
@@ -226,7 +229,7 @@ class HerdInsightService
      * @param  list<int>  $farmIds
      * @return list<Insight>
      */
-    private function weightInsights(array $farmIds, CarbonImmutable $today): array
+    private function weightInsights(array $farmIds, CarbonImmutable $today, bool $withLots = true): array
     {
         $insights = [];
         $weighings = AnimalEvent::query()
@@ -270,7 +273,7 @@ class HerdInsightService
                 );
             }
 
-            if ($animal->paddock_id === null || count($points) < 3) {
+            if (! $withLots || $animal->paddock_id === null || count($points) < 3) {
                 continue;
             }
 

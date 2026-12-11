@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Farm;
+use App\Services\Billing\ModuleCatalog;
 use App\Services\WeeklySummaryService;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
@@ -25,7 +26,7 @@ class WeeklySummaryController extends Controller
             ? CarbonImmutable::parse($filters['week'])->startOfWeek()
             : WeeklySummaryService::lastWeekStart();
         $farmIds = isset($filters['farm_id']) ? [(int) $filters['farm_id']] : $accessibleFarmIds;
-        $summary = $summaries->build($farmIds, $weekStart);
+        $summary = $summaries->build($farmIds, $weekStart, ModuleCatalog::enabledFor($request->user()));
         $shareUrl = route('weekly-summary.show', array_filter(['week' => $weekStart->toDateString(), 'farm_id' => $filters['farm_id'] ?? null]));
         $nextWeek = $weekStart->addWeek();
 

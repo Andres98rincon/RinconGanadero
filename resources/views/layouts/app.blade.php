@@ -122,12 +122,12 @@
                 </a>
                 @endcan
                 @can('animals.view')
-                <a class="nav-link {{ request()->routeIs('workday.*') ? 'active' : '' }}" href="{{ route('workday.index') }}">
+                <a class="nav-link {{ request()->routeIs('workday.*') ? 'active' : '' }}" href="{{ route('workday.index') }}" @navLock('workday.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg> Modo jornada
                 </a>
                 @endcan
                 @can('animals.view')
-                <a class="nav-link {{ request()->routeIs('voice.*') ? 'active' : '' }}" href="{{ route('voice.index') }}">
+                <a class="nav-link {{ request()->routeIs('voice.*') ? 'active' : '' }}" href="{{ route('voice.index') }}" @navLock('voice.index')>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg> Registro por voz
                 </a>
                 @endcan

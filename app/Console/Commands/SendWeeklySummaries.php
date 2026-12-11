@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\NotificationPreference;
 use App\Models\User;
 use App\Notifications\WeeklySummaryNotification;
+use App\Services\Billing\ModuleCatalog;
 use App\Services\WeeklySummaryService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
@@ -37,7 +38,7 @@ class SendWeeklySummaries extends Command
                 return;
             }
 
-            $summary = $summaries->build($farmIds, $weekStart);
+            $summary = $summaries->build($farmIds, $weekStart, ModuleCatalog::enabledFor($user));
 
             if ($summary['is_empty'] || ! Cache::add("weekly-summary:{$user->id}:{$weekStart->toDateString()}", true, now()->addDays(8))) {
                 return;

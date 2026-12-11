@@ -20,6 +20,7 @@ use Carbon\CarbonImmutable;
  *     weighings: array{count: int, average_kg: float|null},
  *     milk: array{total: float, daily_average: float, previous_total: float, change: float|null},
  *     alerts: array{total: int, high: int, top: list<string>},
+ *     sections: array{reproduction: bool, weights: bool, milk: bool, alerts: bool},
  *     is_empty: bool
  * }
  */
@@ -39,8 +40,15 @@ class WeeklySummaryService
      * @param  list<int>  $farmIds
      * @return WeeklySummary
      */
-    public function build(array $farmIds, CarbonImmutable $weekStart): array
+    public function build(array $farmIds, CarbonImmutable $weekStart, ?array $modules = null): array
     {
+        $has = fn (string $module): bool => $modules === null || in_array($module, $modules, true);
+        $sections = [
+            'reproduction' => $has('reproduction'),
+            'weights' => $has('weights'),
+            'milk' => $has('milk-production'),
+            'alerts' => $has('herd-insights'),
+        ];
         $start = $weekStart->startOfWeek();
         $end = $start->endOfWeek()->startOfDay();
         $range = [$start->toDateString(), $end->toDateString().' 23:59:59'];
@@ -60,10 +68,10 @@ class WeeklySummaryService
             ->whereBetween('record_date', $dates)
             ->whereHas('animal', fn ($query) => $query->whereIn('farm_id', $farmIds));
 
-        $milkTotal = (float) $milk($range)->sum('total_liters');
-        $milkDays = (int) $milk($range)->distinct()->count('record_date');
-        $previousMilk = (float) $milk($previousRange)->sum('total_liters');
-        $currentInsights = $this->insights->forFarms($farmIds);
+        $milkTotal = $sections['milk'] ? (float) $milk($range)->sum('total_liters') : 0.0;
+        $milkDays = $sections['milk'] ? (int) $milk($range)->distinct()->count('record_date') : 0;
+        $previousMilk = $sections['milk'] ? (float) $milk($previousRange)->sum('total_liters') : 0.0;
+        $currentInsights = $sections['alerts'] ? $this->insights->forFarms($farmIds, modules: $modules) : collect();
 
         $summary = [
             'start' => $start,
@@ -74,12 +82,13 @@ class WeeklySummaryService
                 'females' => (clone $births)->where('sex', 'female')->count(),
                 'males' => (clone $births)->where('sex', 'male')->count(),
             ],
-            'calvings' => $reproductive('calving')->count(),
-            'pregnancies' => $reproductive('pregnancy_diagnosis')->where('diagnosis_result', 'pregnant')->count(),
-            'services' => $reproductive('natural_mating')->count() + $reproductive('artificial_insemination')->count(),
+            'sections' => $sections,
+            'calvings' => $sections['reproduction'] ? $reproductive('calving')->count() : 0,
+            'pregnancies' => $sections['reproduction'] ? $reproductive('pregnancy_diagnosis')->where('diagnosis_result', 'pregnant')->count() : 0,
+            'services' => $sections['reproduction'] ? $reproductive('natural_mating')->count() + $reproductive('artificial_insemination')->count() : 0,
             'weighings' => [
-                'count' => (clone $weighings)->count(),
-                'average_kg' => (clone $weighings)->count() > 0 ? round((float) (clone $weighings)->avg('weight_kg'), 1) : null,
+                'count' => $sections['weights'] ? (clone $weighings)->count() : 0,
+                'average_kg' => $sections['weights'] && (clone $weighings)->count() > 0 ? round((float) (clone $weighings)->avg('weight_kg'), 1) : null,
             ],
             'milk' => [
                 'total' => round($milkTotal, 1),
@@ -117,10 +126,11 @@ class WeeklySummaryService
             '_'.$this->period($summary).'_',
             '',
             '🍼 *Nacimientos:* '.$summary['births']['total'].($summary['births']['total'] > 0 ? ' ('.$summary['births']['females'].' hembras, '.$summary['births']['males'].' machos)' : ''),
-            '🐮 *Partos:* '.$summary['calvings'].'   ❤️ *Preñeces confirmadas:* '.$summary['pregnancies'].'   💉 *Servicios:* '.$summary['services'],
-            '⚖️ *Pesajes:* '.$summary['weighings']['count'].($summary['weighings']['average_kg'] !== null ? ' · promedio '.$this->number($summary['weighings']['average_kg'], 1).' kg' : ''),
-            '🥛 *Leche:* '.$this->number($summary['milk']['total'], 1).' L'.($summary['milk']['daily_average'] > 0 ? ' · '.$this->number($summary['milk']['daily_average'], 1).' L/día' : '').$this->milkChangeText($summary),
+            $summary['sections']['reproduction'] ? '🐮 *Partos:* '.$summary['calvings'].'   ❤️ *Preñeces confirmadas:* '.$summary['pregnancies'].'   💉 *Servicios:* '.$summary['services'] : null,
+            $summary['sections']['weights'] ? '⚖️ *Pesajes:* '.$summary['weighings']['count'].($summary['weighings']['average_kg'] !== null ? ' · promedio '.$this->number($summary['weighings']['average_kg'], 1).' kg' : '') : null,
+            $summary['sections']['milk'] ? '🥛 *Leche:* '.$this->number($summary['milk']['total'], 1).' L'.($summary['milk']['daily_average'] > 0 ? ' · '.$this->number($summary['milk']['daily_average'], 1).' L/día' : '').$this->milkChangeText($summary) : null,
         ];
+        $lines = array_values(array_filter($lines, fn (?string $line): bool => $line !== null));
 
         if ($summary['alerts']['total'] > 0) {
             $lines[] = '';

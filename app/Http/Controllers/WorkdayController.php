@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Animal;
 use App\Models\Farm;
 use App\Models\Paddock;
+use App\Services\Billing\ModuleCatalog;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ class WorkdayController extends Controller
         return view('workday.index', [
             'tasks' => $tasks,
             'farms' => Farm::query()->orderBy('name')->get(['id', 'name']),
-            'paddocks' => Paddock::query()->orderBy('name')->get(['id', 'name', 'farm_id']),
+            'paddocks' => $user->hasModule('paddocks') ? Paddock::query()->orderBy('name')->get(['id', 'name', 'farm_id']) : collect(),
             'animals' => Animal::query()
                 ->whereIn('farm_id', $user->accessibleFarmIds())
                 ->where('status', 'active')
@@ -80,6 +81,13 @@ class WorkdayController extends Controller
             'rows.*.weight_kg.min' => 'El peso debe ser mayor que cero.',
             'due_date.after_or_equal' => 'La próxima dosis no puede ser antes de la fecha de la jornada.',
         ]);
+
+        // El modo jornada es un módulo de pago; el pesaje de un lote dictado por voz también guarda por aquí.
+        abort_unless(
+            $request->user()->hasModule('workday') || ($validated['event_type'] === 'weighing' && $request->user()->hasModule('voice')),
+            403,
+            'El módulo «'.ModuleCatalog::label('workday').'» no está incluido en tu plan.',
+        );
 
         if (! $this->canRecord($request, $validated['event_type'])) {
             abort(403, $validated['event_type'] === 'weighing' && ! $request->user()->hasModule('weights')

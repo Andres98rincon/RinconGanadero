@@ -126,7 +126,7 @@ class WorkdayTest extends TestCase
     public function test_weighing_is_not_offered_when_the_plan_lacks_the_weights_module(): void
     {
         $tenant = Tenant::factory()->create(['plan_id' => Plan::query()->where('slug', 'gratis')->value('id')]);
-        $tenant->syncModuleOverrides(['weights' => false]);
+        $tenant->syncModuleOverrides(['weights' => false, 'workday' => true]);
         $user = User::factory()->create(['tenant_id' => $tenant->id]);
         $user->assignRole(Role::findByName(AccessControl::ADMIN_ROLE, 'web'));
         $this->farm->forceFill(['tenant_id' => $tenant->id])->save();

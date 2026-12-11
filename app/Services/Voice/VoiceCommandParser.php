@@ -6,6 +6,7 @@ use App\Models\Animal;
 use App\Models\MilkProductionRecord;
 use App\Models\Paddock;
 use App\Models\User;
+use App\Services\Billing\ModuleCatalog;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -35,6 +36,9 @@ class VoiceCommandParser
         'treatment' => ['label' => 'Tratamiento', 'icon' => '💊', 'module' => null, 'permission' => 'animals.update'],
         'health_check' => ['label' => 'Revisión sanitaria', 'icon' => '🩺', 'module' => null, 'permission' => 'animals.update'],
     ];
+
+    /** Módulos que necesita el pesaje de un lote dictado: pesajes y potreros. */
+    public const LOT_WEIGHING_MODULES = ['weights', 'paddocks'];
 
     /** Días de gestación de una vaca, para calcular la fecha probable de parto desde los meses de preñez. */
     public const GESTATION_DAYS = 283;
@@ -92,8 +96,12 @@ class VoiceCommandParser
             return [...$base, 'status' => 'forbidden', 'message' => 'Tu usuario no tiene permiso para registrar '.mb_strtolower($meta['label']).'. Pídeselo al administrador.'];
         }
 
-        if ($meta['module'] !== null && ! $user->hasModule($meta['module'])) {
-            return [...$base, 'status' => 'locked', 'message' => 'Tu plan no incluye el módulo para registrar '.mb_strtolower($meta['label']).'.', 'upgrade_url' => route('billing.locked', ['module' => $meta['module']])];
+        $requiredModules = $intent === 'lot_weighing' ? self::LOT_WEIGHING_MODULES : array_filter([$meta['module']]);
+
+        foreach ($requiredModules as $module) {
+            if (! $user->hasModule($module)) {
+                return [...$base, 'status' => 'locked', 'message' => 'Tu plan no incluye el módulo «'.ModuleCatalog::label($module).'», que se necesita para registrar '.mb_strtolower($meta['label']).'.', 'upgrade_url' => route('billing.locked', ['module' => $module])];
+            }
         }
 
         if ($intent === 'lot_weighing') {

@@ -171,6 +171,7 @@ class VoiceCommandTest extends TestCase
     public function test_module_outside_the_plan_is_reported_before_recording(): void
     {
         $tenant = Tenant::factory()->create(['plan_id' => Plan::query()->where('slug', 'gratis')->value('id')]);
+        $tenant->syncModuleOverrides(['voice' => true]);
         $user = User::factory()->create(['tenant_id' => $tenant->id]);
         $user->assignRole(Role::findByName(AccessControl::ADMIN_ROLE, 'web'));
         $this->farm->forceFill(['tenant_id' => $tenant->id])->save();

@@ -64,7 +64,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="field">
+                    <div class="field" @if ($paddocks->isEmpty()) hidden @endif>
                         <label for="wd-paddock">Lote / potrero</label>
                         <select class="control" id="wd-paddock" name="paddock" data-no-select2>
                             <option value="">Todos los animales</option>

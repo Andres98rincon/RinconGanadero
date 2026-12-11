@@ -51,18 +51,23 @@
             <span>Nacimientos</span>
             @if ($summary['births']['total'] > 0)<small>{{ $summary['births']['females'] }} hembras · {{ $summary['births']['males'] }} machos</small>@endif
         </article>
+        @if ($summary['sections']['reproduction'])
         <article class="ws-tile tone-rose">
             <span class="ws-emoji" aria-hidden="true">🐮</span>
             <strong>{{ $summary['calvings'] }}</strong>
             <span>Partos</span>
             <small>{{ $summary['pregnancies'] }} preñeces confirmadas · {{ $summary['services'] }} servicios</small>
         </article>
+        @endif
+        @if ($summary['sections']['weights'])
         <article class="ws-tile tone-amber">
             <span class="ws-emoji" aria-hidden="true">⚖️</span>
             <strong>{{ $summary['weighings']['count'] }}</strong>
             <span>Pesajes</span>
             @if ($summary['weighings']['average_kg'] !== null)<small>Promedio {{ $number($summary['weighings']['average_kg']) }} kg</small>@endif
         </article>
+        @endif
+        @if ($summary['sections']['milk'])
         <article class="ws-tile tone-sky">
             <span class="ws-emoji" aria-hidden="true">🥛</span>
             <strong>{{ $number($summary['milk']['total']) }} L</strong>
@@ -74,8 +79,10 @@
                 @endif
             </small>
         </article>
+        @endif
     </section>
 
+    @if ($summary['sections']['alerts'])
     <section class="db-card ws-alerts" aria-labelledby="ws-alerts-title">
         <div class="db-card-head">
             <div class="db-card-title"><div><h3 id="ws-alerts-title">Alertas vigentes</h3><p>{{ $summary['alerts']['total'] }} por revisar{{ $summary['alerts']['high'] > 0 ? ', '.$summary['alerts']['high'].' urgentes' : '' }}</p></div></div>
@@ -91,6 +98,7 @@
             </ul>
         @endif
     </section>
+    @endif
 
     <details class="ws-preview">
         <summary>Ver el mensaje que se enviará por WhatsApp</summary>

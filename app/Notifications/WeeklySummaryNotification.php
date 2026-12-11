@@ -34,13 +34,17 @@ class WeeklySummaryNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $milk = $this->summary['milk'];
+        $sections = $this->summary['sections'];
         $message = (new MailMessage)
             ->subject('Tu resumen semanal: '.$this->period)
             ->greeting('¡Hola, '.$notifiable->name.'!')
             ->line('Así le fue a '.(implode(', ', $this->summary['farm_names']) ?: 'tu hato').' '.mb_strtolower($this->period).':')
-            ->line('🍼 Nacimientos: '.$this->summary['births']['total'].' · 🐮 Partos: '.$this->summary['calvings'].' · ❤️ Preñeces: '.$this->summary['pregnancies'])
-            ->line('⚖️ Pesajes: '.$this->summary['weighings']['count'].' · 🥛 Leche: '.number_format($milk['total'], 1, ',', '.').' L'
-                .($milk['change'] !== null ? ' ('.($milk['change'] >= 0 ? '+' : '').number_format($milk['change'], 1, ',', '.').' % frente a la semana anterior)' : ''));
+            ->line(implode(' · ', array_filter([
+                '🍼 Nacimientos: '.$this->summary['births']['total'],
+                $sections['reproduction'] ? '🐮 Partos: '.$this->summary['calvings'].' · ❤️ Preñeces: '.$this->summary['pregnancies'] : null,
+                $sections['weights'] ? '⚖️ Pesajes: '.$this->summary['weighings']['count'] : null,
+                $sections['milk'] ? '🥛 Leche: '.number_format($milk['total'], 1, ',', '.').' L'.($milk['change'] !== null ? ' ('.($milk['change'] >= 0 ? '+' : '').number_format($milk['change'], 1, ',', '.').' % frente a la semana anterior)' : '') : null,
+            ])));
 
         if ($this->summary['alerts']['total'] > 0) {
             $message->line('⚠️ Tienes '.$this->summary['alerts']['total'].' alertas por revisar. La más importante: '.$this->summary['alerts']['top'][0]);
@@ -60,7 +64,12 @@ class WeeklySummaryNotification extends Notification
         return [
             'kind' => 'summary',
             'title' => 'Tu resumen semanal está listo',
-            'body' => $this->period.': '.$this->summary['births']['total'].' nacimientos, '.number_format($this->summary['milk']['total'], 1, ',', '.').' L de leche y '.$this->summary['alerts']['total'].' alertas.',
+            'body' => $this->period.': '.implode(', ', array_filter([
+                $this->summary['births']['total'].' nacimientos',
+                $this->summary['sections']['weights'] ? $this->summary['weighings']['count'].' pesajes' : null,
+                $this->summary['sections']['milk'] ? number_format($this->summary['milk']['total'], 1, ',', '.').' L de leche' : null,
+                $this->summary['sections']['alerts'] ? $this->summary['alerts']['total'].' alertas' : null,
+            ])).'.',
             'date' => now()->toDateString(),
             'url' => $this->url,
         ];
