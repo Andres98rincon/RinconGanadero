@@ -20,7 +20,7 @@ class LivestockNotificationServiceTest extends TestCase
         $user = auth()->user();
         $farm = Farm::factory()->create(['name' => 'Finca de prueba']);
         $user->farms()->attach($farm);
-        $animal = Animal::factory()->create(['farm_id' => $farm->id, 'ear_tag' => 'NOT-001']);
+        $animal = Animal::factory()->create(['farm_id' => $farm->id, 'ear_tag' => 'NOT-001', 'sex' => 'male']);
         $animal->events()->create([
             'event_type' => 'vaccination',
             'event_date' => today()->toDateString(),

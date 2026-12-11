@@ -294,7 +294,7 @@ document.querySelectorAll('[data-geo-search]').forEach((container) => {
 			});
 			results.hidden = false;
 		} catch (error) {
-			showStatus(error.message || 'No fue posible buscar la dirección.');
+			showStatus(error instanceof TypeError ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.' : (error.message || 'No fue posible buscar la dirección.'));
 		} finally {
 			button.disabled = false;
 		}
@@ -1326,7 +1326,7 @@ if (movementType) {
 				$(destinationPaddock).trigger('change');
 				paddockError.textContent = '';
 			} catch (error) {
-				paddockError.textContent = error instanceof Error ? error.message : 'No fue posible cargar los potreros.';
+				paddockError.textContent = error instanceof Error && !(error instanceof TypeError) ? error.message : 'No fue posible cargar los potreros. Revisa tu conexión e inténtalo de nuevo.';
 				Swal.fire({
 					icon: 'error',
 					title: 'No se pudieron cargar los potreros',

@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * Cuenta de un cliente (ganadero o empresa): sus fincas, usuarios, plan y pagos.
@@ -22,10 +25,10 @@ use Illuminate\Support\Str;
  * @property Carbon|null $trial_ends_at
  * @property Carbon|null $current_period_ends_at
  */
-class Tenant extends Model
+class Tenant extends Model implements HasMedia
 {
     /** @use HasFactory<TenantFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, InteractsWithMedia, SoftDeletes;
 
     public const STATUSES = ['active' => 'Activa', 'trial' => 'En prueba', 'suspended' => 'Suspendida'];
 
@@ -82,6 +85,30 @@ class Tenant extends Model
         }
 
         return $slug;
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('cover-photo')
+            ->useDisk('public')
+            ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('optimized')
+            ->format('webp')
+            ->quality(85)
+            ->width(1400)
+            ->performOnCollections('cover-photo')
+            ->nonQueued();
+    }
+
+    /** Foto de portada que la cuenta subió para su panel, o null si usa la de la plataforma. */
+    public function coverPhotoUrl(): ?string
+    {
+        return $this->getFirstMedia('cover-photo')?->getAvailableUrl(['optimized']);
     }
 
     public function plan(): BelongsTo

@@ -16,6 +16,7 @@ use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CattlePriceController;
+use App\Http\Controllers\CoverPhotoController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FarmController;
 use App\Http\Controllers\FarmLandmarkController;
@@ -149,6 +150,12 @@ Route::middleware(['auth', EnsureAccountIsActive::class, 'verified', EnforceSubs
     Route::get('dashboard', [DashboardController::class, 'index'])
         ->middleware('can:dashboard.view')
         ->name('dashboard');
+    Route::put('portada', [CoverPhotoController::class, 'update'])
+        ->middleware(['can:farms.update', 'throttle:20,1'])
+        ->name('cover-photo.update');
+    Route::delete('portada', [CoverPhotoController::class, 'destroy'])
+        ->middleware('can:farms.update')
+        ->name('cover-photo.destroy');
     Route::get('voz', [VoiceCommandController::class, 'index'])->middleware('can:animals.view')->name('voice.index');
     Route::post('voz/interpretar', [VoiceCommandController::class, 'interpret'])->middleware(['can:animals.view', 'throttle:60,1'])->name('voice.interpret');
     Route::get('voz/lote', [VoiceCommandController::class, 'lotAnimals'])->middleware('can:weights.create')->name('voice.lot.animals');

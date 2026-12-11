@@ -180,10 +180,6 @@
         @property --ga-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
         @keyframes ga-border-spin { to { --ga-angle: 360deg; } }
         .ga-visual h1 em { background: linear-gradient(90deg, #ffd89a, var(--ga-gold), #f2a65a); -webkit-background-clip: text; background-clip: text; color: transparent; }
-        .ga-photo-badge { position: absolute; right: 22px; bottom: 26px; display: inline-flex; gap: 10px; align-items: center; padding: 8px 14px 8px 8px; border: 1px solid rgb(255 255 255 / 28%); border-radius: 999px; background: rgb(255 255 255 / 16%); color: #fff; box-shadow: 0 14px 30px -12px rgb(0 0 0 / 55%); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); animation: ga-fade-up .8s cubic-bezier(.16, 1, .3, 1) .9s both, ga-bob 5s ease-in-out 1.7s infinite; }
-        .ga-photo-badge > span:first-child { display: grid; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #ffd89a, var(--ga-gold-2)); font-size: 17px; place-items: center; }
-        .ga-photo-badge strong { display: block; font-size: 12.5px; }
-        .ga-photo-badge small { display: block; color: rgb(255 255 255 / 78%); font-size: 10.5px; }
         @keyframes ga-bob { 50% { transform: translateY(-6px); } }
         .ga-body .ga-panel .auth-icon { display: grid; width: 54px; height: 54px; margin: 0 0 16px; border-radius: 17px; background: linear-gradient(135deg, #3f8b65, #17392f); color: #ffd89a; font-size: 24px; font-weight: 800; place-items: center; box-shadow: 0 14px 26px -12px rgb(23 57 47 / 75%), inset 0 1px 0 rgb(255 255 255 / 25%); animation: ga-fade-up .6s ease .2s both, ga-bob 6s ease-in-out 1s infinite; }
         .ga-body .ga-panel .auth-heading h2 { background: linear-gradient(90deg, var(--ga-forest-2), #2b6a51); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -200,15 +196,12 @@
             .ga-visual-img { object-position: center 42%; animation: ga-kenburns-soft 20s ease-in-out infinite alternate; }
             .ga-visual::before { background: linear-gradient(180deg, rgb(10 30 23 / 62%) 0%, rgb(10 30 23 / 5%) 30%, rgb(10 30 23 / 10%) 55%, rgb(10 30 23 / 88%) 100%); }
             .ga-visual h1 { font-size: 26px; }
-            .ga-photo-badge { top: calc(16px + env(safe-area-inset-top)); right: 14px; bottom: auto; padding: 6px 12px 6px 6px; }
-            .ga-photo-badge > span:first-child { width: 28px; height: 28px; font-size: 14px; }
             .ga-card::before { display: none; }
             .ga-panel { margin-top: -30px; border-radius: 28px 28px 0 0; }
             .ga-body .ga-panel .auth-icon { width: 46px; height: 46px; margin-bottom: 12px; font-size: 20px; }
         }
         @media (max-width: 380px) {
             .ga-brand small { display: none; }
-            .ga-photo-badge small { display: none; }
         }
         @keyframes ga-kenburns-soft { from { transform: scale(1.02); } to { transform: scale(1.08) translateY(-1%); } }
 
@@ -241,10 +234,6 @@
         <div class="ga-card">
             <section class="ga-visual" aria-label="Rincón Ganadero">
                 <img class="ga-visual-img" src="{{ asset('images/Domino.jpeg') }}" alt="" fetchpriority="high">
-                <span class="ga-photo-badge" aria-hidden="true">
-                    <span>🐄</span>
-                    <span><strong>Dominó</strong><small>Orgullo del hato</small></span>
-                </span>
 
                 <a class="ga-brand" href="{{ route('login') }}">
                     <img src="{{ asset('images/rincon-ganadero.png') }}" alt="Logo de Rincón Ganadero">

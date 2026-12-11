@@ -45,7 +45,7 @@ class SuperAdminSeederTest extends TestCase
         Config::set('services.super_admin.password', 'short123');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('12 characters');
+        $this->expectExceptionMessage('al menos 12 caracteres');
 
         (new SuperAdminSeeder)->run();
     }

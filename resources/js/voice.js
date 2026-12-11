@@ -123,7 +123,7 @@ if (app) {
 			if (!response.ok) throw new Error(data.message || 'No pudimos interpretar la frase.');
 			render(data);
 		} catch (error) {
-			result.innerHTML = `<div class="vc-card vc-error">${escapeHtml(navigator.onLine === false ? 'Sin conexión: para interpretar la frase necesitas señal. Intenta de nuevo cuando tengas internet.' : error.message)}</div>`;
+			result.innerHTML = `<div class="vc-card vc-error">${escapeHtml(navigator.onLine === false || error instanceof TypeError ? 'Sin conexión: para interpretar la frase necesitas señal. Intenta de nuevo cuando tengas internet.' : error.message)}</div>`;
 			setStatus('');
 		}
 	};

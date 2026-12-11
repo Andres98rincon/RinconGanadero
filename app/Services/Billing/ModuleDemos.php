@@ -57,6 +57,21 @@ class ModuleDemos
             ['title' => 'Respuesta al instante', 'text' => 'Con los datos reales de tus fincas.'],
             ['title' => 'Ve al detalle', 'text' => 'Abre la lista de animales con un toque.'],
         ]],
+        'herd-insights' => ['path' => 'alertas', 'steps' => [
+            ['title' => 'Alertas que llegan solas', 'text' => 'Vacas vacías, partos atrasados, lotes sin ganar peso y caídas de leche.'],
+            ['title' => 'Te dice por qué', 'text' => 'El dato que disparó la alerta y una sugerencia para corregirlo.'],
+            ['title' => 'Actúa a tiempo', 'text' => 'Abre el animal y agenda la tarea antes de perder plata.'],
+        ]],
+        'workday' => ['path' => 'jornada', 'steps' => [
+            ['title' => 'Elige tarea y lote', 'text' => 'Vacunar, desparasitar o pesar todo un lote de una vez.'],
+            ['title' => 'Lee la chapeta', 'text' => 'Apunta la cámara al número y el animal queda marcado.'],
+            ['title' => 'Guarda el lote completo', 'text' => 'Ve cuántos faltan; el avance no se pierde sin señal.'],
+        ]],
+        'voice' => ['path' => 'voz', 'steps' => [
+            ['title' => 'Dilo en voz alta', 'text' => 'Toca el micrófono y habla como siempre, sin formularios.'],
+            ['title' => 'La app lo entiende', 'text' => 'Saca el animal, el evento, la fecha y los datos de tu frase.'],
+            ['title' => 'Confirma y listo', 'text' => 'Revisas, corriges si hace falta y queda registrado.'],
+        ]],
         'activity-log' => ['path' => 'bitacora', 'steps' => [
             ['title' => 'Todo queda registrado', 'text' => 'Cada cambio con la persona, la fecha y la hora.'],
             ['title' => 'Antes y después', 'text' => 'Mira exactamente qué valor cambió.'],

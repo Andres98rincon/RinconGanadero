@@ -14,7 +14,7 @@
 <body class="error-page">
     <main class="error-card">
         <span class="error-code">{{ $status }}</span>
-        <h1>No pudimos completar la operación</h1>
+        <h1>{{ $title ?? 'No pudimos completar la operación' }}</h1>
         <p>{{ $message }}</p>
         <div class="error-actions">
             <button class="button button-secondary" type="button" data-history-back>Volver</button>

@@ -53,17 +53,23 @@ async function request(url, { method = 'GET', body = null, query = null } = {}) 
 	Object.entries(query ?? {}).forEach(([key, value]) => target.searchParams.set(key, value));
 
 	const isForm = body instanceof FormData;
-	const response = await fetch(target, {
-		method: isForm && method !== 'POST' ? 'POST' : method,
-		headers: {
-			Accept: 'application/json',
-			'X-CSRF-TOKEN': csrfToken(),
-			'X-Requested-With': 'XMLHttpRequest',
-			...(body && !isForm ? { 'Content-Type': 'application/json' } : {}),
-		},
-		body: isForm ? body : (body ? JSON.stringify(body) : null),
-		credentials: 'same-origin',
-	});
+	let response;
+	try {
+		response = await fetch(target, {
+			method: isForm && method !== 'POST' ? 'POST' : method,
+			headers: {
+				Accept: 'application/json',
+				'X-CSRF-TOKEN': csrfToken(),
+				'X-Requested-With': 'XMLHttpRequest',
+				...(body && !isForm ? { 'Content-Type': 'application/json' } : {}),
+			},
+			body: isForm ? body : (body ? JSON.stringify(body) : null),
+			credentials: 'same-origin',
+		});
+	} catch {
+		// El navegador avisa en inglés ("Failed to fetch") cuando no hay conexión.
+		throw new Error('No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.');
+	}
 
 	let payload = {};
 	try {

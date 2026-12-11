@@ -70,12 +70,32 @@
                     </select>
                     <noscript><button class="button button-secondary" type="submit">{{ __('dashboard.apply') }}</button></noscript>
                 </form>
+                @php
+                    $coverTenant = auth()->user()->tenant;
+                    $coverPhoto = $coverTenant?->coverPhotoUrl();
+                @endphp
                 <figure class="db-hero-photo">
-                    <img src="{{ asset('images/Domino.jpeg') }}" alt="Dominó, ternero del hato, echado sobre el pasto con su jáquima roja" loading="eager">
-                    <figcaption class="db-hero-badge">
-                        <span class="db-hero-badge-icon" aria-hidden="true">★</span>
-                        <span><strong>Dominó</strong><small>Orgullo del hato</small></span>
-                    </figcaption>
+                    <img src="{{ $coverPhoto ?? asset('images/Domino.jpeg') }}" alt="{{ $coverPhoto ? 'Foto de portada de '.$coverTenant->name : 'Ternero echado sobre el pasto' }}" loading="eager">
+                    @if ($coverTenant && auth()->user()->can('farms.update'))
+                        <figcaption class="db-cover-actions">
+                            <form method="POST" action="{{ route('cover-photo.update') }}" enctype="multipart/form-data">
+                                @csrf
+                                @method('PUT')
+                                <label class="db-cover-button">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                                    <span>{{ $coverPhoto ? 'Cambiar foto' : 'Poner mi foto' }}</span>
+                                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" onchange="if (this.files.length) { this.closest('label').classList.add('is-loading'); this.form.requestSubmit(); }">
+                                </label>
+                            </form>
+                            @if ($coverPhoto)
+                                <form method="POST" action="{{ route('cover-photo.destroy') }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="db-cover-button db-cover-button-ghost" type="submit" aria-label="Quitar mi foto de portada">Quitar</button>
+                                </form>
+                            @endif
+                        </figcaption>
+                    @endif
                 </figure>
             </div>
         </div>

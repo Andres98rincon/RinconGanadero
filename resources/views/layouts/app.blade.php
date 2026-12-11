@@ -53,19 +53,20 @@
 @php
     $routeSegments = explode('.', (string) request()->route()?->getName());
     $currentModule = $routeSegments[0] === 'admin' ? 'admin' : ($routeSegments[0] === 'animals' && ($routeSegments[1] ?? '') === 'production' ? 'milk-production' : $routeSegments[0]);
+    $coverPhoto = auth()->user()?->tenant?->coverPhotoUrl() ?? asset('images/Domino.jpeg');
     $modulePhotos = [
-        'animals' => 'images/girolando-5-8.jpg',
-        'milk-production' => 'images/girolando-half-blood.jpg',
-        'reproduction' => 'images/girolando-half-blood.jpg',
-        'weights' => 'images/girolando-5-8.jpg',
-        'farms' => 'images/Domino.jpeg',
-        'paddocks' => 'images/Domino.jpeg',
-        'animal-movements' => 'images/girolando-5-8.jpg',
-        'calendar' => 'images/Domino.jpeg',
-        'weather' => 'images/Domino.jpeg',
+        'animals' => asset('images/girolando-5-8.jpg'),
+        'milk-production' => asset('images/girolando-half-blood.jpg'),
+        'reproduction' => asset('images/girolando-half-blood.jpg'),
+        'weights' => asset('images/girolando-5-8.jpg'),
+        'farms' => $coverPhoto,
+        'paddocks' => $coverPhoto,
+        'animal-movements' => asset('images/girolando-5-8.jpg'),
+        'calendar' => $coverPhoto,
+        'weather' => $coverPhoto,
     ];
 @endphp
-<body class="@yield('body_class')" data-module="{{ $currentModule }}" @isset($modulePhotos[$currentModule]) data-module-photo style="--module-photo: url('{{ asset($modulePhotos[$currentModule]) }}')" @endisset>
+<body class="@yield('body_class')" data-module="{{ $currentModule }}" @isset($modulePhotos[$currentModule]) data-module-photo style="--module-photo: url('{{ $modulePhotos[$currentModule] }}')" @endisset>
     <div class="app-loading" data-app-loading role="status" aria-live="polite">
         <div class="app-loading-card">
             <span class="gyr-loader-stage"><x-gyr-loader id="gyr-app" /></span>

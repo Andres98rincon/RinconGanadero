@@ -1529,10 +1529,16 @@ html[data-theme="dark"] .db { --db-soft: #1b2b24; }
 .db-hero-photo img { display: block; width: 100%; height: 100%; min-height: 300px; object-fit: cover; object-position: 50% 40%; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
 .db-hero:hover .db-hero-photo img { transform: scale(1.04); }
 .db-hero-photo::after { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 45%)); content: ''; pointer-events: none; }
-.db-hero-badge { position: absolute; z-index: 1; right: 14px; bottom: 14px; left: 14px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgb(255 255 255 / 25%); border-radius: 14px; background: rgb(17 41 31 / 55%); color: #fff; backdrop-filter: blur(10px); }
-.db-hero-badge-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: linear-gradient(135deg, #f6b97c, #e8894d); color: #2b1606; font-size: 16px; }
-.db-hero-badge strong { display: block; font-size: 15px; }
-.db-hero-badge small { display: block; color: #cfe2d6; font-size: 11.5px; }
+.db-cover-actions { position: absolute; z-index: 1; right: 14px; bottom: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.db-cover-actions form { margin: 0; }
+.db-cover-button { position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 14px; border: 1px solid rgb(255 255 255 / 28%); border-radius: 999px; background: rgb(17 41 31 / 62%); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background .2s ease, transform .2s ease; }
+.db-cover-button:hover { background: rgb(17 41 31 / 82%); transform: translateY(-1px); }
+.db-cover-button:focus-within, .db-cover-button:focus-visible { outline: 2px solid #f2b178; outline-offset: 2px; }
+.db-cover-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.db-cover-button input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.db-cover-button.is-loading { opacity: .7; pointer-events: none; }
+.db-cover-button.is-loading span::after { content: '…'; }
+.db-cover-button-ghost { background: rgb(0 0 0 / 38%); }
 
 /* KPI cards */
 .db-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
@@ -3084,7 +3090,7 @@ html[data-theme="dark"] .magazine-link { color: #8fe0b9; }
 .db-news-source-fedegan { background: rgb(59 130 196 / 14%); color: #1d4c7a; }
 .db-news-credit { margin: 12px 0 0; color: var(--muted); font-size: 11.5px; }
 
-/* Foto de Dominó más grande en móviles */
+/* Foto de portada del panel más grande en móviles */
 @media (max-width: 980px) {
     .db-band .db-hero-photo { min-height: 0; aspect-ratio: 4 / 3; max-height: 460px; }
 }
@@ -4542,6 +4548,31 @@ html[data-theme="dark"] .ig-step-num { background: #24382f; color: #c3d0c8; }
 .md-player[data-step="3"] .md-log:nth-child(2) { opacity: .25 !important; }
 .md-player[data-step="3"] .md-log:nth-child(4) { opacity: .25 !important; }
 
+.md-insight { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 9px; padding: 6px 9px; border-left: 3px solid #f2b178; border-radius: 8px; background: #fffaf4; font-size: 10.5px; }
+.md-insight.is-high { border-left-color: #c9512d; background: #fdf1eb; }
+.md-insight > span { font-size: 15px; }
+.md-insight small { display: block; color: #8a958e; font-size: 9px; }
+.md-line-down path { stroke: #c9512d; }
+.md-line-down .md-area { fill: rgb(201 81 45 / 12%); }
+
+.md-cam { position: relative; display: grid; place-items: center; gap: 8px; min-height: 130px; padding: 14px; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #4a5a4f, #1d2622); }
+.md-cam-frame { position: relative; display: grid; width: 120px; height: 78px; place-items: center; overflow: hidden; border: 2px solid rgb(255 255 255 / 85%); border-radius: 10px; }
+.md-tag { padding: 8px 14px 6px; border-radius: 6px 6px 14px 14px; background: linear-gradient(180deg, #f7d34a, #e9b726); color: #1d2622; font-size: 20px; font-weight: 800; letter-spacing: .04em; }
+.md-scan { position: absolute; inset: 0 0 auto; height: 2px; background: #6fe3a5; box-shadow: 0 0 10px 2px rgb(111 227 165 / 70%); }
+.is-on .md-scan { animation: md-scan 1.1s .5s ease-in-out 2 alternate both; }
+.md-player[data-step="2"] .md-cam-frame { animation: md-locked .4s 2.8s forwards; }
+.md-cam-hint { color: rgb(255 255 255 / 80%); font-size: 9.5px; }
+.md-chip-ok { border-color: #bfe0cb; background: #dff0e4; color: #24704a; }
+
+.md-voice { align-items: center; justify-content: center; gap: 12px; }
+.md-mic { position: relative; display: grid; width: 56px; height: 56px; place-items: center; border-radius: 50%; background: linear-gradient(135deg, #e0693f, #c9512d); font-size: 24px; }
+.md-mic::after { content: ''; position: absolute; inset: 0; border-radius: 50%; animation: md-live 1.4s ease-out infinite; }
+.md-wave { display: flex; align-items: center; gap: 3px; height: 26px; }
+.md-wave i { width: 4px; height: 100%; border-radius: 4px; background: #2f6a55; transform: scaleY(.25); }
+.is-on .md-wave i { animation: md-wave .7s var(--d) ease-in-out infinite alternate; }
+.md-voice .md-bubble { align-self: center; }
+.md-voice-hint { color: #8a958e; font-size: 9.5px; }
+
 @keyframes md-type { from { max-width: 0; } to { max-width: 100%; } }
 @keyframes md-grow { to { transform: scaleY(1); } }
 @keyframes md-fade { to { opacity: 1; } }
@@ -4550,6 +4581,9 @@ html[data-theme="dark"] .ig-step-num { background: #24382f; color: #c3d0c8; }
 @keyframes md-donut { to { stroke-dasharray: var(--v) calc(100 - var(--v)); } }
 @keyframes md-drop { from { opacity: 0; transform: translate(-50%, -260%); } to { opacity: 1; transform: translate(-50%, -140%); } }
 @keyframes md-drive { to { left: calc(100% - 26px); } }
+@keyframes md-scan { to { transform: translateY(74px); } }
+@keyframes md-locked { to { border-color: #6fe3a5; box-shadow: 0 0 0 4px rgb(111 227 165 / 25%); } }
+@keyframes md-wave { to { transform: scaleY(1); } }
 
 /* Candado con demostración: dos columnas */
 .lock-stage.has-demo { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 30px; padding: 34px; }

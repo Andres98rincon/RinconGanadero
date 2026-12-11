@@ -88,11 +88,14 @@ return [
     | by Laravel's translation / localization methods. This option can be
     | set to any locale for which you plan to have translation strings.
     |
+    | La aplicación funciona solo en español (ver App\Http\Middleware\SetLocale), también en los comandos,
+    | la cola y los correos, que no pasan por ese middleware.
+    |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => 'es',
 
-    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
+    'fallback_locale' => 'es',
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
