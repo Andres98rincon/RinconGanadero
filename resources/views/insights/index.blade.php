@@ -7,23 +7,21 @@
 @endphp
 
 @section('content')
-    <div class="nt-hero ins-hero">
-        <div class="nt-hero-text">
+    <div class="page-head ins-hero">
+        <div>
             <div class="eyebrow">Lo que dicen tus datos</div>
             <h1>Alertas del hato</h1>
             <p class="page-subtitle">Problemas detectados en los partos, servicios, pesajes y ordeños. Se revisan solas todos los días.</p>
         </div>
-        <div class="nt-hero-stats">
-            <div class="nt-stat {{ $highCount > 0 ? 'is-highlight' : '' }}">
-                <span class="nt-stat-value">{{ $highCount }}</span>
-                <span class="nt-stat-label">{{ $highCount === 1 ? 'Urgente' : 'Urgentes' }}</span>
-            </div>
-            <div class="nt-stat">
-                <span class="nt-stat-value">{{ $total }}</span>
-                <span class="nt-stat-label">En total</span>
-            </div>
-        </div>
+        <a class="button" href="{{ route('weekly-summary.show') }}">Resumen semanal →</a>
     </div>
+
+    <section class="stats-grid ins-stats" aria-label="Resumen de alertas">
+        <div @class(['stat', 'is-urgent' => $highCount > 0]) data-icon="🚨"><span class="stat-label">{{ $highCount === 1 ? 'Urgente' : 'Urgentes' }}</span><strong class="stat-value">{{ $highCount }}</strong></div>
+        <div class="stat" data-icon="🔎"><span class="stat-label">Para revisar</span><strong class="stat-value">{{ max($total - $highCount, 0) }}</strong></div>
+        <div class="stat" data-icon="📋"><span class="stat-label">Alertas en total</span><strong class="stat-value">{{ $total }}</strong></div>
+        <div class="stat" data-icon="🗂️"><span class="stat-label">Tipos con alertas</span><strong class="stat-value">{{ $groupCounts->count() }}</strong></div>
+    </section>
 
     <form class="ins-filters" method="GET" action="{{ route('insights.index') }}">
         @if ($farms->count() > 1)
@@ -63,7 +61,7 @@
                         <strong>{{ $insight['title'] }}</strong>
                         <p>{{ $insight['body'] }}</p>
                     </div>
-                    <a class="button button-secondary button-small" href="{{ $insight['url'] }}">Ver</a>
+                    <a class="button button-secondary button-small" href="{{ $insight['url'] }}">Revisar →</a>
                 </li>
             @endforeach
         </ol>

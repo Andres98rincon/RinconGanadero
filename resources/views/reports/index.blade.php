@@ -77,9 +77,12 @@
 
     <section class="table-wrap report-table-wrap" aria-label="{{ $reports[$report] }}">
         <div class="report-table-heading">
-            <div>
+            <div class="report-table-title">
+                <span class="report-table-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18M8 5v14"/></svg></span>
+                <div>
                 <h2>Detalle del informe</h2>
                 <p>{{ number_format($rows->total()) }} registros · Página {{ $rows->currentPage() }} de {{ max($rows->lastPage(), 1) }}</p>
+                </div>
             </div>
             <a class="button button-secondary no-print" href="{{ route('reports.export', $filters) }}">Exportar todos los registros</a>
         </div>
@@ -89,11 +92,20 @@
                 Amplía el período o selecciona otra finca para consultar este reporte.
             </div>
         @else
-            <table class="data-table">
+            @php
+                $tagColumns = ['ear_tag', 'animal_ear_tag'];
+                $nameColumns = ['name', 'animal_name'];
+                $numberColumns = ['current_weight_kg', 'weight_kg', 'record_count', 'total_liters', 'average_liters', 'maximum_daily_liters', 'calf_count', 'transaction_count'];
+                $moneyColumns = ['current_valuation', 'amount', 'total_amount'];
+                $badgeColumns = ['event_type', 'movement_type', 'type', 'diagnosis_result'];
+                $positiveValues = ['Preñada', 'Ingreso', 'Parto'];
+                $negativeValues = ['No preñada', 'Gasto'];
+            @endphp
+            <table class="data-table report-table">
                 <thead>
                     <tr>
-                        @foreach ($columns as $label)
-                            <th>{{ $label }}</th>
+                        @foreach ($columns as $key => $label)
+                            <th @class(['is-num' => in_array($key, [...$numberColumns, ...$moneyColumns], true)])>{{ $label }}</th>
                         @endforeach
                     </tr>
                 </thead>
@@ -101,7 +113,26 @@
                     @foreach ($rows as $row)
                         <tr>
                             @foreach ($columns as $key => $label)
-                                <td>{{ $row[$key] ?? '—' }}</td>
+                                @php $value = (string) ($row[$key] ?? '—'); @endphp
+                                @if ($value === '—' || $value === '')
+                                    <td class="is-empty" data-label="{{ $label }}">—</td>
+                                @elseif (in_array($key, $tagColumns, true))
+                                    <td data-label="{{ $label }}"><span class="report-tag">{{ $value }}</span></td>
+                                @elseif (in_array($key, $nameColumns, true))
+                                    <td data-label="{{ $label }}"><span class="report-name"><span class="report-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($value, 0, 1)) }}</span>{{ $value }}</span></td>
+                                @elseif ($key === 'sex')
+                                    <td data-label="{{ $label }}"><span @class(['report-sex', 'is-female' => $value === 'Hembra', 'is-male' => $value === 'Macho'])>{{ $value === 'Hembra' ? '♀' : ($value === 'Macho' ? '♂' : '•') }} {{ $value }}</span></td>
+                                @elseif (in_array($key, $moneyColumns, true))
+                                    <td class="is-num" data-label="{{ $label }}">
+                                        @if (str_starts_with($value, '$'))<strong class="report-money">{{ $value }}</strong>@else<span class="report-muted-pill">{{ $value }}</span>@endif
+                                    </td>
+                                @elseif (in_array($key, $numberColumns, true))
+                                    <td class="is-num" data-label="{{ $label }}"><strong>{{ $value }}</strong></td>
+                                @elseif (in_array($key, $badgeColumns, true))
+                                    <td data-label="{{ $label }}"><span @class(['report-badge', 'is-positive' => in_array($value, $positiveValues, true), 'is-negative' => in_array($value, $negativeValues, true)])>{{ $value }}</span></td>
+                                @else
+                                    <td data-label="{{ $label }}">{{ $value }}</td>
+                                @endif
                             @endforeach
                         </tr>
                     @endforeach

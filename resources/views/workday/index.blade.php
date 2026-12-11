@@ -10,17 +10,18 @@
         <script type="application/json" data-workday-animals>@json($animals)</script>
         <script type="application/json" data-workday-tasks>@json($tasks)</script>
 
-        <header class="wd-head">
+        <div class="page-head wd-page-head">
             <div>
-                <span class="eyebrow">Trabajo en la manga</span>
+                <div class="eyebrow">Trabajo en la manga</div>
                 <h1>Modo jornada</h1>
-                <p>Elige la tarea y el lote, y ve marcando cada animal: lee su chapeta con la cámara, escríbela o tócalo en la lista. Al final guardas todo de una vez.</p>
+                <p class="page-subtitle">Vacuna, desparasita o pesa todo un lote marcando animal por animal. Al final guardas todo de una vez.</p>
             </div>
-        </header>
+        </div>
 
         @if ($tasks === [])
             <div class="wd-card">Tu usuario no tiene permiso para registrar tareas de jornada.</div>
         @else
+            <div class="wd-layout">
             {{-- 1. Preparar --}}
             <form class="wd-card wd-setup" data-workday-setup novalidate data-no-loader>
                 <h2><span class="wd-step">1</span> ¿Qué van a hacer hoy?</h2>
@@ -83,6 +84,17 @@
                     <button class="button button-primary" type="submit">Empezar jornada →</button>
                 </footer>
             </form>
+
+            <aside class="wd-guide" aria-labelledby="wd-guide-title">
+                <h2 id="wd-guide-title">Así funciona</h2>
+                <ol class="wd-guide-steps">
+                    <li><span aria-hidden="true">1</span><div><strong>Prepara la jornada</strong><p>Elige la tarea, el producto y el lote que van a trabajar.</p></div></li>
+                    <li><span aria-hidden="true">2</span><div><strong>Marca cada animal</strong><p>Lee la chapeta con la cámara, escríbela o tócala en la lista.</p></div></li>
+                    <li><span aria-hidden="true">3</span><div><strong>Guarda una sola vez</strong><p>Todo queda en la ficha de cada animal y la próxima dosis en el calendario.</p></div></li>
+                </ol>
+                <p class="wd-guide-tip"><span aria-hidden="true">📶</span> ¿Sin señal en la manga? Sigue marcando: el avance queda en este dispositivo y guardas cuando vuelva el internet.</p>
+            </aside>
+            </div>
 
             {{-- 2. Trabajar --}}
             <section class="wd-work" data-workday-work hidden>

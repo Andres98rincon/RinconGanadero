@@ -64,6 +64,9 @@
         'animal-movements' => asset('images/girolando-5-8.jpg'),
         'calendar' => $coverPhoto,
         'weather' => $coverPhoto,
+        'workday' => asset('images/girolando-5-8.jpg'),
+        'insights' => asset('images/girolando-half-blood.jpg'),
+        'weekly-summary' => $coverPhoto,
     ];
 @endphp
 <body class="@yield('body_class')" data-module="{{ $currentModule }}" @isset($modulePhotos[$currentModule]) data-module-photo style="--module-photo: url('{{ $modulePhotos[$currentModule] }}')" @endisset>

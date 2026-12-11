@@ -37,18 +37,29 @@
         @if ($activities->isEmpty())
             <div class="empty-state"><strong>No hay actividades para mostrar.</strong>Prueba con otros filtros.</div>
         @else
-            <table class="data-table">
+            @php
+                $moduleLabels = ['animals' => 'Animales', 'animal-movements' => 'Movimientos', 'farms' => 'Fincas', 'paddocks' => 'Potreros', 'reproduction' => 'Reproducción', 'milk-production' => 'Producción de leche', 'finance' => 'Finanzas', 'users' => 'Usuarios', 'authentication' => 'Autenticación', 'backups' => 'Respaldos'];
+                $eventLabels = ['created' => 'Creó', 'updated' => 'Editó', 'deleted' => 'Eliminó', 'restored' => 'Restauró'];
+            @endphp
+            <table class="data-table audit-table">
                 <thead><tr><th>Fecha</th><th>Usuario</th><th>Módulo / acción</th><th>Registro</th><th>Cambios</th></tr></thead>
                 <tbody>
                     @foreach ($activities as $activity)
+                        @php
+                            $causerName = $activity->causer?->name ?? 'Sistema';
+                            $eventKey = (string) $activity->event;
+                        @endphp
                         <tr>
-                            <td>{{ $activity->created_at?->format('d/m/Y H:i:s') }}</td>
-                            <td>{{ $activity->causer?->name ?? 'Sistema' }}</td>
-                            <td><span class="tag">{{ $activity->log_name ?: 'sistema' }}</span><small class="animal-sub">{{ $activity->event ?: $activity->description }}</small></td>
-                            <td>{{ $activity->subject?->name ?? $activity->subject?->ear_tag ?? $activity->subject?->code ?? ($activity->subject_type ? class_basename($activity->subject_type).' #'.$activity->subject_id : '—') }}</td>
-                            <td>
+                            <td data-label="Fecha"><span class="audit-date"><strong>{{ $activity->created_at?->format('d/m/Y') }}</strong><small>{{ $activity->created_at?->format('H:i:s') }}</small></span></td>
+                            <td data-label="Usuario"><span @class(['report-name', 'is-system' => ! $activity->causer])><span class="report-avatar" aria-hidden="true">{{ $activity->causer ? mb_strtoupper(mb_substr($causerName, 0, 1)) : '⚙' }}</span>{{ $causerName }}</span></td>
+                            <td data-label="Módulo / acción">
+                                <span class="audit-module">{{ $moduleLabels[$activity->log_name] ?? ($activity->log_name ?: 'Sistema') }}</span>
+                                <span @class(['report-badge', 'audit-event', 'is-positive' => $eventKey === 'created', 'is-info' => $eventKey === 'updated', 'is-negative' => $eventKey === 'deleted'])>{{ $eventLabels[$eventKey] ?? ($activity->event ?: $activity->description) }}</span>
+                            </td>
+                            <td data-label="Registro"><strong class="audit-subject">{{ $activity->subject?->name ?? $activity->subject?->ear_tag ?? $activity->subject?->code ?? ($activity->subject_type ? class_basename($activity->subject_type).' #'.$activity->subject_id : '—') }}</strong></td>
+                            <td data-label="Cambios">
                                 @if ($activity->properties->isNotEmpty())
-                                    <details>
+                                    <details class="audit-details">
                                         <summary>Ver cambios</summary>
                                         <pre class="audit-properties">{{ json_encode($activity->properties->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>
                                     </details>
