@@ -5820,3 +5820,34 @@ html[data-theme="dark"] .module-tabs { border-color: #2c3d35; background: #16231
 @media (max-width: 760px) {
     .sidebar .nav-more-toggle { border-color: var(--line); background: var(--paper, #fff); color: var(--ink); }
 }
+
+/* Menú: sección «Plus» con los módulos de pago que el plan no incluye; cada uno lleva a su demostración */
+.nav-plus { margin: 14px 0 4px; padding: 6px; border: 1px solid rgb(242 177 120 / 28%); border-radius: 16px; background: linear-gradient(160deg, rgb(242 177 120 / 14%), rgb(242 177 120 / 3%)); }
+.nav-plus-toggle { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 8px; border: 0; border-radius: 12px; background: transparent; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.nav-plus-toggle:hover { background: rgb(255 255 255 / 6%); }
+.nav-plus-badge { flex: 0 0 auto; padding: 4px 7px; border-radius: 8px; background: linear-gradient(135deg, #f6c27f, #e08a3c); box-shadow: 0 6px 14px -8px rgb(224 138 60 / 90%); color: #3a2208; font-size: 10px; font-weight: 900; letter-spacing: .08em; }
+.nav-plus-title { display: grid; flex: 1; min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.2; }
+.nav-plus-title small { color: #f2c99c; font-size: 11px; font-weight: 500; }
+.nav-plus-count { display: grid; min-width: 22px; height: 22px; place-items: center; padding: 0 6px; border-radius: 999px; background: rgb(255 255 255 / 12%); color: #fff; font-size: 11px; font-weight: 800; }
+.nav-plus-chevron { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.nav-plus-toggle[aria-expanded="true"] .nav-plus-chevron { transform: rotate(180deg); }
+.nav-group-plus { display: grid; gap: 2px; padding-top: 4px; }
+.nav-group-plus[hidden] { display: none; }
+.nav-link-plus { color: #ecd9c4; }
+.nav-link-plus .nav-icon { color: #f2b178; }
+.nav-plus-demo { flex: 0 0 auto; margin-left: auto; padding: 3px 7px; border-radius: 999px; background: rgb(242 177 120 / 16%); color: #f6c890; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+body.nav-is-searching .nav-group-plus[hidden] { display: grid; }
+@media (max-width: 760px) {
+    .sidebar .nav-plus { border-color: #f1d3b2; background: linear-gradient(160deg, #fff4e8, var(--paper, #fff)); }
+    .sidebar .nav-plus-toggle { color: var(--ink); }
+    .sidebar .nav-plus-title small { color: #b06a2c; }
+    .sidebar .nav-plus-count { background: #f6dcc0; color: #7a4515; }
+    .sidebar .nav-plus-demo { display: none; }
+    .sidebar .nav-link-plus { color: var(--ink); }
+}
+.nav-plus-demo { display: inline-flex; align-items: center; gap: 3px; }
+.nav-plus-demo svg { width: 9px; height: 9px; fill: currentColor; }
+.nav-plus-title { white-space: nowrap; }
+@media (max-width: 760px) {
+    .sidebar .nav-link-plus { --tile-a: #f6c27f; --tile-b: #d97a2b; }
+}

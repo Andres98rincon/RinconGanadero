@@ -201,6 +201,35 @@
                         });
                     })();
                 </script>
+                @php
+                    $plusModules = $moduleNavigation->plusModulesFor(auth()->user());
+                    $isViewingPlus = request()->routeIs('billing.locked');
+                @endphp
+                @if ($plusModules !== [])
+                    <div class="nav-plus" data-nav-plus>
+                        <button type="button" class="nav-plus-toggle" data-nav-plus-toggle aria-expanded="{{ $isViewingPlus ? 'true' : 'false' }}" aria-controls="nav-plus-list">
+                            <span class="nav-plus-badge">PLUS</span>
+                            <span class="nav-plus-title">Módulos de pago <small>{{ count($plusModules) }} {{ count($plusModules) === 1 ? 'módulo' : 'módulos' }} · Ver demos</small></span>
+                            <svg class="nav-plus-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <div class="nav-group nav-group-plus" id="nav-plus-list" data-nav-plus-list @unless ($isViewingPlus) hidden @endunless>
+                            @foreach ($plusModules as $plusModule)
+                                <a class="nav-link nav-link-plus {{ $isViewingPlus && request()->route('module') === $plusModule['module'] ? 'active' : '' }}" href="{{ route('billing.locked', ['module' => $plusModule['module']]) }}" @if ($isViewingPlus && request()->route('module') === $plusModule['module']) aria-current="page" @endif>
+                                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>
+                                    <span class="nav-link-text">{{ $plusModule['label'] }}</span>
+                                    <span class="nav-plus-demo" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg>Demo</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                    <script>
+                        document.querySelector('[data-nav-plus-toggle]').addEventListener('click', (event) => {
+                            const list = document.querySelector('[data-nav-plus-list]');
+                            list.hidden = !list.hidden;
+                            event.currentTarget.setAttribute('aria-expanded', String(!list.hidden));
+                        });
+                    </script>
+                @endif
                 <div class="nav-group nav-group-system">
                 <div class="nav-label">Aplicación</div>
                 <button class="nav-link" type="button" data-pwa-install>

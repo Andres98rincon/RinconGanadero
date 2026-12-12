@@ -34,7 +34,10 @@ class NavigationMenuTest extends TestCase
             ->assertSee('aria-label="Módulos de Fincas"', false)
             ->assertSee('class="module-tab is-active" href="'.route('paddocks.index').'"', false)
             ->assertDontSee('data-nav-hub="production"', false)
-            ->assertDontSee('data-locked', false);
+            ->assertDontSee('data-locked', false)
+            ->assertSee('Módulos de pago')
+            ->assertSee(route('billing.locked', ['module' => 'milk-production']), false)
+            ->assertDontSee(route('billing.locked', ['module' => 'paddocks']), false);
     }
 
     public function test_operator_only_sees_the_field_modules(): void
@@ -48,7 +51,8 @@ class NavigationMenuTest extends TestCase
             ->assertSee('Potreros · Clima y lluvias')
             ->assertDontSee('data-nav-hub="business"', false)
             ->assertDontSee('data-nav-hub="reports"', false)
-            ->assertDontSee('Mis fincas · ');
+            ->assertDontSee('Mis fincas · ')
+            ->assertDontSee('data-nav-plus', false);
     }
 
     public function test_administrator_sees_the_business_modules_the_operator_does_not(): void

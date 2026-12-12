@@ -68,6 +68,29 @@ class ModuleNavigation
     }
 
     /**
+     * Módulos de pago que el plan de la cuenta no incluye: se muestran en la sección «Plus» del menú y llevan
+     * a su página con la demostración. El personal de campo y el dueño de la plataforma no la ven.
+     *
+     * @return list<array{module: string, label: string}>
+     */
+    public function plusModulesFor(User $user): array
+    {
+        if ($user->tenant_id === null || $user->isPlatformOwner() || self::isFieldWorker($user)) {
+            return [];
+        }
+
+        $modules = [];
+
+        foreach (ModuleCatalog::all() as $module => $details) {
+            if (! $user->hasModule($module)) {
+                $modules[] = ['module' => $module, 'label' => $details['label']];
+            }
+        }
+
+        return $modules;
+    }
+
+    /**
      * Quien solo tiene el rol de operador trabaja en el campo: ve únicamente los módulos de campo.
      */
     public static function isFieldWorker(User $user): bool
@@ -189,7 +212,7 @@ class ModuleNavigation
                         $this->item('Plataforma', 'platform.index', ['platform.*'], $can('platform.manage'), badge: 'platform'),
                     ]),
                     $this->hub('account', 'Mi plan y soporte', '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>', [
-                        $this->item('Mi plan', 'billing.index', ['billing.*'], fn (User $user): bool => $user->tenant_id !== null && $user->can('billing.manage') && ! $user->isPlatformOwner()),
+                        $this->item('Mi plan', 'billing.index', ['billing.*'], except: ['billing.locked'], visible: fn (User $user): bool => $user->tenant_id !== null && $user->can('billing.manage') && ! $user->isPlatformOwner()),
                         $this->item('Soporte y PQR', 'support.index', ['support.*'], $can('support.use')),
                     ]),
                     $this->hub('access', 'Usuarios y accesos', '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/>', [
