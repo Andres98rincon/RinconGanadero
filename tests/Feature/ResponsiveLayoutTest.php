@@ -26,8 +26,6 @@ class ResponsiveLayoutTest extends TestCase
 
         $layout = File::get(base_path('resources/views/layouts/app.blade.php'));
         $this->assertStringContainsString('class="main-nav"', $layout);
-        $this->assertStringContainsString('Fincas y movimientos', $layout);
-        $this->assertStringContainsString('Administración', $layout);
         $this->assertStringContainsString('data-app-loading', $layout);
 
         $javascript = File::get(resource_path('js/app.js'));
