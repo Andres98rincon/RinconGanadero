@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountDataExportController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\BreedController;
@@ -69,6 +70,9 @@ use Spatie\Permission\Models\Role;
 
 Route::redirect('/', '/dashboard');
 
+Route::view('terminos', 'legal.terms')->name('legal.terms');
+Route::view('privacidad', 'legal.privacy')->name('legal.privacy');
+
 Route::middleware(['guest', 'throttle:10,1'])->group(function (): void {
     Route::get('auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
     Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
@@ -129,6 +133,7 @@ Route::middleware(['auth', EnsureAccountIsActive::class, 'verified', EnforceSubs
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::get('profile/mis-datos', AccountDataExportController::class)->middleware(['can:billing.manage', 'throttle:3,1'])->name('profile.data-export');
     Route::post('profile/dos-pasos', [TwoFactorAuthenticationController::class, 'store'])->middleware('throttle:10,1')->name('profile.two-factor.store');
     Route::post('profile/dos-pasos/confirmar', [TwoFactorAuthenticationController::class, 'confirm'])->middleware('throttle:6,1')->name('profile.two-factor.confirm');
     Route::post('profile/dos-pasos/codigos', [TwoFactorAuthenticationController::class, 'recoveryCodes'])->middleware('throttle:6,1')->name('profile.two-factor.recovery-codes');

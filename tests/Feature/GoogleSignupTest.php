@@ -37,6 +37,8 @@ class GoogleSignupTest extends TestCase
         $this->assertTrue($user->hasVerifiedEmail());
         $this->assertSame('google', $user->auth_method);
         $this->assertSame('google-sub-new', $user->google_id);
+        $this->assertSame(config('legal.version'), $user->terms_version);
+        $this->assertNotNull($user->terms_accepted_at);
         $this->assertNull($user->password);
         $this->assertSame('Ganadería El Roble', $user->tenant->name);
         $this->assertSame(['El Roble'], $user->tenant->farms()->pluck('name')->all());

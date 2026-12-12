@@ -163,6 +163,8 @@
             </section>
 
             @include('profile.partials.two-factor')
+
+            @include('profile.partials.privacy')
         </div>
     </div>
 

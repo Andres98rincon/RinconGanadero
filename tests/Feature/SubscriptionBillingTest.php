@@ -133,6 +133,9 @@ class SubscriptionBillingTest extends TestCase
         $this->assertSame(['La Esperanza'], $tenant->farms()->pluck('name')->all());
         $this->assertTrue($user->farms()->whereKey($tenant->farms()->value('id'))->exists());
         $this->assertFalse($user->hasVerifiedEmail());
+        $this->assertNotNull($user->terms_accepted_at);
+        $this->assertSame(config('legal.version'), $user->terms_version);
+        $this->assertSame('127.0.0.1', $user->terms_accepted_ip);
         Notification::assertSentTo($user, VerifyAccountEmail::class);
     }
 

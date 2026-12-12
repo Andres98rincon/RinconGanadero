@@ -56,6 +56,8 @@ class UserInvitationTest extends TestCase
         $this->assertTrue($user->hasVerifiedEmail());
         $this->assertFalse($user->hasPendingInvitation());
         $this->assertTrue($user->hasRole(AccessControl::OPERATOR_ROLE));
+        $this->assertSame(config('legal.version'), $user->terms_version);
+        $this->assertNotNull($user->terms_accepted_at);
 
         auth()->guard('web')->logout();
         $this->get($url)->assertRedirect(route('login'))->assertSessionHas('error', 'Esta invitación ya fue aceptada. Inicia sesión con tu correo.');

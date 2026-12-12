@@ -51,7 +51,7 @@ class GoogleSignupController extends Controller
         ], [
             'account_name.required' => 'Escribe el nombre de tu ganadería o empresa.',
             'farm_name.required' => 'Escribe el nombre de tu finca.',
-            'terms.accepted' => 'Debes aceptar el tratamiento de datos para crear la cuenta.',
+            'terms.accepted' => 'Debes aceptar los términos de uso y la política de privacidad para crear la cuenta.',
             'website.prohibited' => 'No pudimos crear la cuenta. Recarga la página e inténtalo de nuevo.',
         ]);
         unset($validated['website'], $validated['terms']);
@@ -59,7 +59,7 @@ class GoogleSignupController extends Controller
         $plan = Plan::forRegistration();
         abort_if($plan === null, 503, 'El registro no está disponible en este momento.');
 
-        $user = DB::transaction(function () use ($validated, $pending, $plan, $provisioner): ?User {
+        $user = DB::transaction(function () use ($validated, $pending, $plan, $provisioner, $request): ?User {
             $alreadyRegistered = User::query()
                 ->whereRaw('LOWER(email) = ?', [$pending['email']])
                 ->orWhere('google_id', $pending['google_id'])
@@ -76,7 +76,7 @@ class GoogleSignupController extends Controller
                 'google_id' => $pending['google_id'],
                 'email_verified_at' => now(),
                 'first_login_at' => now(),
-            ])->save();
+            ])->recordTermsAcceptance($request->ip())->save();
 
             return $user;
         });

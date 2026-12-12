@@ -39,7 +39,7 @@ class InvitationController extends Controller
             'password' => ['required', 'confirmed', Password::min(12)->letters()->mixedCase()->numbers()],
             'terms' => ['accepted'],
         ], [
-            'terms.accepted' => 'Debes aceptar el tratamiento de datos para usar la plataforma.',
+            'terms.accepted' => 'Debes aceptar los términos de uso y la política de privacidad para usar la plataforma.',
         ]);
 
         $user->forceFill([
@@ -49,7 +49,7 @@ class InvitationController extends Controller
             'email_verified_at' => now(),
             'first_login_at' => now(),
             'invited_at' => null,
-        ])->save();
+        ])->recordTermsAcceptance($request->ip())->save();
 
         Auth::login($user);
         $request->session()->regenerate();

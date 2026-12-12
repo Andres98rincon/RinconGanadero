@@ -261,6 +261,7 @@
                 </div>
                 <div class="ga-panel-foot">
                     <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg> Conexión segura</span>
+                    <span class="ga-legal"><a href="{{ route('legal.terms') }}">Términos</a><a href="{{ route('legal.privacy') }}">Privacidad</a></span>
                     <button class="ga-install" type="button" data-pwa-install>
                         <svg viewBox="0 0 24 24" aria-hidden="true" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/></svg>
                         Instalar app

@@ -27,7 +27,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'account_status', 'auth_method'])]
-#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'terms_accepted_ip'])]
 class User extends Authenticatable implements HasMedia, MustVerifyEmail
 {
     protected $attributes = [
@@ -49,6 +49,7 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
             'email_verified_at' => 'datetime',
             'first_login_at' => 'datetime',
             'invited_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -102,6 +103,19 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
+    }
+
+    /**
+     * Deja constancia de que aceptó los términos de uso y la política de privacidad vigentes (prueba de la
+     * autorización que exige la Ley 1581 de 2012). No guarda: quien la llama decide cuándo guardar.
+     */
+    public function recordTermsAcceptance(?string $ipAddress): static
+    {
+        return $this->forceFill([
+            'terms_accepted_at' => now(),
+            'terms_version' => config('legal.version'),
+            'terms_accepted_ip' => $ipAddress,
+        ]);
     }
 
     /** Dueño de la plataforma: administra clientes, planes, cupones y pagos. */
