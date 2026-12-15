@@ -94,11 +94,9 @@ jobs:
       - name: Actualizar el código en el servidor
         shell: bash
         run: |
-          # Si manifest.json se editó a mano en el servidor, git pull se niega a continuar: se guarda una copia
-          # en ~/respaldos-despliegue, se muestra la diferencia en este registro y se usa la versión del repositorio.
-          ssh hostinger "cd '${{ secrets.DEPLOY_PATH }}' && if ! git diff --quiet -- public/manifest.json; then
-            mkdir -p ~/respaldos-despliegue && cp public/manifest.json ~/respaldos-despliegue/manifest-\$(date +%Y%m%d-%H%M%S).json &&
-            git --no-pager diff -- public/manifest.json && git checkout -- public/manifest.json; fi"
+          # manifest.json quedó en el servidor con saltos de línea de Windows: el contenido es igual, pero git pull lo
+          # toma como un cambio local y se niega a continuar. Se guarda una copia y se restaura la del repositorio.
+          ssh hostinger "cd '${{ secrets.DEPLOY_PATH }}' && mkdir -p ~/respaldos-despliegue && cp public/manifest.json ~/respaldos-despliegue/manifest.json && rm public/manifest.json && git checkout -- public/manifest.json"
           for attempt in 1 2 3; do
             if ssh hostinger "cd '${{ secrets.DEPLOY_PATH }}' && (git checkout -- public/build 2>/dev/null || true) && git pull --ff-only origin main" 2>&1 | tee pull.log; then
               exit 0
