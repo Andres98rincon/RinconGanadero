@@ -14,7 +14,7 @@
         'gate' => 'Foto: Scott Bauer, USDA ARS',
         'fence' => 'Foto: Jayan.thanal, CC BY-SA 4.0',
     ][$scene];
-    $themeColor = ['tag' => '#f0b267', 'gate' => '#0c291f', 'fence' => '#173a4d'][$scene];
+    $themeColor = ['tag' => '#f0c967', 'gate' => '#0c291f', 'fence' => '#173a4d'][$scene];
     $canRetry = $scene === 'fence' && request()->isMethod('GET');
     $hasFonts = is_file(public_path('build/fonts-manifest.json')) || is_file(public_path('hot'));
 @endphp
@@ -36,10 +36,10 @@
     {{-- Todo va aquí para que la página se vea bien aunque falle el resto de la aplicación. --}}
     <style>
         @view-transition { navigation: auto; }
-        :root { --tag: #f0b267; --tag-ink: #211b04; --ink: #15241c; --ease: cubic-bezier(.16, 1, .3, 1); }
+        :root { --tag: #f0c967; --tag-ink: #211b04; --ink: #15241c; --ease: cubic-bezier(.16, 1, .3, 1); }
         * { box-sizing: border-box; }
         body { display: grid; min-height: 100vh; min-height: 100svh; margin: 0; grid-template-rows: auto 1fr auto; overflow-x: hidden; background: var(--ground); color: var(--fg); font-family: 'Encode Sans', ui-sans-serif, system-ui, sans-serif; font-size: 18px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-        body.is-tag { --ground: #f0b267; --fg: #15241c; --soft: #4c3f0c; }
+        body.is-tag { --ground: #f0c967; --fg: #15241c; --soft: #4c3f0c; }
         body.is-gate { --ground: #0c291f; --fg: #fff; --soft: #c5d6cc; }
         body.is-fence { --ground: #173a4d; --fg: #fff; --soft: #c9dae3; }
         ::selection { background: var(--ink); color: var(--tag); }
@@ -64,7 +64,7 @@
         .action:active { transform: translateY(1px) scale(.985); }
         .action:focus-visible, .brand:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
         .action-main { border-color: var(--tag); background: var(--tag); color: var(--tag-ink); font-weight: 700; }
-        .action-main:hover { border-color: #f6c589; background: #f6c589; color: var(--tag-ink); }
+        .action-main:hover { border-color: #f6db89; background: #f6db89; color: var(--tag-ink); }
         .is-tag .action-main { border-color: var(--ink); background: var(--ink); color: #fff; }
         .is-tag .action-main:hover { border-color: #26402f; background: #26402f; color: #fff; }
 

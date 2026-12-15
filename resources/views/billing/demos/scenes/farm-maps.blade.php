@@ -5,7 +5,7 @@
             <path class="md-contour" d="M-10 80 C50 60 110 96 170 74 S250 40 320 66"></path>
             <path class="md-river" d="M40 -10 C60 40 30 80 70 120 S120 160 110 190"></path>
             <g class="md-zones">
-                <path style="--c: #f2b178" d="M70 40 L150 30 L160 90 L90 100 Z"></path>
+                <path style="--c: #f2cf78" d="M70 40 L150 30 L160 90 L90 100 Z"></path>
                 <path style="--c: #9cc3ad" d="M150 30 L240 46 L230 120 L160 90 Z"></path>
                 <path style="--c: #d9c27a" d="M90 100 L160 90 L230 120 L120 140 Z"></path>
             </g>

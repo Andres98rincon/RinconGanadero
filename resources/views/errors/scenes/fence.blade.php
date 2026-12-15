@@ -14,6 +14,6 @@
         </g>
         <g fill="#9a7146"><rect x="76" y="92" width="30" height="312" rx="5"/><rect x="244" y="92" width="30" height="312" rx="5"/><rect x="680" y="92" width="30" height="312" rx="5"/><rect x="826" y="92" width="30" height="312" rx="5"/></g>
         <g class="scene-post" fill="#7f5a34"><path d="m430 396 190-72 12 27-190 73c-16 6-28-22-12-28Z"/></g>
-        <g class="scene-fence-tag"><path d="M695 170v-16" stroke="#15241c" stroke-width="4"/><path d="M684 168h22c5 0 8 3 9 8l2 13c2 8 8 10 17 13 14 4 22 13 22 28v62c0 10-8 18-18 18h-86c-10 0-18-8-18-18v-62c0-15 8-24 22-28 9-3 15-5 17-13l2-13c1-5 4-8 9-8Z" fill="#f0b267" stroke="#15241c" stroke-width="5"/><circle cx="695" cy="186" r="7" fill="#15241c"/><text x="695" y="280" text-anchor="middle">{{ $status }}</text></g>
+        <g class="scene-fence-tag"><path d="M695 170v-16" stroke="#15241c" stroke-width="4"/><path d="M684 168h22c5 0 8 3 9 8l2 13c2 8 8 10 17 13 14 4 22 13 22 28v62c0 10-8 18-18 18h-86c-10 0-18-8-18-18v-62c0-15 8-24 22-28 9-3 15-5 17-13l2-13c1-5 4-8 9-8Z" fill="#f0c967" stroke="#15241c" stroke-width="5"/><circle cx="695" cy="186" r="7" fill="#15241c"/><text x="695" y="280" text-anchor="middle">{{ $status }}</text></g>
     </svg>
 </figure>

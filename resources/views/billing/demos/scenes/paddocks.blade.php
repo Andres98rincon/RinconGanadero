@@ -8,7 +8,7 @@
         @endforeach
         <span class="md-herd ig-target" data-target="1">🐄 Lote 1</span>
     </div>
-    <div class="md-legend md-legend-row"><span><i style="--c: #e0693f"></i>Ocupado</span><span><i style="--c: #f2b178"></i>En descanso</span><span><i style="--c: #2f6a55"></i>Listo</span></div>
+    <div class="md-legend md-legend-row"><span><i style="--c: #299a67"></i>Ocupado</span><span><i style="--c: #f2cf78"></i>En descanso</span><span><i style="--c: #2f6a55"></i>Listo</span></div>
 </div>
 <div class="ig-layer md-layer" data-on="3">
     <div class="md-card md-in" style="--i: 0">

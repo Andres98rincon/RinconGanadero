@@ -12,12 +12,12 @@
         body { margin: 0; background: #eef2ee; color: #1f2b25; font: 12px/1.5 'Segoe UI', system-ui, sans-serif; }
         .sheet { max-width: 900px; margin: 24px auto; padding: 32px 36px; background: #fff; box-shadow: 0 10px 40px rgb(0 0 0 / 10%); }
         .toolbar { position: sticky; top: 0; z-index: 2000; display: flex; justify-content: center; gap: 10px; padding: 12px; background: #183d32; }
-        .toolbar button, .toolbar a { padding: 9px 16px; border: 0; border-radius: 8px; background: #f2b178; color: #183d32; cursor: pointer; font: 700 13px system-ui; text-decoration: none; }
+        .toolbar button, .toolbar a { padding: 9px 16px; border: 0; border-radius: 8px; background: #f2cf78; color: #183d32; cursor: pointer; font: 700 13px system-ui; text-decoration: none; }
         .toolbar a { background: rgb(255 255 255 / 14%); color: #fff; }
         header { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding-bottom: 14px; border-bottom: 3px solid #183d32; }
         header h1 { margin: 0; color: #183d32; font-size: 24px; }
         header p { margin: 2px 0 0; color: #5d6b63; }
-        .brand { color: #d65b35; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+        .brand { color: #2b8b60; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
         h2 { margin: 22px 0 8px; color: #183d32; font-size: 15px; break-after: avoid; }
         #report-map { height: 430px; margin-top: 16px; border: 1px solid #d5ded5; border-radius: 8px; }
         .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -28,7 +28,7 @@
         th, td { padding: 5px 7px; border-bottom: 1px solid #e3e9e3; text-align: left; }
         th { background: #f3f7f2; color: #4d5c53; }
         td.num { font-variant-numeric: tabular-nums; text-align: right; }
-        .notice { margin-top: 12px; padding: 10px 12px; border: 1px solid #f1d6a8; border-radius: 8px; background: #fff8ec; color: #6f4a10; }
+        .notice { margin-top: 12px; padding: 10px 12px; border: 1px solid #f1dfa8; border-radius: 8px; background: #fffaec; color: #644f0e; }
         .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; }
         footer { margin-top: 22px; padding-top: 10px; border-top: 1px solid #dfe6df; color: #6b7a71; font-size: 10.5px; }
         footer ul { margin: 4px 0 0; padding-left: 16px; }
@@ -160,7 +160,7 @@
             const group = L.featureGroup().addTo(map);
 
             if (data.boundary) {
-                L.geoJSON(data.boundary.geometry, { style: { color: '#f2b178', weight: 3, fillOpacity: 0.05, dashArray: data.boundary.is_official_reference ? null : '8 6' } }).addTo(group);
+                L.geoJSON(data.boundary.geometry, { style: { color: '#f2cf78', weight: 3, fillOpacity: 0.05, dashArray: data.boundary.is_official_reference ? null : '8 6' } }).addTo(group);
             }
             data.paddocks.filter((paddock) => paddock.geometry).forEach((paddock) => {
                 L.geoJSON(paddock.geometry, { style: { color: paddock.color, weight: 2, fillColor: paddock.color, fillOpacity: 0.35 } })

@@ -92,11 +92,16 @@ jobs:
       # copiado quedaría como cambio local y git pull se negaría a continuar. La copia del
       # manifest que pudiera quedar en git se descarta, porque el build siempre llega de aquí.
       - name: Actualizar el código en el servidor
+        shell: bash
         run: |
           for attempt in 1 2 3; do
-            ssh hostinger "cd '${{ secrets.DEPLOY_PATH }}' && (git checkout -- public/build 2>/dev/null || true) && git pull --ff-only origin main" && exit 0
+            if ssh hostinger "cd '${{ secrets.DEPLOY_PATH }}' && (git checkout -- public/build 2>/dev/null || true) && git pull --ff-only origin main" 2>&1 | tee pull.log; then
+              exit 0
+            fi
             echo "Reintentando la actualización del código ($attempt)…"; sleep 20
           done
+          # El motivo queda visible en el resumen del despliegue, sin tener que abrir el registro.
+          echo "::error title=El servidor no pudo traer el código::$(tail -n 25 pull.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
           exit 1
 
       - name: Subir public/build

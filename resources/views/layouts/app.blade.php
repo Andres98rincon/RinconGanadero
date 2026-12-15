@@ -34,7 +34,7 @@
         [data-app-loading] { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #17392f; color: #f5f8f1; }
         html[data-theme="dark"] [data-app-loading] { background: #000; }
         [data-app-loading] .app-loading-card { display: grid; justify-items: center; gap: 10px; text-align: center; font-family: system-ui, sans-serif; }
-        [data-app-loading] .app-loading-spinner { width: 28px; height: 28px; border: 3px solid rgb(255 255 255 / 28%); border-top-color: #f2b178; border-radius: 50%; animation: app-loading-spin .8s linear infinite; }
+        [data-app-loading] .app-loading-spinner { width: 28px; height: 28px; border: 3px solid rgb(255 255 255 / 28%); border-top-color: #f2cf78; border-radius: 50%; animation: app-loading-spin .8s linear infinite; }
         @keyframes app-loading-spin { to { transform: rotate(360deg); } }
         [data-app-loading] .gyr-loader { width: 74px; height: 74px; }
         [data-app-loading] .gyr-loader-base { fill: rgb(255 255 255 / 18%); }

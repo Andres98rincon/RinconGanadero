@@ -18,7 +18,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- Estilos propios del acceso: van aquí para que el diseño no dependa de recompilar los assets. --}}
     <style>
-        :root { --ga-forest: #0f2a21; --ga-forest-2: #17392f; --ga-green: #245a46; --ga-leaf: #3f8b65; --ga-gold: #e9b779; --ga-gold-2: #d38c4e; --ga-ink: #1d2b24; --ga-muted: #6f7d74; --ga-line: #e3e9e1; }
+        :root { --ga-forest: #0f2a21; --ga-forest-2: #17392f; --ga-green: #245a46; --ga-leaf: #3f8b65; --ga-gold: #e9cd79; --ga-gold-2: #d3ad4e; --ga-ink: #1d2b24; --ga-muted: #6f7d74; --ga-line: #e3e9e1; }
         html, body.ga-body { margin: 0; min-height: 100%; }
         body.ga-body { min-height: 100vh; min-height: 100dvh; font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; color: var(--ga-ink); background: var(--ga-forest); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 
@@ -32,10 +32,10 @@
 
         /* Fondo animado */
         .ga-stage { position: relative; isolation: isolate; display: grid; min-height: 100vh; min-height: 100dvh; place-items: center; padding: 28px 20px; overflow: hidden; }
-        .ga-stage::before { position: absolute; inset: -20%; z-index: -3; background: radial-gradient(40% 50% at 15% 20%, rgb(63 139 101 / 55%), transparent 70%), radial-gradient(35% 45% at 85% 80%, rgb(211 140 78 / 30%), transparent 70%), radial-gradient(50% 60% at 70% 10%, rgb(36 90 70 / 60%), transparent 70%), var(--ga-forest); content: ''; animation: ga-drift 22s ease-in-out infinite alternate; }
+        .ga-stage::before { position: absolute; inset: -20%; z-index: -3; background: radial-gradient(40% 50% at 15% 20%, rgb(63 139 101 / 55%), transparent 70%), radial-gradient(35% 45% at 85% 80%, rgb(211 173 78 / 30%), transparent 70%), radial-gradient(50% 60% at 70% 10%, rgb(36 90 70 / 60%), transparent 70%), var(--ga-forest); content: ''; animation: ga-drift 22s ease-in-out infinite alternate; }
         .ga-stage::after { position: absolute; inset: 0; z-index: -2; background-image: linear-gradient(rgb(255 255 255 / 3.5%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 3.5%) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); content: ''; }
         .ga-orb { position: absolute; z-index: -1; border-radius: 50%; filter: blur(2px); pointer-events: none; }
-        .ga-orb-1 { top: 12%; left: 8%; width: 10px; height: 10px; background: var(--ga-gold); box-shadow: 0 0 22px 6px rgb(233 183 121 / 45%); animation: ga-float 9s ease-in-out infinite; }
+        .ga-orb-1 { top: 12%; left: 8%; width: 10px; height: 10px; background: var(--ga-gold); box-shadow: 0 0 22px 6px rgb(233 205 121 / 45%); animation: ga-float 9s ease-in-out infinite; }
         .ga-orb-2 { right: 10%; bottom: 14%; width: 7px; height: 7px; background: #9fdcb1; box-shadow: 0 0 18px 5px rgb(159 220 177 / 40%); animation: ga-float 11s ease-in-out -3s infinite; }
         .ga-orb-3 { top: 18%; right: 22%; width: 5px; height: 5px; background: #fff; box-shadow: 0 0 14px 4px rgb(255 255 255 / 35%); animation: ga-float 13s ease-in-out -6s infinite; }
 
@@ -77,7 +77,7 @@
         .ga-body .ga-panel .auth-heading { margin: 0 0 24px; }
         .ga-body .ga-panel .auth-icon { display: none; }
         .ga-body .ga-panel .eyebrow { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 14px; padding: 5px 11px; border: 1px solid #dbe8da; border-radius: 999px; background: #eef5ec; color: var(--ga-green); font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
-        .ga-body .ga-panel .eyebrow::before { width: 6px; height: 6px; border-radius: 50%; background: var(--ga-gold-2); box-shadow: 0 0 0 3px rgb(211 140 78 / 18%); content: ''; animation: ga-pulse 2s ease-in-out infinite; }
+        .ga-body .ga-panel .eyebrow::before { width: 6px; height: 6px; border-radius: 50%; background: var(--ga-gold-2); box-shadow: 0 0 0 3px rgb(211 173 78 / 18%); content: ''; animation: ga-pulse 2s ease-in-out infinite; }
         .ga-body .ga-panel .auth-heading h2 { margin: 0 0 6px; color: var(--ga-forest-2); font-size: 30px; font-weight: 800; letter-spacing: -.9px; line-height: 1.15; }
         .ga-body .ga-panel .auth-heading p { margin: 0; color: var(--ga-muted); font-size: 13.5px; line-height: 1.6; }
         .ga-body .ga-panel .auth-form { display: grid; gap: 16px; }
@@ -116,12 +116,12 @@
         .ga-body .ga-panel .auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 14px; color: #98a39a; font-size: 11.5px; }
         .ga-body .ga-panel .auth-divider::before, .ga-body .ga-panel .auth-divider::after { height: 1px; flex: 1; background: var(--ga-line); content: ''; }
         .ga-body .ga-panel .auth-status, .ga-body .ga-panel .auth-error { display: flex; gap: 9px; margin: 0 0 16px; padding: 12px 14px; border: 1px solid #d4e7d5; border-radius: 12px; background: #f0f8ef; color: #2f6a41; font-size: 12.5px; line-height: 1.5; animation: ga-fade-up .5s ease both; }
-        .ga-body .ga-panel .auth-error { border-color: #f1d1c7; background: #fff4f0; color: #9c3f2a; animation: ga-fade-up .5s ease both, ga-shake .45s ease .15s; }
+        .ga-body .ga-panel .auth-error { border-color: #efccc9; background: #fef2f1; color: #97372f; animation: ga-fade-up .5s ease both, ga-shake .45s ease .15s; }
         .ga-body .ga-panel .auth-lockout { align-items: flex-start; gap: 12px; padding: 14px; }
         .ga-body .ga-panel .auth-lockout strong { display: block; margin-bottom: 2px; font-size: 13.5px; }
-        .ga-body .ga-panel .auth-lockout-icon { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #f6dcd3; color: #b24a32; }
+        .ga-body .ga-panel .auth-lockout-icon { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #f5d7d4; color: #ad4137; }
         .ga-body .ga-panel .auth-lockout-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .ga-body .ga-panel .auth-lockout-timer { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px; border-radius: 999px; background: #fbe3da; font-size: 12px; font-weight: 700; }
+        .ga-body .ga-panel .auth-lockout-timer { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px; border-radius: 999px; background: #fadedb; font-size: 12px; font-weight: 700; }
         .ga-body .ga-panel .auth-lockout-timer b { font-variant-numeric: tabular-nums; font-size: 13px; }
         .ga-body .ga-panel .auth-lockout.is-unlocked { border-color: #d4e7d5; background: #f0f8ef; color: #2f6a41; }
         .ga-body .ga-panel .auth-lockout.is-unlocked .auth-lockout-icon { background: #dcefdc; color: #2f6a41; }
@@ -143,7 +143,7 @@
         @keyframes ga-kenburns { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.14) translate(-2%, -2%); } }
         @keyframes ga-drift { from { transform: translate(0, 0) rotate(0deg); } to { transform: translate(3%, -3%) rotate(6deg); } }
         @keyframes ga-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(14px, -22px); } }
-        @keyframes ga-pulse { 50% { box-shadow: 0 0 0 6px rgb(211 140 78 / 0%); } }
+        @keyframes ga-pulse { 50% { box-shadow: 0 0 0 6px rgb(211 173 78 / 0%); } }
         @keyframes ga-spin { to { transform: rotate(360deg); } }
         @keyframes ga-breathe { 50% { transform: scale(1.07); } }
         @keyframes ga-loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
@@ -178,14 +178,14 @@
         @media (max-height: 640px) and (min-width: 561px) { .ga-card { min-height: 0; } .ga-panel { padding-top: 30px; padding-bottom: 22px; } }
 
         /* ===== Versión más llamativa ===== */
-        .ga-card::before { position: absolute; z-index: 3; inset: 0; padding: 1.5px; border-radius: inherit; background: conic-gradient(from var(--ga-angle, 0deg), rgb(233 183 121 / 90%), rgb(63 139 101 / 20%), rgb(159 220 177 / 80%), rgb(233 183 121 / 20%), rgb(233 183 121 / 90%)); content: ''; pointer-events: none; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: ga-border-spin 8s linear infinite; }
+        .ga-card::before { position: absolute; z-index: 3; inset: 0; padding: 1.5px; border-radius: inherit; background: conic-gradient(from var(--ga-angle, 0deg), rgb(233 205 121 / 90%), rgb(63 139 101 / 20%), rgb(159 220 177 / 80%), rgb(233 205 121 / 20%), rgb(233 205 121 / 90%)); content: ''; pointer-events: none; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: ga-border-spin 8s linear infinite; }
         @property --ga-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
         @keyframes ga-border-spin { to { --ga-angle: 360deg; } }
-        .ga-visual h1 em { background: linear-gradient(90deg, #ffd89a, var(--ga-gold), #f2a65a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .ga-visual h1 em { background: linear-gradient(90deg, #ffe69a, var(--ga-gold), #f2c75a); -webkit-background-clip: text; background-clip: text; color: transparent; }
         @keyframes ga-bob { 50% { transform: translateY(-6px); } }
-        .ga-body .ga-panel .auth-icon { display: grid; width: 54px; height: 54px; margin: 0 0 16px; border-radius: 17px; background: linear-gradient(135deg, #3f8b65, #17392f); color: #ffd89a; font-size: 24px; font-weight: 800; place-items: center; box-shadow: 0 14px 26px -12px rgb(23 57 47 / 75%), inset 0 1px 0 rgb(255 255 255 / 25%); animation: ga-fade-up .6s ease .2s both, ga-bob 6s ease-in-out 1s infinite; }
+        .ga-body .ga-panel .auth-icon { display: grid; width: 54px; height: 54px; margin: 0 0 16px; border-radius: 17px; background: linear-gradient(135deg, #3f8b65, #17392f); color: #ffe69a; font-size: 24px; font-weight: 800; place-items: center; box-shadow: 0 14px 26px -12px rgb(23 57 47 / 75%), inset 0 1px 0 rgb(255 255 255 / 25%); animation: ga-fade-up .6s ease .2s both, ga-bob 6s ease-in-out 1s infinite; }
         .ga-body .ga-panel .auth-heading h2 { background: linear-gradient(90deg, var(--ga-forest-2), #2b6a51); -webkit-background-clip: text; background-clip: text; color: transparent; }
-        .ga-panel { background: radial-gradient(90% 50% at 100% 0%, rgb(233 183 121 / 22%), transparent 60%), radial-gradient(80% 50% at 0% 100%, rgb(159 220 177 / 22%), transparent 60%), #fbfcfa; }
+        .ga-panel { background: radial-gradient(90% 50% at 100% 0%, rgb(233 205 121 / 22%), transparent 60%), radial-gradient(80% 50% at 0% 100%, rgb(159 220 177 / 22%), transparent 60%), #fbfcfa; }
 
         /* Tableta: foto más protagonista */
         @media (max-width: 900px) {
@@ -208,21 +208,21 @@
         @keyframes ga-kenburns-soft { from { transform: scale(1.02); } to { transform: scale(1.08) translateY(-1%); } }
 
         /* Modo oscuro: negro puro */
-        html[data-theme="dark"] { --ga-forest: #000; --ga-forest-2: #fff; --ga-green: #6fd3a6; --ga-leaf: #6fd3a6; --ga-gold: #f0b267; --ga-gold-2: #f0b267; --ga-ink: #f5f5f5; --ga-muted: #b4b4b4; --ga-line: #2e2e2e; }
+        html[data-theme="dark"] { --ga-forest: #000; --ga-forest-2: #fff; --ga-green: #6fd3a6; --ga-leaf: #6fd3a6; --ga-gold: #f0c967; --ga-gold-2: #f0c967; --ga-ink: #f5f5f5; --ga-muted: #b4b4b4; --ga-line: #2e2e2e; }
         html[data-theme="dark"] .ga-stage::before { opacity: .35; }
         html[data-theme="dark"] .ga-card { border-color: #262626; background: #0c0c0c; }
         html[data-theme="dark"] .ga-panel { background: #0c0c0c; }
         html[data-theme="dark"] .ga-body .ga-panel :is(.field label, .auth-label-row label) { color: #e6e6e6; }
         html[data-theme="dark"] .ga-body .ga-panel :is(.auth-remember, .auth-divider) { color: #b4b4b4; }
-        html[data-theme="dark"] .ga-body .ga-panel .eyebrow { border-color: #2e2e2e; background: #161616; color: #f0b267; }
+        html[data-theme="dark"] .ga-body .ga-panel .eyebrow { border-color: #2e2e2e; background: #161616; color: #f0c967; }
         html[data-theme="dark"] .ga-body .ga-panel :is(.control, .control:hover, .control:focus) { border-color: #3a3a3a; background: #141414; color: #fff; }
         html[data-theme="dark"] .ga-body .ga-panel .control:focus { border-color: #6fd3a6; }
         html[data-theme="dark"] .ga-body .ga-panel .control:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #141414 inset; -webkit-text-fill-color: #fff; }
         html[data-theme="dark"] .ga-eye:hover { background: #262626; color: #fff; }
         html[data-theme="dark"] .ga-body .ga-panel :is(.google-login-button, .google-login-button:hover) { border-color: #3a3a3a; background: #161616; color: #fff; }
         html[data-theme="dark"] .ga-body .ga-panel :is(.auth-status, .auth-lockout.is-unlocked) { border-color: #24513c; background: #0d1f16; color: #9be4bf; }
-        html[data-theme="dark"] .ga-body .ga-panel .auth-error { border-color: #5f2f22; background: #24110c; color: #ffb7a3; }
-        html[data-theme="dark"] .ga-body .ga-panel :is(.auth-lockout-icon, .auth-lockout-timer) { background: #42201a; color: #ffb7a3; }
+        html[data-theme="dark"] .ga-body .ga-panel .auth-error { border-color: #5d2924; background: #230f0d; color: #fbaea7; }
+        html[data-theme="dark"] .ga-body .ga-panel :is(.auth-lockout-icon, .auth-lockout-timer) { background: #401f1c; color: #fbaea7; }
         html[data-theme="dark"] .ga-body .ga-panel .auth-submit { background: linear-gradient(135deg, #2f9e6c, #246f4a); color: #fff; }
 
         @media (prefers-reduced-motion: reduce) {

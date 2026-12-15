@@ -31,14 +31,14 @@
     <div class="md-card md-split md-in" style="--i: 0">
         <svg class="md-donut" viewBox="0 0 42 42">
             <circle r="15.9" cx="21" cy="21" style="--c: #2f6a55; --v: 38; --o: 0"></circle>
-            <circle r="15.9" cx="21" cy="21" style="--c: #e0693f; --v: 26; --o: -38"></circle>
-            <circle r="15.9" cx="21" cy="21" style="--c: #f2b178; --v: 21; --o: -64"></circle>
+            <circle r="15.9" cx="21" cy="21" style="--c: #299a67; --v: 26; --o: -38"></circle>
+            <circle r="15.9" cx="21" cy="21" style="--c: #f2cf78; --v: 21; --o: -64"></circle>
             <circle r="15.9" cx="21" cy="21" style="--c: #9cc3ad; --v: 15; --o: -85"></circle>
         </svg>
         <ul class="md-legend">
             <li><i style="--c: #2f6a55"></i>Alimentación <b>38%</b></li>
-            <li><i style="--c: #e0693f"></i>Sanidad <b>26%</b></li>
-            <li class="ig-target" data-target="3"><i style="--c: #f2b178"></i>Mano de obra <b>21%</b></li>
+            <li><i style="--c: #299a67"></i>Sanidad <b>26%</b></li>
+            <li class="ig-target" data-target="3"><i style="--c: #f2cf78"></i>Mano de obra <b>21%</b></li>
             <li><i style="--c: #9cc3ad"></i>Otros <b>15%</b></li>
         </ul>
     </div>

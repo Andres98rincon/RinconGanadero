@@ -17,6 +17,6 @@
     <div class="md-card md-value md-in" style="--i: 0">
         <small>Valor estimado de tu hato hoy</small>
         <b class="md-big ig-target" data-target="3">$ 1.284.600.000</b>
-        <div class="md-legend md-legend-row"><span><i style="--c: #2f6a55"></i>142 vacas</span><span><i style="--c: #e0693f"></i>58 novillos</span><span><i style="--c: #f2b178"></i>48 terneros</span></div>
+        <div class="md-legend md-legend-row"><span><i style="--c: #2f6a55"></i>142 vacas</span><span><i style="--c: #299a67"></i>58 novillos</span><span><i style="--c: #f2cf78"></i>48 terneros</span></div>
     </div>
 </div>
