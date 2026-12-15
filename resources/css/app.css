@@ -6296,6 +6296,21 @@ html[data-theme="dark"] .button.is-locked::after { background-image: repeating-l
 .wx-est-animal-last { margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--forest-soft); color: var(--forest); font-size: 12.5px; }
 .wx-est-animal-last[hidden] { display: none; }
 html[data-theme="dark"] .wx-est-animal-last { background: #181818; color: #b6decc; }
+.wx-est-save { display: grid; gap: 12px; margin-bottom: 16px; padding: 16px; border: 2px solid #2f9e6c; border-radius: 14px; background: #f0f8f3; animation: rg-save-in .35s cubic-bezier(.2, .8, .2, 1); }
+.wx-est-save[hidden], .wx-est-save-hint[hidden] { display: none; }
+.wx-est-save h3 { margin: 0; color: var(--ink); font-size: 16px; }
+.wx-est-save-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wx-est-save-fields .field { margin: 0; }
+.wx-est-save-label { display: block; margin-bottom: 7px; color: var(--ink); font-size: 12px; font-weight: 700; }
+.wx-est-save-weight { display: flex; min-height: 44px; align-items: center; color: #186a43; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.wx-est-save > .button { width: 100%; min-height: 50px; font-size: 15px; }
+.wx-est-save-hint { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+.wx-est-save-hint button { padding: 0; border: 0; background: none; color: #186a43; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+html[data-theme="dark"] .wx-est-save { border-color: #2f9e6c; background: #0c1a13; }
+html[data-theme="dark"] .wx-est-save-weight, html[data-theme="dark"] .wx-est-save-hint button { color: #7fe0ae; }
+@keyframes rg-save-in { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 420px) { .wx-est-save-fields { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .wx-est-save { animation: none; } }
 
 /* ---------------------------------------------------------------------
    Pantallas de carga tipo esqueleto (resources/js/skeleton.js)

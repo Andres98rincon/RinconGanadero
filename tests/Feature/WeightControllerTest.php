@@ -7,6 +7,7 @@ use App\Models\AnimalEvent;
 use App\Models\Farm;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -76,9 +77,22 @@ class WeightControllerTest extends TestCase
             'body_length_cm' => 150,
         ])
             ->assertOk()
-            ->assertSee('Guardar como pesaje de Lucero')
-            ->assertSee('name="weight_kg" value="448"', false);
+            ->assertSee('Registrar peso')
+            ->assertSee('id="tape-weighing"', false);
         $this->assertDatabaseCount('animal_events', 0);
+
+        $this->post(route('weights.store'), [
+            'animal_id' => $animal->id,
+            'event_date' => today()->subDay()->toDateString(),
+            'weight_kg' => 448,
+            'description' => 'Peso estimado con cinta: perímetro torácico 180,0 cm, largo corporal 150,0 cm.',
+            'heart_girth_cm' => 180,
+            'body_length_cm' => 150,
+        ])->assertSessionHasNoErrors()->assertRedirect();
+        $event = $animal->events()->sole();
+        $this->assertSame(today()->subDay()->toDateString(), $event->event_date->toDateString());
+        $this->assertSame(448.0, (float) $event->weight_kg);
+        $this->assertSame(448.0, (float) $animal->refresh()->current_weight_kg);
 
         foreach ([$soldAnimal, $goat] as $unavailableAnimal) {
             $this->post(route('weights.estimate.calculate'), [
@@ -87,6 +101,38 @@ class WeightControllerTest extends TestCase
                 'body_length_cm' => 150,
             ])->assertSessionHasErrors('animal_id');
         }
+    }
+
+    public function test_rejected_tape_weighing_returns_to_the_estimator_with_its_measurements(): void
+    {
+        $animal = Animal::factory()->create();
+
+        $this->from(route('weights.estimate'))
+            ->followingRedirects()
+            ->post(route('weights.store'), [
+                'animal_id' => $animal->id,
+                'event_date' => today()->addDay()->toDateString(),
+                'weight_kg' => 448,
+                'heart_girth_cm' => 180,
+                'body_length_cm' => 150,
+            ])
+            ->assertOk()
+            ->assertSee('La fecha del pesaje no puede ser futura.')
+            ->assertSee('value="180"', false);
+        $this->assertDatabaseCount('animal_events', 0);
+    }
+
+    public function test_tape_weight_cannot_be_registered_without_permission_to_create_weighings(): void
+    {
+        Animal::factory()->create();
+        $role = Role::create(['name' => 'solo_ver_pesajes', 'guard_name' => 'web']);
+        $role->givePermissionTo(Permission::findOrCreate('weights.view', 'web'));
+        $viewer = User::factory()->create();
+        $viewer->assignRole($role);
+
+        $this->actingAs($viewer)->get(route('weights.estimate'))
+            ->assertOk()
+            ->assertDontSee('id="tape-weighing"', false);
     }
 
     public function test_user_without_weight_view_permission_cannot_use_the_estimator(): void

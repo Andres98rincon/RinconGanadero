@@ -6,7 +6,7 @@
     @php
         $girthValue = old('heart_girth_cm', $measurements['heart_girth_cm'] ?? '');
         $lengthValue = old('body_length_cm', $measurements['body_length_cm'] ?? '');
-        $canSaveEstimate = $selectedAnimal && auth()->user()->can('weights.create') && auth()->user()->hasModule('weights');
+        $canRegisterWeight = $animals->isNotEmpty() && auth()->user()->can('weights.create') && auth()->user()->hasModule('weights');
     @endphp
 
     <div class="page-head">
@@ -94,12 +94,12 @@
                         <select class="control" id="animal_id" name="animal_id" data-tape-animal data-searchable-select data-allow-clear="true" data-placeholder="Buscar por nombre o arete">
                             <option value="">Sin animal, solo calcular</option>
                             @foreach ($animals as $animal)
-                                <option value="{{ $animal->id }}" data-weight="{{ $animal->current_weight_kg ? (float) $animal->current_weight_kg : '' }}" data-weighed-at="{{ $animal->last_weighed_at?->format('d/m/Y') }}" @selected((string) old('animal_id', $selectedAnimal?->id) === (string) $animal->id)>
+                                <option value="{{ $animal->id }}" data-name="{{ $animal->name ?: $animal->ear_tag }}" data-weight="{{ $animal->current_weight_kg ? (float) $animal->current_weight_kg : '' }}" data-weighed-at="{{ $animal->last_weighed_at?->format('d/m/Y') }}" @selected((string) old('animal_id', $selectedAnimal?->id) === (string) $animal->id)>
                                     {{ $animal->name ? $animal->name.' · ' : '' }}{{ $animal->ear_tag }}{{ $animal->farm ? ' · '.$animal->farm->name : '' }}
                                 </option>
                             @endforeach
                         </select>
-                        <small class="field-hint">Elige uno de tus bovinos registrados para comparar con su último peso y guardar el resultado.</small>
+                        <small class="field-hint">{{ $canRegisterWeight ? 'Elige uno de tus bovinos para comparar con su último peso y registrar el resultado.' : 'Elige uno de tus bovinos para comparar con su último peso.' }}</small>
                         <p class="wx-est-animal-last" data-tape-last hidden></p>
                     @endif
                     @error('animal_id')<span class="field-error">{{ $message }}</span>@enderror
@@ -141,28 +141,51 @@
                     </div>
                 </div>
 
+                @if ($canRegisterWeight)
+                    {{-- Estos campos pertenecen al formulario «tape-weighing», que guarda el pesaje sin pasar por el cálculo. --}}
+                    <p class="wx-est-save-hint" data-tape-save-hint hidden>¿Quieres guardar este peso? <button type="button" data-tape-choose>Elige el animal</button> y lo registras aquí mismo.</p>
+                    <section class="wx-est-save" data-tape-save aria-labelledby="tape-save-title" @if (! $errors->hasAny(['event_date', 'weight_kg'])) hidden @endif>
+                        <h3 id="tape-save-title">Registrar peso de <span data-tape-save-name>este animal</span></h3>
+                        <div class="wx-est-save-fields">
+                            <div class="field">
+                                <label for="tape_event_date">Día del pesaje *</label>
+                                <input class="control" id="tape_event_date" name="event_date" type="date" form="tape-weighing" max="{{ today()->toDateString() }}" value="{{ old('event_date', today()->toDateString()) }}" required>
+                            </div>
+                            <div class="field">
+                                <span class="wx-est-save-label">Peso estimado</span>
+                                <output class="wx-est-save-weight" data-tape-save-weight>—</output>
+                            </div>
+                        </div>
+                        @error('event_date')<span class="field-error">{{ $message }}</span>@enderror
+                        @error('weight_kg')<span class="field-error">{{ $message }}</span>@enderror
+                        <button class="button button-primary" type="submit" form="tape-weighing">Registrar peso</button>
+                        <small class="field-hint">Queda en el historial del animal con la nota de que fue estimado con cinta.</small>
+                    </section>
+                @endif
+
                 <div class="form-actions">
                     <a class="button button-secondary" href="{{ route('weights.index') }}">Volver a pesajes</a>
                     <button class="button button-primary" type="submit">Calcular estimado</button>
                 </div>
             </form>
 
+            @if ($canRegisterWeight)
+                <form method="POST" action="{{ route('weights.store') }}" id="tape-weighing" data-offline-form="weight">
+                    @csrf
+                    <input type="hidden" name="animal_id">
+                    <input type="hidden" name="weight_kg">
+                    <input type="hidden" name="description">
+                    <input type="hidden" name="heart_girth_cm">
+                    <input type="hidden" name="body_length_cm">
+                </form>
+            @endif
+
             @if ($estimatedWeightKg !== null)
                 <section class="import-report wx-est-result" aria-live="polite">
                     <h2>{{ number_format($estimatedWeightKg, 0, ',', '.') }} kg <x-arrobas :kg="$estimatedWeightKg" /></h2>
                     <p><a href="{{ route('medications.dose', array_filter(['animal_id' => $selectedAnimal?->id, 'weight_kg' => $estimatedWeightKg])) }}">Calcular una dosis con este peso →</a></p>
                     <p>Estimación calculada con perímetro torácico de {{ number_format((float) $measurements['heart_girth_cm'], 1, ',', '.') }} cm y largo corporal de {{ number_format((float) $measurements['body_length_cm'], 1, ',', '.') }} cm.</p>
-                    <p>Es una referencia, no sustituye el pesaje en báscula. La raza, condición corporal, llenado digestivo y estado de gestación pueden cambiar el resultado. {{ $canSaveEstimate ? 'Solo se guarda en el historial si pulsas el botón; la nota del pesaje indica que fue estimado con cinta.' : 'Este cálculo no se guarda en el historial como un pesaje medido.' }}</p>
-                    @if ($canSaveEstimate)
-                        <form method="POST" action="{{ route('weights.store') }}">
-                            @csrf
-                            <input type="hidden" name="animal_id" value="{{ $selectedAnimal->id }}">
-                            <input type="hidden" name="event_date" value="{{ today()->toDateString() }}">
-                            <input type="hidden" name="weight_kg" value="{{ $estimatedWeightKg }}">
-                            <input type="hidden" name="description" value="Peso estimado con cinta: perímetro torácico {{ number_format((float) $measurements['heart_girth_cm'], 1, ',', '.') }} cm, largo corporal {{ number_format((float) $measurements['body_length_cm'], 1, ',', '.') }} cm.">
-                            <button class="button button-primary" type="submit">Guardar como pesaje de {{ $selectedAnimal->name ?: $selectedAnimal->ear_tag }}</button>
-                        </form>
-                    @endif
+                    <p>Es una referencia, no sustituye el pesaje en báscula. La raza, condición corporal, llenado digestivo y estado de gestación pueden cambiar el resultado. {{ $canRegisterWeight ? 'Solo se guarda en el historial si pulsas «Registrar peso».' : 'Este cálculo no se guarda en el historial como un pesaje medido.' }}</p>
                 </section>
             @endif
         </section>
@@ -294,6 +317,35 @@
                 lastWeight.textContent = `Último peso: ${number(last, last % 1 ? 1 : 0)} kg${option.dataset.weighedAt ? ` (${option.dataset.weighedAt})` : ''}${difference === null ? '' : ` · Diferencia: ${difference > 0 ? '+' : ''}${number(difference)} kg`}`;
             };
 
+            const saveForm = document.getElementById('tape-weighing');
+            const savePanel = root.querySelector('[data-tape-save]');
+            const saveHint = root.querySelector('[data-tape-save-hint]');
+
+            /** Con animal y medidas válidas, deja listo el pesaje para guardarlo con un toque. */
+            const renderSave = (kg, girth, length) => {
+                if (!saveForm) return;
+                const option = animalSelect.selectedOptions[0];
+                const hasAnimal = Boolean(option?.value);
+                savePanel.hidden = !kg || !hasAnimal;
+                saveHint.hidden = !kg || hasAnimal;
+
+                const values = kg && hasAnimal ? {
+                    animal_id: option.value,
+                    weight_kg: kg,
+                    description: `Peso estimado con cinta: perímetro torácico ${number(girth, 1)} cm, largo corporal ${number(length, 1)} cm.`,
+                    heart_girth_cm: girth,
+                    body_length_cm: length,
+                } : {};
+                ['animal_id', 'weight_kg', 'description', 'heart_girth_cm', 'body_length_cm'].forEach((name) => {
+                    saveForm.querySelector(`[name="${name}"]`).value = values[name] ?? '';
+                });
+                if (savePanel.hidden) return;
+
+                saveForm.dataset.offlineAnimalLabel = option.textContent.trim();
+                savePanel.querySelector('[data-tape-save-name]').textContent = option.dataset.name;
+                savePanel.querySelector('[data-tape-save-weight]').textContent = `${number(kg)} kg · ${number(kg / 12.5, 1)} @`;
+            };
+
             const render = () => {
                 const girth = centimeters(fields.girth.input.value);
                 const length = centimeters(fields.length.input.value);
@@ -315,6 +367,7 @@
                 gauge.style.strokeDashoffset = String(100 - clamp(kg ? kg / 10 : 0, 0, 100));
                 root.classList.toggle('has-value', Boolean(kg));
                 renderAnimal(kg);
+                renderSave(kg, girth, length);
             };
 
             const activate = (key) => { root.dataset.active = key; };
@@ -335,6 +388,16 @@
                 card.addEventListener('pointerleave', () => { if (!card.contains(document.activeElement)) activate(''); });
             });
 
+            root.querySelector('[data-tape-choose]')?.addEventListener('click', () => {
+                animalSelect.closest('.field').scrollIntoView({ block: 'center', behavior: 'smooth' });
+                animalSelect.dispatchEvent(new CustomEvent('open-animal-picker'));
+            });
+            // Sin señal, el pesaje queda en el dispositivo y el formulario se reinicia: se limpia para pesar el siguiente.
+            saveForm?.addEventListener('reset', () => {
+                Object.values(fields).forEach((field) => { field.input.value = ''; });
+                animalSelect.value = '';
+                animalSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            });
             ['change', 'animal-picked'].forEach((name) => animalSelect?.addEventListener(name, render));
             render();
         })();

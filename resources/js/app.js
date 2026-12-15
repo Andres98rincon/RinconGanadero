@@ -483,6 +483,7 @@ initializeSearchSelects();
 
 // Pesar con cinta: el script de la página usa eventos nativos y select2 solo avisa con jQuery.
 $('[data-tape-animal]').on('select2:select select2:clear', (event) => event.target.dispatchEvent(new CustomEvent('animal-picked')));
+$('[data-tape-animal]').on('open-animal-picker', (event) => $(event.target).select2('open'));
 
 // Voice dictation for long text fields. The textarea remains fully editable so
 // browsers without SpeechRecognition still have the manual input fallback.
