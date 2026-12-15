@@ -75,6 +75,8 @@ if [ -d "$PUBLIC_HTML" ] && [ ! -L "$PUBLIC_HTML" ]; then
     else
         (cd public && find . -type f ! -name 'index.php' ! -name '.htaccess' ! -name 'hot' ! -path './build/*' ! -path './storage/*' -exec cp --parents {} "../$PUBLIC_HTML/" \;)
     fi
+    # robots.txt lo genera la app (incluye la dirección del sitemap); una copia vieja lo taparía.
+    rm -f "$PUBLIC_HTML/robots.txt"
     if [ ! -e "$PUBLIC_HTML/storage" ]; then
         ln -s "$(pwd)/storage/app/public" "$PUBLIC_HTML/storage" || true
     fi

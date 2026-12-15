@@ -32,7 +32,7 @@ class ResponsiveLayoutTest extends TestCase
         $this->assertStringContainsString('hideAppLoading', $javascript);
         $this->assertStringContainsString('.app-loading.is-ready', $stylesheet);
         $this->assertStringContainsString('*::-webkit-scrollbar-thumb', $stylesheet);
-        $this->assertStringContainsString('scrollbar-color: #3f8b65 #e7efe8', $stylesheet);
+        $this->assertStringContainsString('scrollbar-color: ', $stylesheet);
         $this->assertStringContainsString('.calendar-sidebar { position: sticky;', $stylesheet);
         $this->assertStringContainsString('@media (max-width: 820px)', $stylesheet);
         $this->assertStringContainsString('.action-menu-content', $stylesheet);

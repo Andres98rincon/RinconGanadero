@@ -26,15 +26,6 @@ const UNITS = [
 
 const masks = new WeakMap();
 
-/** Valor numérico de un campo, tenga o no máscara de dinero. */
-export const numericValue = (input) => {
-	const mask = input && masks.get(input);
-	if (mask) syncMask(input, mask);
-	if (mask) return mask.unmaskedValue === '' ? Number.NaN : Number(mask.unmaskedValue);
-
-	return input ? Number(String(input.value).replace(',', '.')) : Number.NaN;
-};
-
 /** Valor que se envía al servidor: número limpio para dinero, teléfono tal como se ve. */
 export const submittedValue = (input) => {
 	const mask = masks.get(input);

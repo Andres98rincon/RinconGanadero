@@ -6,19 +6,43 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class HttpErrorRenderingTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_missing_web_page_keeps_404_status_and_shows_error_alert(): void
+    public function test_missing_web_page_keeps_404_status_and_explains_the_error(): void
     {
         $this->get('/missing-page')
             ->assertNotFound()
-            ->assertSee('data-swal-error', false)
             ->assertSee('No encontramos lo que buscas')
             ->assertSee('No encontramos el registro o la página que buscas.');
+    }
+
+    /**
+     * @return array<string, array{int, string, string}>
+     */
+    public static function errorScenes(): array
+    {
+        return [
+            'acceso denegado' => [403, 'is-gate', 'No tienes acceso'],
+            'página perdida' => [404, 'is-tag', 'No encontramos lo que buscas'],
+            'falla interna' => [500, 'is-fence', 'Intentar de nuevo'],
+        ];
+    }
+
+    #[DataProvider('errorScenes')]
+    public function test_each_main_error_has_its_own_illustrated_page(int $status, string $scene, string $text): void
+    {
+        Route::middleware('web')->get('/_prueba-escena', fn () => abort($status));
+
+        $this->get('/_prueba-escena')
+            ->assertStatus($status)
+            ->assertSee($scene, false)
+            ->assertSee((string) $status)
+            ->assertSee($text);
     }
 
     public function test_json_errors_are_in_spanish_without_internal_details(): void

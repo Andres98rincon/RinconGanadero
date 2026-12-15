@@ -60,6 +60,35 @@ class WeightControllerTest extends TestCase
         $this->assertDatabaseCount('animal_events', 0);
     }
 
+    public function test_tape_estimate_for_a_registered_animal_can_be_saved_as_its_weighing(): void
+    {
+        $animal = Animal::factory()->create(['name' => 'Lucero', 'current_weight_kg' => 420]);
+        $soldAnimal = Animal::factory()->create(['name' => 'Vendida', 'status' => 'sold']);
+        $goat = Animal::factory()->create(['name' => 'Cabrita', 'species' => 'goat']);
+
+        $this->get(route('weights.estimate'))
+            ->assertOk()
+            ->assertViewHas('animals', fn ($animals): bool => $animals->modelKeys() === [$animal->id]);
+
+        $this->post(route('weights.estimate.calculate'), [
+            'animal_id' => $animal->id,
+            'heart_girth_cm' => 180,
+            'body_length_cm' => 150,
+        ])
+            ->assertOk()
+            ->assertSee('Guardar como pesaje de Lucero')
+            ->assertSee('name="weight_kg" value="448"', false);
+        $this->assertDatabaseCount('animal_events', 0);
+
+        foreach ([$soldAnimal, $goat] as $unavailableAnimal) {
+            $this->post(route('weights.estimate.calculate'), [
+                'animal_id' => $unavailableAnimal->id,
+                'heart_girth_cm' => 180,
+                'body_length_cm' => 150,
+            ])->assertSessionHasErrors('animal_id');
+        }
+    }
+
     public function test_user_without_weight_view_permission_cannot_use_the_estimator(): void
     {
         $role = Role::create([

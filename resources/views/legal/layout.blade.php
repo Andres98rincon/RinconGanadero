@@ -4,10 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0f2a21">
-    <meta name="description" content="@yield('description')">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48" type="image/x-icon">
     <link rel="icon" href="{{ asset('images/rincon-ganadero.png') }}" type="image/png">
-    <title>@yield('title') | {{ config('app.name') }}</title>
+    <x-seo :title="trim($__env->yieldContent('title'))" :description="trim($__env->yieldContent('description'))" index />
+    <x-theme-script />
+    @fonts
     @vite(['resources/css/app.css'])
 </head>
 <body class="lg-body">

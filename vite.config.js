@@ -9,8 +9,11 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                bunny('Encode Sans', {
+                    weights: [400, 500, 600, 700, 800],
+                }),
+                bunny('Encode Sans Expanded', {
+                    weights: [600, 700, 800],
                 }),
             ],
         }),

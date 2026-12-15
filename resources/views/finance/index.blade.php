@@ -98,7 +98,7 @@
                                 <td>{{ \Illuminate\Support\Carbon::parse($day->transaction_date)->format('d/m/Y') }}</td>
                                 <td>${{ number_format((float) $day->income, 2, ',', '.') }}</td>
                                 <td>${{ number_format((float) $day->expenses, 2, ',', '.') }}</td>
-                                <td><strong>${{ number_format((float) $day->balance, 2, ',', '.') }}</strong></td>
+                                <td><strong>{{ $day->balance < 0 ? '−' : '' }}${{ number_format(abs((float) $day->balance), 2, ',', '.') }}</strong></td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -148,7 +148,7 @@
                             <td>{{ $farmResult->farm_name }}</td>
                             <td>${{ number_format((float) $farmResult->income, 2, ',', '.') }}</td>
                             <td>${{ number_format((float) $farmResult->expenses, 2, ',', '.') }}</td>
-                            <td><strong>${{ number_format((float) $farmResult->balance, 2, ',', '.') }}</strong></td>
+                            <td><strong>{{ $farmResult->balance < 0 ? '−' : '' }}${{ number_format(abs((float) $farmResult->balance), 2, ',', '.') }}</strong></td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -171,7 +171,7 @@
                             <td><a class="animal-link" href="{{ route('animals.show', $animalResult->animal_id) }}">{{ $animalResult->ear_tag }}</a><span class="animal-sub">{{ $animalResult->animal_name ?: 'Sin nombre' }}</span></td>
                             <td>${{ number_format((float) $animalResult->income, 2, ',', '.') }}</td>
                             <td>${{ number_format((float) $animalResult->expenses, 2, ',', '.') }}</td>
-                            <td><strong>${{ number_format((float) $animalResult->balance, 2, ',', '.') }}</strong></td>
+                            <td><strong>{{ $animalResult->balance < 0 ? '−' : '' }}${{ number_format(abs((float) $animalResult->balance), 2, ',', '.') }}</strong></td>
                         </tr>
                     @endforeach
                 </tbody>

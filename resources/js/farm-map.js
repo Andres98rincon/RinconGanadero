@@ -1,5 +1,5 @@
 import Swal from 'sweetalert2';
-import { geometryArea, geometryPerimeter, haversine, lineLength } from './geo';
+import { geometryArea, geometryPerimeter, lineLength } from './geo';
 
 /**
  * Mapa inteligente de fincas: capas libres, catastro IGAC, linderos, potreros,

@@ -1,6 +1,8 @@
 @extends('layouts.auth')
 
 @section('title', 'Crear cuenta')
+@section('seo_title', 'Crear cuenta gratis | Rincón Ganadero, software ganadero')
+@section('description', 'Crea gratis la cuenta de tu ganadería y registra animales, pesajes, ordeños, partos y gastos desde el celular o el computador, con o sin internet.')
 
 @section('content')
     <div class="auth-heading">

@@ -20,32 +20,30 @@
     <link rel="icon" href="{{ asset('images/rincon-ganadero.png') }}" type="image/png">
     <link rel="apple-touch-icon" href="{{ asset('images/pwa/apple-touch-icon.png') }}">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <x-theme-script />
     <script>
         (() => {
-            const stored = localStorage.getItem('rincon-ganadero-theme');
-            const preference = ['light', 'dark', 'system'].includes(stored) ? stored : 'light';
-            const dark = preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-            document.documentElement.dataset.themePreference = preference;
             try {
                 if (sessionStorage.getItem('rincon-ganadero-booted')) document.documentElement.dataset.appBooted = '';
                 sessionStorage.setItem('rincon-ganadero-booted', '1');
             } catch (error) {}
         })();
     </script>
-    <title>@yield('title', 'Inventario ganadero') | {{ config('app.name') }}</title>
+    <x-seo :title="trim($__env->yieldContent('title', 'Inventario ganadero'))" />
     <style>
         [data-app-loading] { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #17392f; color: #f5f8f1; }
+        html[data-theme="dark"] [data-app-loading] { background: #000; }
         [data-app-loading] .app-loading-card { display: grid; justify-items: center; gap: 10px; text-align: center; font-family: system-ui, sans-serif; }
         [data-app-loading] .app-loading-spinner { width: 28px; height: 28px; border: 3px solid rgb(255 255 255 / 28%); border-top-color: #f2b178; border-radius: 50%; animation: app-loading-spin .8s linear infinite; }
         @keyframes app-loading-spin { to { transform: rotate(360deg); } }
         [data-app-loading] .gyr-loader { width: 74px; height: 74px; }
         [data-app-loading] .gyr-loader-base { fill: rgb(255 255 255 / 18%); }
-        html[data-app-booted] [data-app-loading]:not(.is-navigating) { background: rgb(15 42 33 / 72%); opacity: 0; animation: app-loading-late .2s ease .35s forwards; }
+        html[data-app-booted] [data-app-loading]:not(.is-navigating) { background: rgb(8 20 14 / 72%); opacity: 0; animation: app-loading-late .2s ease .35s forwards; }
         html[data-app-booted] [data-app-loading].is-ready { animation: none; opacity: 0; visibility: hidden; }
         html[data-app-booted] [data-app-loading] .app-loading-welcome, html:not([data-app-booted]) [data-app-loading] .app-loading-short { display: none; }
         @keyframes app-loading-late { to { opacity: 1; } }
     </style>
+    @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     @stack('head')
@@ -55,21 +53,21 @@
     $currentModule = $routeSegments[0] === 'admin' ? 'admin' : ($routeSegments[0] === 'animals' && ($routeSegments[1] ?? '') === 'production' ? 'milk-production' : $routeSegments[0]);
     $coverPhoto = auth()->user()?->tenant?->coverPhotoUrl() ?? asset('images/Domino.jpeg');
     $modulePhotos = [
-        'animals' => asset('images/girolando-5-8.jpg'),
+        'animals' => asset('images/estimator/toro-gyr-perfil.jpg'),
         'milk-production' => asset('images/girolando-half-blood.jpg'),
         'reproduction' => asset('images/girolando-half-blood.jpg'),
-        'weights' => asset('images/girolando-5-8.jpg'),
+        'weights' => asset('images/estimator/toro-gyr-perfil.jpg'),
         'farms' => $coverPhoto,
         'paddocks' => $coverPhoto,
-        'animal-movements' => asset('images/girolando-5-8.jpg'),
+        'animal-movements' => asset('images/girolando-half-blood.jpg'),
         'calendar' => $coverPhoto,
         'weather' => $coverPhoto,
-        'workday' => asset('images/girolando-5-8.jpg'),
+        'workday' => asset('images/girolando-half-blood.jpg'),
         'insights' => asset('images/girolando-half-blood.jpg'),
         'weekly-summary' => $coverPhoto,
     ];
 @endphp
-<body class="@yield('body_class')" data-module="{{ $currentModule }}" @isset($modulePhotos[$currentModule]) data-module-photo style="--module-photo: url('{{ $modulePhotos[$currentModule] }}')" @endisset>
+<body class="@yield('body_class')" data-module="{{ $currentModule }}" @isset($modulePhotos[$currentModule]) data-module-photo="{{ $modulePhotos[$currentModule] === asset('images/Domino.jpeg') ? 'default-cover' : 'photo' }}" style="--module-photo: url('{{ $modulePhotos[$currentModule] }}')" @endisset>
     <div class="app-loading" data-app-loading role="status" aria-live="polite">
         <div class="app-loading-card">
             <span class="gyr-loader-stage"><x-gyr-loader id="gyr-app" /></span>
@@ -131,14 +129,6 @@
                     $navBadges = ['notifications' => $unreadNotificationsCount, 'platform' => $pendingPlatformPayments];
                     $navBadgeFor = fn (array $item): int => isset($item['badge']) ? (int) ($navBadges[$item['badge']] ?? 0) : 0;
                 @endphp
-                <div class="nav-group nav-group-frequent" data-nav-frequent hidden>
-                    <div class="nav-label">Lo que más usas</div>
-                </div>
-                <button type="button" class="nav-more-toggle" data-nav-more-toggle aria-expanded="true" hidden>
-                    <span>Más módulos</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                <div class="nav-all-groups" data-nav-all-groups>
                 @foreach ($navSections as $navSection)
                     <div class="nav-group {{ $navSection['admin'] ? 'nav-group-admin' : '' }}">
                     <div class="nav-label">{{ $navSection['label'] }}</div>
@@ -147,11 +137,11 @@
                             $isActiveHub = $moduleNavigation->isHubActive($navHub);
                             $hubBadge = array_sum(array_map($navBadgeFor, $navHub['items']));
                         @endphp
-                        <a class="nav-link {{ $isActiveHub ? 'active' : '' }} {{ count($navHub['items']) > 1 || ! str_starts_with($navHub['items'][0]['label'], $navHub['label']) ? 'has-submodules' : '' }}" href="{{ route($navHub['items'][0]['route']) }}" data-nav-hub="{{ $navHub['key'] }}" @if ($isActiveHub) data-nav-current aria-current="page" @endif>
+                        <a class="nav-link {{ $isActiveHub ? 'active' : '' }} {{ count($navHub['items']) > 1 ? 'has-submodules' : '' }}" href="{{ route($navHub['items'][0]['route']) }}" data-nav-hub="{{ $navHub['key'] }}" @if ($isActiveHub) aria-current="page" @endif>
                             <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{!! $navHub['icon'] !!}</svg>
                             <span class="nav-link-text">
                                 {{ $navHub['label'] }}
-                                @if (count($navHub['items']) > 1 || ! str_starts_with($navHub['items'][0]['label'], $navHub['label']))
+                                @if (count($navHub['items']) > 1)
                                     <small class="nav-submodules">{{ collect($navHub['items'])->pluck('label')->implode(' · ') }}</small>
                                 @endif
                             </span>
@@ -160,82 +150,33 @@
                     @endforeach
                     </div>
                 @endforeach
-                </div>
-                <script>
-                    (() => {
-                        const storageKey = 'rincon-ganadero-nav-usage';
-                        const frequent = document.querySelector('[data-nav-frequent]');
-                        const allGroups = document.querySelector('[data-nav-all-groups]');
-                        const toggle = document.querySelector('[data-nav-more-toggle]');
-                        const links = [...allGroups.querySelectorAll('[data-nav-hub]')];
-                        let usage = {};
-                        try { usage = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch (error) {}
-
-                        const current = allGroups.querySelector('[data-nav-current]');
-                        if (current) {
-                            usage[current.dataset.navHub] = (usage[current.dataset.navHub] || 0) + 1;
-                            try { localStorage.setItem(storageKey, JSON.stringify(usage)); } catch (error) {}
-                        }
-
-                        const favorites = links
-                            .filter((link) => link.dataset.navHub !== 'dashboard' && (usage[link.dataset.navHub] || 0) >= 3)
-                            .sort((a, b) => usage[b.dataset.navHub] - usage[a.dataset.navHub])
-                            .slice(0, 5);
-                        if (favorites.length < 2 || links.length <= 6) return;
-
-                        const home = links.find((link) => link.dataset.navHub === 'dashboard');
-                        (home ? [home, ...favorites] : favorites).forEach((link) => frequent.append(link));
-                        allGroups.querySelectorAll('.nav-group').forEach((group) => { group.hidden = !group.querySelector('.nav-link'); });
-                        frequent.hidden = false;
-                        toggle.hidden = false;
-                        const setOpen = (open) => {
-                            allGroups.hidden = !open;
-                            toggle.setAttribute('aria-expanded', String(open));
-                        };
-                        const currentIsFavorite = current && (favorites.includes(current) || current === home);
-                        setOpen(Boolean(current && !currentIsFavorite) || sessionStorage.getItem('rincon-ganadero-nav-more') === '1');
-                        toggle.addEventListener('click', () => {
-                            const open = allGroups.hidden;
-                            setOpen(open);
-                            try { sessionStorage.setItem('rincon-ganadero-nav-more', open ? '1' : '0'); } catch (error) {}
-                        });
-                    })();
-                </script>
-                @php
-                    $plusModules = $moduleNavigation->plusModulesFor(auth()->user());
-                    $isViewingPlus = request()->routeIs('billing.locked');
-                @endphp
-                @if ($plusModules !== [])
-                    <div class="nav-plus" data-nav-plus>
-                        <button type="button" class="nav-plus-toggle" data-nav-plus-toggle aria-expanded="{{ $isViewingPlus ? 'true' : 'false' }}" aria-controls="nav-plus-list">
-                            <span class="nav-plus-badge">PLUS</span>
-                            <span class="nav-plus-title">Módulos de pago <small>{{ count($plusModules) }} {{ count($plusModules) === 1 ? 'módulo' : 'módulos' }} · Ver demos</small></span>
-                            <svg class="nav-plus-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
-                        </button>
-                        <div class="nav-group nav-group-plus" id="nav-plus-list" data-nav-plus-list @unless ($isViewingPlus) hidden @endunless>
-                            @foreach ($plusModules as $plusModule)
-                                <a class="nav-link nav-link-plus {{ $isViewingPlus && request()->route('module') === $plusModule['module'] ? 'active' : '' }}" href="{{ route('billing.locked', ['module' => $plusModule['module']]) }}" @if ($isViewingPlus && request()->route('module') === $plusModule['module']) aria-current="page" @endif>
-                                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>
-                                    <span class="nav-link-text">{{ $plusModule['label'] }}</span>
-                                    <span class="nav-plus-demo" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg>Demo</span>
-                                </a>
-                            @endforeach
-                        </div>
-                    </div>
-                    <script>
-                        document.querySelector('[data-nav-plus-toggle]').addEventListener('click', (event) => {
-                            const list = document.querySelector('[data-nav-plus-list]');
-                            list.hidden = !list.hidden;
-                            event.currentTarget.setAttribute('aria-expanded', String(!list.hidden));
-                        });
-                    </script>
-                @endif
                 <div class="nav-group nav-group-system">
                 <div class="nav-label">Aplicación</div>
                 <button class="nav-link" type="button" data-pwa-install>
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/></svg> Instalar aplicación
                 </button>
                 </div>
+                @php
+                    $plusModules = $moduleNavigation->plusModulesFor(auth()->user());
+                    $openPlusModule = request()->routeIs('billing.locked') ? request()->route('module') : null;
+                @endphp
+                @if ($plusModules !== [])
+                    <section class="nav-plus" data-nav-plus aria-labelledby="nav-plus-title">
+                        <header class="nav-plus-head">
+                            <span class="nav-plus-badge">PLUS</span>
+                            <span class="nav-plus-title" id="nav-plus-title">Módulos de pago <small>{{ count($plusModules) }} {{ count($plusModules) === 1 ? 'módulo' : 'módulos' }} · Ver demos</small></span>
+                        </header>
+                        <div class="nav-group nav-group-plus" data-nav-plus-list>
+                            @foreach ($plusModules as $plusModule)
+                                <a class="nav-link nav-link-plus {{ $openPlusModule === $plusModule['module'] ? 'active' : '' }}" href="{{ route('billing.locked', ['module' => $plusModule['module']]) }}" @if ($openPlusModule === $plusModule['module']) aria-current="page" @endif>
+                                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>
+                                    <span class="nav-link-text">{{ $plusModule['label'] }}</span>
+                                    <span class="nav-plus-demo" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg></span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
             </nav>
             <div class="sidebar-foot">Registro de finca<br>Control claro, cada dia.</div>
         </aside>

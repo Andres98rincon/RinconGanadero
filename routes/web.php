@@ -73,6 +73,12 @@ Route::redirect('/', '/dashboard');
 Route::view('terminos', 'legal.terms')->name('legal.terms');
 Route::view('privacidad', 'legal.privacy')->name('legal.privacy');
 
+Route::get('sitemap.xml', fn () => response()
+    ->view('seo.sitemap', ['routes' => ['login', 'signup', 'legal.terms', 'legal.privacy']])
+    ->header('Content-Type', 'application/xml'))->name('sitemap');
+Route::get('robots.txt', fn () => response("User-agent: *\nDisallow:\n\nSitemap: ".route('sitemap')."\n")
+    ->header('Content-Type', 'text/plain'))->name('robots');
+
 Route::middleware(['guest', 'throttle:10,1'])->group(function (): void {
     Route::get('auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
     Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');

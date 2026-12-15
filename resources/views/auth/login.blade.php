@@ -1,6 +1,8 @@
 @extends('layouts.auth')
 
 @section('title', 'Iniciar sesión')
+@section('seo_title', 'Iniciar sesión | Rincón Ganadero, software de gestión ganadera')
+@section('description', 'Software ganadero para llevar el inventario de animales, pesajes, producción de leche, reproducción, potreros y finanzas de tus fincas, incluso sin señal.')
 
 @section('content')
     <div class="auth-heading">

@@ -24,20 +24,42 @@ class NavigationMenuTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
     }
 
-    public function test_related_modules_share_one_menu_entry_with_tabs_and_modules_outside_the_plan_are_hidden(): void
+    public function test_each_module_has_its_own_menu_entry_and_paid_modules_go_to_the_plus_section(): void
     {
         $administrator = $this->accountMember(AccessControl::ADMIN_ROLE, ['paddocks', 'weather']);
 
         $this->actingAs($administrator)->get(route('paddocks.index'))
             ->assertOk()
-            ->assertSee('Mis fincas · Potreros · Clima y lluvias')
-            ->assertSee('aria-label="Módulos de Fincas"', false)
-            ->assertSee('class="module-tab is-active" href="'.route('paddocks.index').'"', false)
-            ->assertDontSee('data-nav-hub="production"', false)
-            ->assertDontSee('data-locked', false)
-            ->assertSee('Módulos de pago')
+            ->assertSee('data-nav-hub="farms"', false)
+            ->assertSee('data-nav-hub="paddocks"', false)
+            ->assertSee('data-nav-hub="weather"', false)
+            ->assertDontSee('data-module-tabs', false)
+            ->assertDontSee('data-nav-hub="milk-production"', false)
+            ->assertSeeInOrder(['Instalar aplicación', 'PLUS', 'Módulos de pago'])
             ->assertSee(route('billing.locked', ['module' => 'milk-production']), false)
             ->assertDontSee(route('billing.locked', ['module' => 'paddocks']), false);
+    }
+
+    public function test_nearly_identical_modules_share_one_entry_with_tabs(): void
+    {
+        $administrator = $this->accountMember(AccessControl::ADMIN_ROLE, ModuleCatalog::keys());
+
+        $this->actingAs($administrator)->get(route('weights.estimate'))
+            ->assertOk()
+            ->assertSee('Pesajes · Pesar con cinta')
+            ->assertSee('class="module-tab is-active" href="'.route('weights.estimate').'"', false)
+            ->assertSee('class="module-tab " href="'.route('weights.index').'"', false);
+    }
+
+    public function test_shared_entry_takes_the_name_of_its_only_visible_module(): void
+    {
+        $administrator = $this->accountMember(AccessControl::ADMIN_ROLE, ['weight-estimator']);
+
+        $this->actingAs($administrator)->get(route('weights.estimate'))
+            ->assertOk()
+            ->assertSee('Pesar con cinta')
+            ->assertDontSee('Pesajes · Pesar con cinta')
+            ->assertDontSee('data-module-tabs', false);
     }
 
     public function test_operator_only_sees_the_field_modules(): void
@@ -46,12 +68,12 @@ class NavigationMenuTest extends TestCase
 
         $this->actingAs($operator)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('data-nav-hub="field"', false)
-            ->assertSee('data-nav-hub="production"', false)
-            ->assertSee('Potreros · Clima y lluvias')
-            ->assertDontSee('data-nav-hub="business"', false)
+            ->assertSee('data-nav-hub="workday"', false)
+            ->assertSee('data-nav-hub="milk-production"', false)
+            ->assertSee('data-nav-hub="paddocks"', false)
+            ->assertDontSee('data-nav-hub="finance"', false)
             ->assertDontSee('data-nav-hub="reports"', false)
-            ->assertDontSee('Mis fincas · ')
+            ->assertDontSee('data-nav-hub="farms"', false)
             ->assertDontSee('data-nav-plus', false);
     }
 
@@ -61,8 +83,9 @@ class NavigationMenuTest extends TestCase
 
         $this->actingAs($administrator)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('data-nav-hub="business"', false)
-            ->assertSee('Usuarios y accesos');
+            ->assertSee('data-nav-hub="finance"', false)
+            ->assertSee('data-nav-hub="animal-movements"', false)
+            ->assertSee('data-nav-hub="access"', false);
     }
 
     /**

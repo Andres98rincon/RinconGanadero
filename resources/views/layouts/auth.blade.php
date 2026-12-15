@@ -12,13 +12,15 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48" type="image/x-icon">
     <link rel="icon" href="{{ asset('images/rincon-ganadero.png') }}" type="image/png">
     <link rel="apple-touch-icon" href="{{ asset('images/pwa/apple-touch-icon.png') }}">
-    <title>@yield('title') | {{ config('app.name') }}</title>
+    <x-seo :title="trim($__env->yieldContent('seo_title')) ?: trim($__env->yieldContent('title'))" :description="trim($__env->yieldContent('description'))" :index="$__env->hasSection('description')" application />
+    <x-theme-script />
+    @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- Estilos propios del acceso: van aquí para que el diseño no dependa de recompilar los assets. --}}
     <style>
         :root { --ga-forest: #0f2a21; --ga-forest-2: #17392f; --ga-green: #245a46; --ga-leaf: #3f8b65; --ga-gold: #e9b779; --ga-gold-2: #d38c4e; --ga-ink: #1d2b24; --ga-muted: #6f7d74; --ga-line: #e3e9e1; }
         html, body.ga-body { margin: 0; min-height: 100%; }
-        body.ga-body { min-height: 100vh; min-height: 100dvh; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; color: var(--ga-ink); background: var(--ga-forest); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        body.ga-body { min-height: 100vh; min-height: 100dvh; font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; color: var(--ga-ink); background: var(--ga-forest); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 
         /* Pantalla de carga */
         .ga-loader { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--ga-forest); color: #fff; transition: opacity .45s ease, visibility .45s ease; }
@@ -205,6 +207,24 @@
         }
         @keyframes ga-kenburns-soft { from { transform: scale(1.02); } to { transform: scale(1.08) translateY(-1%); } }
 
+        /* Modo oscuro: negro puro */
+        html[data-theme="dark"] { --ga-forest: #000; --ga-forest-2: #fff; --ga-green: #6fd3a6; --ga-leaf: #6fd3a6; --ga-gold: #f0b267; --ga-gold-2: #f0b267; --ga-ink: #f5f5f5; --ga-muted: #b4b4b4; --ga-line: #2e2e2e; }
+        html[data-theme="dark"] .ga-stage::before { opacity: .35; }
+        html[data-theme="dark"] .ga-card { border-color: #262626; background: #0c0c0c; }
+        html[data-theme="dark"] .ga-panel { background: #0c0c0c; }
+        html[data-theme="dark"] .ga-body .ga-panel :is(.field label, .auth-label-row label) { color: #e6e6e6; }
+        html[data-theme="dark"] .ga-body .ga-panel :is(.auth-remember, .auth-divider) { color: #b4b4b4; }
+        html[data-theme="dark"] .ga-body .ga-panel .eyebrow { border-color: #2e2e2e; background: #161616; color: #f0b267; }
+        html[data-theme="dark"] .ga-body .ga-panel :is(.control, .control:hover, .control:focus) { border-color: #3a3a3a; background: #141414; color: #fff; }
+        html[data-theme="dark"] .ga-body .ga-panel .control:focus { border-color: #6fd3a6; }
+        html[data-theme="dark"] .ga-body .ga-panel .control:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #141414 inset; -webkit-text-fill-color: #fff; }
+        html[data-theme="dark"] .ga-eye:hover { background: #262626; color: #fff; }
+        html[data-theme="dark"] .ga-body .ga-panel :is(.google-login-button, .google-login-button:hover) { border-color: #3a3a3a; background: #161616; color: #fff; }
+        html[data-theme="dark"] .ga-body .ga-panel :is(.auth-status, .auth-lockout.is-unlocked) { border-color: #24513c; background: #0d1f16; color: #9be4bf; }
+        html[data-theme="dark"] .ga-body .ga-panel .auth-error { border-color: #5f2f22; background: #24110c; color: #ffb7a3; }
+        html[data-theme="dark"] .ga-body .ga-panel :is(.auth-lockout-icon, .auth-lockout-timer) { background: #42201a; color: #ffb7a3; }
+        html[data-theme="dark"] .ga-body .ga-panel .auth-submit { background: linear-gradient(135deg, #2f9e6c, #246f4a); color: #fff; }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
         }
@@ -233,7 +253,7 @@
 
         <div class="ga-card">
             <section class="ga-visual" aria-label="Rincón Ganadero">
-                <img class="ga-visual-img" src="{{ asset('images/Domino.jpeg') }}" alt="" fetchpriority="high">
+                <img class="ga-visual-img" src="{{ asset('images/Domino.jpeg') }}" alt="Ternera blanca y negra con jáquima roja descansando en el potrero" fetchpriority="high">
 
                 <a class="ga-brand" href="{{ route('login') }}">
                     <img src="{{ asset('images/rincon-ganadero.png') }}" alt="Logo de Rincón Ganadero">

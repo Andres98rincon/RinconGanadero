@@ -10,6 +10,7 @@ use App\Models\Farm;
 use App\Models\Species;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -23,11 +24,15 @@ class WeightController extends Controller
      */
     public const TAPE_ESTIMATE_DIVISOR = 10840;
 
+    private const TAPE_SPECIES = 'bovine';
+
     public function estimateForm(): View
     {
         return view('weights.estimate', [
             'estimatedWeightKg' => null,
             'measurements' => [],
+            'animals' => $this->tapeAnimals(),
+            'selectedAnimal' => null,
         ]);
     }
 
@@ -48,9 +53,18 @@ class WeightController extends Controller
         }
 
         $measurements = $request->validate([
+            'animal_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('animals', 'id')->where(fn ($query) => $query
+                    ->where('species', self::TAPE_SPECIES)
+                    ->where('status', 'active')
+                    ->whereNull('deleted_at')),
+            ],
             'heart_girth_cm' => ['required', 'numeric', 'min:50', 'max:350'],
             'body_length_cm' => ['required', 'numeric', 'min:50', 'max:350'],
         ], [
+            'animal_id.exists' => 'Selecciona un bovino activo del inventario.',
             'heart_girth_cm.required' => 'Ingresa el perímetro torácico.',
             'heart_girth_cm.numeric' => 'El perímetro torácico debe ser un número.',
             'heart_girth_cm.min' => 'El perímetro torácico debe ser de al menos 50 cm.',
@@ -68,7 +82,24 @@ class WeightController extends Controller
         return view('weights.estimate', [
             'estimatedWeightKg' => $estimatedWeightKg,
             'measurements' => $measurements,
+            'animals' => $this->tapeAnimals(),
+            'selectedAnimal' => isset($measurements['animal_id']) ? Animal::query()->findOrFail($measurements['animal_id']) : null,
         ]);
+    }
+
+    /**
+     * Animales que se pueden pesar con cinta: la fórmula solo sirve para bovinos.
+     *
+     * @return Collection<int, Animal>
+     */
+    private function tapeAnimals(): Collection
+    {
+        return Animal::query()
+            ->where('status', 'active')
+            ->where('species', self::TAPE_SPECIES)
+            ->with('farm:id,name')
+            ->orderByRaw('COALESCE(name, ear_tag)')
+            ->get(['id', 'ear_tag', 'name', 'farm_id', 'current_weight_kg', 'last_weighed_at']);
     }
 
     public function index(WeightFilterRequest $request): View

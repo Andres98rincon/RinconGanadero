@@ -141,7 +141,7 @@
                 <span class="db-kpi-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
                 <span class="db-pill {{ $stats['month_balance'] >= 0 ? 'is-up' : 'is-down' }}">{{ $stats['month_balance'] >= 0 ? 'Positivo' : 'Negativo' }}</span>
             </div>
-            <strong class="db-kpi-value">$<span data-count="{{ $stats['month_balance'] }}">{{ number_format($stats['month_balance'], 0, ',', '.') }}</span></strong>
+            <strong class="db-kpi-value">{{ $stats['month_balance'] < 0 ? '−' : '' }}$<span data-count="{{ abs($stats['month_balance']) }}">{{ number_format(abs($stats['month_balance']), 0, ',', '.') }}</span></strong>
             <span class="db-kpi-label">Balance del mes</span>
             <span class="db-kpi-foot">${{ number_format($stats['month_income'], 0, ',', '.') }} ingresos · ${{ number_format($stats['month_expenses'], 0, ',', '.') }} gastos</span>
         </a>
@@ -207,7 +207,7 @@
                 </div>
                 <div class="db-finance-total">
                     <span>Neto de este mes</span>
-                    <strong class="{{ $stats['month_balance'] >= 0 ? 'is-up' : 'is-down' }}">${{ number_format($stats['month_balance'], 2, ',', '.') }}</strong>
+                    <strong class="{{ $stats['month_balance'] >= 0 ? 'is-up' : 'is-down' }}">{{ $stats['month_balance'] < 0 ? '−' : '' }}${{ number_format(abs($stats['month_balance']), 2, ',', '.') }}</strong>
                 </div>
             </section>
         </div>

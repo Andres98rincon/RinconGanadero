@@ -22,7 +22,9 @@ class ThemePreferenceTest extends TestCase
         $stylesheet = File::get(resource_path('css/app.css'));
         $this->assertStringContainsString('rincon-ganadero-theme', $javascript);
         $layout = File::get(base_path('resources/views/layouts/app.blade.php'));
-        $this->assertStringContainsString("? stored : 'light'", $layout);
+        $themeScript = File::get(resource_path('views/components/theme-script.blade.php'));
+        $this->assertStringContainsString('<x-theme-script />', $layout);
+        $this->assertStringContainsString("? stored : 'light'", $themeScript);
         $this->assertStringContainsString('data-theme-choice="light"', $layout);
         $this->assertStringContainsString('data-theme-choice="dark"', $layout);
         $this->assertStringContainsString('prefers-color-scheme: dark', $javascript);

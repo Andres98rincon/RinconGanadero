@@ -7,8 +7,10 @@ import './voice';
 import './workday';
 import './photo-weight';
 import './input-masks';
+import './required-lock';
 import './dashboard-banners';
-import { showLoading, startSubmitLoading } from './loading';
+import { markSubmitting, startSubmitLoading } from './loading';
+import { showSkeleton, watchLoadingImages } from './skeleton';
 
 select2(window, $);
 
@@ -24,11 +26,12 @@ if (document.readyState === 'loading') {
 	hideAppLoading();
 }
 window.addEventListener('load', hideAppLoading, { once: true });
+watchLoadingImages();
 
 /**
- * Pantalla de carga al cambiar de pantalla: aparece si la navegación tarda más de 180 ms
- * (enlaces internos y formularios enviados). Nunca se queda pegada: se oculta al volver
- * con el botón atrás y como máximo a los 15 s.
+ * Carga al cambiar de pantalla: los enlaces internos y los filtros muestran el esqueleto de la
+ * pantalla que viene; los formularios que guardan, la pantalla de carga con su mensaje.
+ * Nunca se queda pegada: se oculta al volver con el botón atrás y como máximo a los 20 s.
  */
 (() => {
 	if (!appLoading) return;
@@ -47,7 +50,7 @@ window.addEventListener('load', hideAppLoading, { once: true });
 		if (/\.(svg|png|jpe?g|webp|pdf|csv|xlsx|zip|json|geojson)$/i.test(url.pathname)) return;
 
 		window.setTimeout(() => {
-			if (!event.defaultPrevented) showLoading('Cargando…', 'Un momento, por favor…', 180);
+			if (!event.defaultPrevented) showSkeleton(url);
 		}, 0);
 	});
 
@@ -69,7 +72,13 @@ window.addEventListener('load', hideAppLoading, { once: true });
 		if (!(form instanceof HTMLFormElement) || skipsLoader(form)) return;
 
 		window.setTimeout(() => {
-			if (!event.defaultPrevented && navigator.onLine !== false) startSubmitLoading(form, event.submitter);
+			if (event.defaultPrevented || navigator.onLine === false) return;
+			if (form.method === 'get') {
+				markSubmitting(form, event.submitter);
+				showSkeleton(form.action);
+				return;
+			}
+			startSubmitLoading(form, event.submitter);
 		}, 0);
 	});
 })();
@@ -100,6 +109,11 @@ document.querySelector('[data-topbar-back]')?.addEventListener('click', (event) 
 		window.history.back();
 	}
 });
+
+// En la lista «Plus», que tiene su propio desplazamiento, deja a la vista el módulo abierto.
+const plusList = document.querySelector('[data-nav-plus-list]');
+const openPlusLink = plusList?.querySelector('[aria-current]');
+if (openPlusLink) plusList.scrollTop = openPlusLink.offsetTop;
 
 // Buscador del menú: filtra los módulos por nombre, sin importar tildes ni mayúsculas.
 const navSearch = document.querySelector('[data-nav-search]');
@@ -181,7 +195,7 @@ const applyTheme = (preference) => {
 	if (themePreference) themePreference.value = preference;
 	themeChoices.forEach((choice) => choice.classList.toggle('is-selected', choice.dataset.themeChoice === preference));
 	const themeColor = document.querySelector('meta[name="theme-color"]');
-	if (themeColor) themeColor.content = isDark ? '#101a16' : '#183d32';
+	if (themeColor) themeColor.content = isDark ? '#000000' : '#183d32';
 };
 
 const storedTheme = localStorage.getItem('rincon-ganadero-theme');
@@ -466,6 +480,9 @@ const initializeSearchSelects = (root = document) => {
 };
 
 initializeSearchSelects();
+
+// Pesar con cinta: el script de la página usa eventos nativos y select2 solo avisa con jQuery.
+$('[data-tape-animal]').on('select2:select select2:clear', (event) => event.target.dispatchEvent(new CustomEvent('animal-picked')));
 
 // Voice dictation for long text fields. The textarea remains fully editable so
 // browsers without SpeechRecognition still have the manual input fallback.
@@ -1315,7 +1332,6 @@ document.querySelectorAll('[data-dismiss]').forEach((button) => {
 });
 
 document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
-document.querySelector('[data-history-back]')?.addEventListener('click', () => history.back());
 
 const reproductiveType = document.querySelector('[data-reproductive-type]');
 

@@ -2,12 +2,14 @@
     "id": "./",
     "name": "Rincón Ganadero",
     "short_name": "Ganadería AR",
-    "description": "Gestión ganadera de Andrés Rincón.",
+    "description": "Software de gestión ganadera: inventario, pesajes, leche, reproducción, potreros y finanzas, incluso sin señal.",
+    "lang": "es-CO",
+    "categories": ["business", "productivity"],
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
     "orientation": "any",
-    "background_color": "#f3f5f0",
+    "background_color": "#f3f6f1",
     "theme_color": "#183d32",
     "icons": [
         {
